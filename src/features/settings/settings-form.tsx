@@ -4,7 +4,7 @@ import { useEffect, useState, type KeyboardEvent } from "react";
 import { matchesSearch } from "@/lib/overview";
 import { applyPrefs, DEFAULT_PREFS, parsePrefs, readPrefs, subscribePrefs, type Prefs } from "@/lib/prefs";
 
-const row = "grid gap-2.5 px-1 py-4 [&>*]:min-w-0 sm:flex sm:items-center sm:justify-between sm:gap-4 sm:px-2";
+const row = "grid gap-2 px-1 py-3 [&>*]:min-w-0 sm:flex sm:items-center sm:justify-between sm:gap-4 sm:px-2";
 const chip =
   "min-h-11 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground aria-checked:bg-primary aria-checked:text-primary-foreground lg:min-h-10";
 const swatch =

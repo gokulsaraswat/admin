@@ -5,7 +5,8 @@ import { applyPrefs, parsePrefs, readPrefs, subscribePrefs } from "@/lib/prefs";
 type Kind = "resume" | "certificate" | "demo";
 interface Item { id: string; kind: Kind; title: string; url: string; note: string }
 const KEY = "gcrew-vault";
-const load = (): Item[] => { try { const v = JSON.parse(localStorage.getItem(KEY) || "[]"); return Array.isArray(v) ? v.filter((i) => i && typeof i.title === "string") : []; } catch { return []; } };
+const cleanItems = (v: unknown): Item[] => Array.isArray(v) ? v.filter((i): i is Item => Boolean(i) && typeof i.title === "string" && ["resume", "certificate", "demo"].includes(i.kind)).map((i) => ({ ...i, title: i.title.slice(0, 200), id: String(i.id || i.title), url: typeof i.url === "string" && /^https:\/\//.test(i.url) ? i.url : "", note: typeof i.note === "string" ? i.note : "" })) : [];
+const load = (): Item[] => { try { return cleanItems(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch { return []; } };
 /** All data one place (device copy): resume/certificates/demos, manual
  *  backup export/import, blog + social + GSpace sync hand-offs, SSO apps.
  *  Cloud copy lands with Supabase migrations; nothing here is lost. */
@@ -33,18 +34,19 @@ export function Vault() {
   const restore = async (file: File) => {
     try {
       const data = JSON.parse(await file.text());
-      if (Array.isArray(data.vault)) save(data.vault.filter((i: Item) => i && typeof i.title === "string"));
+      if (Array.isArray(data.vault)) save(cleanItems(data.vault));
       if (data.prefs && typeof data.prefs === "object" && !Array.isArray(data.prefs)) applyPrefs(parsePrefs(data.prefs));
       setMsg("Backup restored — settings applied.");
     } catch { setMsg("That file is not a G Crew backup."); }
   };
+  const visible = items.filter((i) => i.kind === kind);
   return (
-    <div className="grid gap-8">
+    <div className="grid gap-6">
       <section>
         <h2 className="font-semibold">Resume · Certificates · Demos</h2>
         <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {(["resume","certificate","demo"] as Kind[]).map((k) => (
-            <button key={k} type="button" aria-pressed={kind===k} onClick={() => setKind(k)} className={`min-h-11 shrink-0 whitespace-nowrap rounded-full px-4 font-medium capitalize ${kind===k ? "bg-primary text-primary-foreground" : "bg-accent/70"}`}>{k}</button>
+            <button key={k} type="button" aria-pressed={kind===k} onClick={() => setKind(k)} className={`min-h-11 shrink-0 whitespace-nowrap rounded-full px-4 font-medium capitalize ${kind===k ? "bg-primary text-primary-foreground" : "bg-accent/70"}`}>{k}{items.some((i)=>i.kind===k) ? ` · ${items.filter((i)=>i.kind===k).length}` : ""}</button>
           ))}
         </div>
         <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
@@ -54,8 +56,8 @@ export function Vault() {
         </div>
         {msg && <p role="status" className="mt-2 text-sm text-muted-foreground">{msg}</p>}
         <ul className="mt-3 divide-y divide-border border-y border-border">
-          {items.length === 0 && <li className="py-4 text-sm text-muted-foreground">Nothing yet — add your resume first.</li>}
-          {items.map((i) => (
+          {visible.length === 0 && <li className="py-4 text-sm text-muted-foreground">No {kind}s yet — add one above.</li>}
+          {visible.map((i) => (
             <li key={i.id} className="flex min-h-12 items-center gap-3 py-2">
               <span className="shrink-0 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold capitalize">{i.kind}</span>
               {i.url ? <a href={i.url} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate font-medium hover:underline">{i.title} ↗</a> : <span className="min-w-0 flex-1 truncate font-medium">{i.title}</span>}
@@ -79,7 +81,7 @@ export function Vault() {
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" onClick={backup} className="min-h-11 rounded-full bg-primary px-5 font-semibold text-primary-foreground">Export backup</button>
           <label className="grid min-h-11 cursor-pointer place-items-center rounded-full bg-accent/70 px-5 font-medium">Import backup
-            <input type="file" accept="application/json" className="sr-only" onChange={(e)=>{const f=e.target.files?.[0]; if(f) void restore(f);}} />
+            <input type="file" accept="application/json" className="sr-only" onChange={(e)=>{const f=e.target.files?.[0]; e.target.value=""; if(f) void restore(f);}} />
           </label>
         </div>
       </section>

@@ -356,7 +356,7 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
         <div className="flex gap-1.5 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Filter apps">
           {([["all", "All"], ["ready", "Crew-ready"], ["live", "Live"], ["pinned", "★ Pinned"]] as const).map(([value, label]) => (
             <button key={value} type="button" aria-pressed={chip === value} onClick={() => setChip(value)}
-              className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-medium transition-all duration-200 active:scale-95 ${chip === value ? "bg-primary text-primary-foreground" : "bg-accent/70 text-muted-foreground hover:bg-accent hover:text-foreground"}`}>
+              className={`min-h-11 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-all duration-200 active:scale-95 ${chip === value ? "bg-primary text-primary-foreground" : "bg-accent/70 text-muted-foreground hover:bg-accent hover:text-foreground"}`}>
               {label}
             </button>
           ))}

@@ -75,7 +75,7 @@ test("offline screen honours font/error/language settings, SW bumped", async () 
   assert.match(offline, /data-error-style="calm"/);
   assert.match(offline, /data-font-family="serif"/);
   assert.match(offline, /prefers-reduced-motion: reduce/);
-  assert.match(read("../public/sw.js"), /super-admin-v15/);
+  assert.match(read("../public/sw.js"), /super-admin-v16/);
   assert.match(read("../src/components/shell/quick-jump.tsx"), /PageDown/);
   assert.match(read("../src/lib/prefs.ts"), /dir = prefs\.language === "ar"/);
 });
@@ -87,7 +87,7 @@ test("hidden admin wording: visible UI says G Crew / Employee / Crew lead, value
   assert.match(read("../src/app/layout.tsx"), /title: "G Crew"/);
   assert.match(read("../public/manifest.webmanifest"), /"short_name": "G Crew"/);
   assert.match(read("../public/offline.html"), /Offline · G Crew/);
-  assert.match(read("../public/sw.js"), /super-admin-v15/);
+  assert.match(read("../public/sw.js"), /super-admin-v16/);
   const form = read("../src/features/settings/settings-form.tsx");
   assert.doesNotMatch(form, /Admin-ready|Install Admin|admin area/);
   assert.match(form, /sticky top-0 z-10/); // settings search pinned while scrolling
@@ -114,7 +114,7 @@ test("notifications/analytics/social are working switches, voice answers, hidden
   assert.match(form, /accent colour color green teal/); // accent names searchable
   const sw = read("../public/sw.js");
   assert.match(sw, /notificationclick/);
-  assert.match(sw, /super-admin-v15/);
+  assert.match(sw, /super-admin-v16/);
   const overview = read("../src/components/overview-apps.tsx");
   assert.match(overview, /Voice search is not supported/);
   assert.match(overview, /Listening… say an app name/);
@@ -137,4 +137,18 @@ test("no-role customers keep live cross-links in rail/menu/quick-jump/overview, 
   assert.match(page, /<OverviewApps/);
   const editor = read("../src/features/hub/config/editor.tsx");
   assert.ok(editor.indexOf('id: "gspace"') < editor.indexOf('id: "portfolio"'), "GSpace first tile default");
+});
+
+test("vault kind chips filter the list; imported links https-only; toggle one line", () => {
+  const vault = read("../src/features/vault.tsx");
+  assert.match(vault, /const visible = items\.filter\(\(i\) => i\.kind === kind\)/);
+  assert.match(vault, /visible\.map/);
+  assert.match(vault, /cleanItems/);
+  assert.match(vault, /e\.target\.value=""/); // same backup re-importable
+  const toggle = read("../src/app/login/audience-toggle.tsx");
+  assert.match(toggle, /flex-nowrap/);
+  assert.match(toggle, /Customer/); assert.match(toggle, /Employee/);
+  assert.doesNotMatch(toggle, />[^<]*Admin/); // no Admin word in UI
+  const overview = read("../src/components/overview-apps.tsx");
+  assert.match(overview, /whitespace-nowrap rounded-full px-4/); // filter chips one line
 });
