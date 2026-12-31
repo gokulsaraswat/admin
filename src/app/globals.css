@@ -265,3 +265,11 @@ html[data-contrast="high"] body { animation: none; }
   [data-overview-row]:hover { transform: translateX(2px); }
   [data-overview-row] { transition: transform .25s cubic-bezier(.22,1,.36,1), background-color .15s; }
 }
+
+/* Ambient glow setting (Settings, pre-paint): off = flat surface, no drift.
+   Dock: springy press + current icon pop (reduce-motion rules kill both). */
+html[data-ambient-glow="off"] body { background: var(--background); animation: none; }
+.dock-item { transition: transform .18s cubic-bezier(.22,1,.36,1), background-color .18s, color .18s; }
+.dock-item:active { transform: scale(.92); }
+@keyframes dock-pop { 0% { transform: scale(.8) translateY(2px); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.dock-item[aria-current="page"] svg { animation: dock-pop .45s cubic-bezier(.22,1,.36,1) both; }

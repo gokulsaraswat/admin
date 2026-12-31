@@ -108,4 +108,7 @@ test("filter chips: all/ready/live/pinned narrow without dropping search order",
   assert.deepEqual(applyOverviewFilter(apps, "pinned", []), []);
   assert.equal(parsePrefs({}).hideOverviewFilters, false);
   assert.equal(parsePrefs({ hideOverviewFilters: true }).hideOverviewFilters, true);
+  assert.equal(parsePrefs({}).ambientGlow, true);
+  assert.equal(parsePrefs({ ambientGlow: false }).ambientGlow, false);
+  assert.equal(parsePrefs({ ambientGlow: "no" }).ambientGlow, true);
 });

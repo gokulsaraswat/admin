@@ -63,7 +63,7 @@ export function MobileDock({ apps }: { apps: readonly AppMeta[] }) {
           key={item.href}
           href={item.href}
           aria-current={item.current ? "page" : undefined}
-          className={`flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-2 text-[10px] leading-none transition-colors duration-150 ${
+          className={`dock-item flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-2 text-[10px] leading-none transition-colors duration-150 ${
             item.current ? "bg-primary font-semibold text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground"
           }`}
         >
