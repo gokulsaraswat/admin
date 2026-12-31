@@ -1,5 +1,8 @@
 # WORKLOG: admin
 
+## 2027-01-01: overview order setting (main)
+- NEW Settings > Overview order: Default / A–Z / Admin-ready first (overviewSort pref, pre-paint dataset, import/export validated, junk falls back). Pinned apps always stay on top in pin order; sort applies to the rest. Nothing removed.
+
 ## 2026-12-31 late: PUSHED + status summary (main)
 - Snapshot push LANDED: local a0841d7 (86 files, workflow ci.yml excluded) -> GitHub main 5839f93. GitHub App repo access works now.
 - NEW overview status strip: admin-ready + live-reachable counts (hairline, icon-first), copy status report button; Settings hideStatusSummary toggle (pre-paint + import/export round-trip). Nothing removed.

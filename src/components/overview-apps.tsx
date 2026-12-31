@@ -124,7 +124,7 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
     };
   }, [apps, prefs.hideLiveStatus]);
 
-  const visible = useMemo(() => filterApps(orderApps(apps, pins), query), [apps, pins, query]);
+  const visible = useMemo(() => filterApps(orderApps(apps, pins, prefs.overviewSort), query), [apps, pins, query, prefs.overviewSort]);
   const continueEntries = useMemo(() => {
     const byId = new Map(jumpEntries.map((entry) => [entry.id, entry]));
     return recents

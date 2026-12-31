@@ -28,10 +28,17 @@ export function togglePin(pins: readonly string[], id: string): string[] {
     : [...pins, id].slice(0, MAX_PINS);
 }
 
-/** Pinned apps first (in pin order), the rest in their usual order. */
-export function orderApps<T extends { id: string }>(
+export type OverviewSort = "default" | "az" | "ready";
+
+/**
+ * Pinned apps first (in pin order), the rest by the chosen sort:
+ * default (usual order), A–Z by name, or admin-ready first (stable).
+ * Pins always win — sorting never buries a pinned app.
+ */
+export function orderApps<T extends { id: string; name?: string; ready?: boolean }>(
   apps: readonly T[],
   pins: readonly string[],
+  sort: OverviewSort = "default",
 ): T[] {
   const byId = new Map(apps.map((app) => [app.id, app]));
   const pinned = pins.flatMap((id) => {
@@ -39,7 +46,10 @@ export function orderApps<T extends { id: string }>(
     return app ? [app] : [];
   });
   const pinnedIds = new Set(pinned.map((app) => app.id));
-  return [...pinned, ...apps.filter((app) => !pinnedIds.has(app.id))];
+  const rest = apps.filter((app) => !pinnedIds.has(app.id));
+  if (sort === "az") rest.sort((a, b) => (a.name ?? a.id).localeCompare(b.name ?? b.id));
+  else if (sort === "ready") rest.sort((a, b) => Number(b.ready === true) - Number(a.ready === true));
+  return [...pinned, ...rest];
 }
 
 function fold(text: string): string {

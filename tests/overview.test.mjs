@@ -76,3 +76,14 @@ test("status summary/report: counts, unknown = checking, no-site app honest", ()
   assert.equal(parsePrefs({ slashSearch: false }).slashSearch, false);
   assert.equal(parsePrefs({ slashSearch: "no" }).slashSearch, true);
 });
+
+test("overview sort: az/ready order the rest, pins always on top, junk pref falls back", () => {
+  assert.deepEqual(orderApps(apps, [], "az").map((a) => a.id), ["hub", "gspace", "studio", "portfolio"]);
+  assert.deepEqual(orderApps(apps, [], "ready").map((a) => a.id), ["portfolio", "hub", "gspace", "studio"]);
+  assert.deepEqual(orderApps(apps, ["studio"], "az").map((a) => a.id), ["studio", "hub", "gspace", "portfolio"]);
+  assert.deepEqual(orderApps(apps, [], "default").map((a) => a.id), apps.map((a) => a.id));
+  assert.equal(parsePrefs({ overviewSort: "az" }).overviewSort, "az");
+  assert.equal(parsePrefs({ overviewSort: "ready" }).overviewSort, "ready");
+  assert.equal(parsePrefs({ overviewSort: "newest" }).overviewSort, "default");
+  assert.equal(parsePrefs({}).overviewSort, "default");
+});

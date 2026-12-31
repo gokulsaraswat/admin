@@ -162,7 +162,7 @@ export function SettingsForm() {
   ];
 
   const anyVisible =
-    ["theme light dark system", "accent colour color", "contrast high", "density compact spacing", "text size font", "overview layout grid list apps", "export import copy paste transfer backup settings", "reset defaults", ...toggles.map((t) => `${t.title} ${t.hint}`)].some(show);
+    ["theme light dark system", "accent colour color", "contrast high", "density compact spacing", "text size font", "overview layout grid list apps", "overview sort order az ready apps", "export import copy paste transfer backup settings", "reset defaults", ...toggles.map((t) => `${t.title} ${t.hint}`)].some(show);
 
   return (
     <div className="mt-4">
@@ -302,6 +302,22 @@ export function SettingsForm() {
             { value: "grid", label: "Grid" },
           ]}
           onChange={(overviewLayout) => update({ overviewLayout })}
+        />
+      </div>
+      <div className={rowClass("overview sort order az ready apps")}>
+        <span>
+          <Title icon="density">Overview order</Title>
+          <span data-description className="mt-1 block text-sm text-muted-foreground">Pinned apps always stay on top; the rest follow this order.</span>
+        </span>
+        <Chips
+          label="Overview order"
+          value={prefs.overviewSort}
+          options={[
+            { value: "default", label: "Default" },
+            { value: "az", label: "A–Z" },
+            { value: "ready", label: "Admin-ready first" },
+          ]}
+          onChange={(overviewSort) => update({ overviewSort })}
         />
       </div>
       {toggles.map((toggle) => (
