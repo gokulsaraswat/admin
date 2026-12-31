@@ -7,12 +7,12 @@ Status: open, doing, blocked, done, dropped. Cross-repo: `needs:` waits on, `blo
 ## Bugs
 | ID | Title | Pri | Status | Needs/Blocks | Notes (where, repro, evidence) |
 |---|---|---|---|---|---|
-| ADM-B-004 | Vercel production deployments ERROR: project framework `null` (Other) + Node 26.x, no `vercel.json` in repo | P0 | doing | needs: merge `muse/perfect-state-2026-12-31`, set dashboard Node 24.x, redeploy | Checked 2026-12-31. Fix on that branch: `vercel.json` framework `nextjs` + `npm ci`/`npm run build`, `engines.node` `24.x` (was `>=24 <25`; Vercel ignores `.nvmrc`). Not verified until a redeploy succeeds and the build log shows Node 24.x. |
 
 ## Improvements
 | ID | Title | Pri | Status | Needs/Blocks | Notes |
 |---|---|---|---|---|---|
-| ADM-I-001 | UI/motion upgrade: dense, scannable admin shell, tables, hub editor (presentation only) | P2 | open | needs: ADM-D-001; master: PLT-I-001 | Prompt: docs/KICKOFF-PROMPT.md "UI UPGRADE ADD-ON". Installed 2026-11-25: motion, @formkit/auto-animate (unused so far). Verify: lint, tsc --noEmit, build. |
+| ADM-I-001 | UI/motion upgrade: dense, scannable admin shell, tables, hub editor (presentation only) | P2 | open | needs: ADM-D-001; master: PLT-I-001 | Prompt: docs/KICKOFF-PROMPT.md "UI UPGRADE ADD-ON". motion + @formkit/auto-animate were installed 2026-11-25 but never imported; removed 2026-12-31 (re-add only if the UI pass actually uses them). Verify: lint, tsc --noEmit, build. |
+| ADM-I-002 | UI pass notes (queued, from 2026-12-31 audit): dark-main soft-green is not the current theme (neutral tokens, light+dark toggle, per-app accent colours in globals.css); rail is icon/letter-only with title tooltips, no visible labels; theme toggle is a bare ◐ glyph, size-8 (<44px touch); portfolio landing repeats the 9 section descriptions that the sidebar already lists; hub landing is a 1-item list duplicating the sidebar | P2 | open | needs: ADM-I-001 design decision | Do not half-apply: one deliberate pass with Ft. No filter/search UI exists yet to simplify. |
 
 ## Features
 | ID | Title | Pri | Status | Needs/Blocks | Notes |
@@ -32,6 +32,8 @@ Status: open, doing, blocked, done, dropped. Cross-repo: `needs:` waits on, `blo
 ## Done (recent)
 | ID | Title | Commit | Date |
 |---|---|---|---|
+| ADM-B-004 | Vercel prod ERROR (framework `null`, Node 26.x): `vercel.json` framework `nextjs`, `engines.node` `24.x`; prod READY, `/login` 200 verified 2026-12-31 | 257de97 | 2026-12-31 |
+| ADM-D-002 | Removed unused deps `motion`, `@formkit/auto-animate`, direct `@supabase/supabase-js` (zero imports; supabase-js still arrives via `@supabase/ssr`/`@gokulsaraswat/auth`). Lockfile root synced by hand; orphan lock entries prune on next `npm install` with NODE_AUTH_TOKEN | (this commit) | 2026-12-31 |
 | ADM-B-003 | SQL security review of all 5 migrations: no blocking issue, 7 optional notes in `docs/SQL-REVIEW.md`, notes 2/4/6 decided: accept | docs(sql): review of the admin migrations | 2026-11-26 |
 | ADM-B-002 | No page loading state: only the shell had a Suspense fallback | feat(admin): loading skeleton for admin pages | 2026-11-26 |
 | ADM-D-001 | node_modules incomplete; no typecheck script (`npm ci` restores; `npm run typecheck` + `npm test` added) | fix(auth): keep the OAuth callback redirect on this origin | 2026-11-25 |

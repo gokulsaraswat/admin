@@ -2,7 +2,7 @@ import { HubConfigEditor } from "@/features/hub/config/editor";
 import { loadHubConfig } from "@/features/hub/config/load";
 
 export default async function HubConfig() {
-  const { canEdit, config, problem, publicUrl } = await loadHubConfig();
+  const { canEdit, config, problem, publicUrl, published } = await loadHubConfig();
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-6 md:px-6">
@@ -16,7 +16,13 @@ export default async function HubConfig() {
         <>
           {problem && (
             <p role="alert" className="mt-6 rounded-lg border border-destructive/40 p-4 text-sm text-destructive">
-              The published config.json is invalid ({problem}). The editor starts empty; publishing replaces that file.
+              {problem}
+            </p>
+          )}
+          {!published && !problem && (
+            <p className="mt-6 rounded-lg border border-border p-4 text-sm text-muted-foreground">
+              Nothing published yet, so the hub still shows its bundled mock tiles. After the first publish, set
+              PUBLIC_HUB_CONFIG_URL on the gokulmobilize Vercel project to the public file URL below and redeploy it.
             </p>
           )}
           <HubConfigEditor initial={config} publicUrl={publicUrl} />

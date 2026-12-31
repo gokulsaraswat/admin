@@ -16,7 +16,7 @@ shapes the screen; the database check (RLS or the function itself) is the enforc
 | `/hub` | page, PPR | Hub landing: its sections | `AppArea`: member of `hub` | none (no data) | as hub member: page; others: "You don't have access to Hub" |
 | `/hub/config` | page, PPR | Hub tiles editor; Publish writes `public-config/hub/config.json` | `AppArea` hub member; editor only if `has_permission('hub','config.edit')` | Storage RLS on `public-config` (`has_permission(<folder>,'config.edit')`) | needs migration `20261031130000` applied; edit, Publish, open the public URL |
 | `/portfolio` | page, PPR | Portfolio landing: 9 sections | `AppArea`: member of `portfolio` | none (no data yet) | as portfolio member |
-| `/portfolio/[section]` | page, PPR, 9 prerendered (`posts`, `projects`, `courses`, `snippets`, `messages`, `comments`, `chatbot`, `settings`, `backup`) | Empty state per section; unknown slug -> 404 | `AppArea`: member of `portfolio` | none (no data yet) | `/portfolio/nope` -> 404 |
+| `/portfolio/[section]` | page, PPR, 9 prerendered (`posts`, `projects`, `courses`, `snippets`, `messages`, `comments`, `chatbot`, `settings`, `backup`) | Honest empty state per section + link to current portfolio admin (`NEXT_PUBLIC_PORTFOLIO_ADMIN_URL`, default bestportofolio.vercel.app/admin); unknown slug -> 404 | `AppArea`: member of `portfolio` | none (no data yet) | `/portfolio/nope` -> 404 |
 | `/robots.txt` | route | `Disallow: /` (admin is never indexed; root metadata also sets `noindex`) | none | none | `curl localhost:3001/robots.txt` |
 | GSpace, Studio, Gym, Converter | rail marks only | Dimmed "not set up yet" (no routes) | member of that app | none | rail shows a dimmed letter |
 
@@ -31,7 +31,7 @@ Error and loading states: `src/app/(admin)/error.tsx` (retry) for the admin area
 | `decideAccessRequest` | `src/features/access-requests/actions.ts` | `/access-requests` | app admin of the request's app; `role=admin` and "Set role" super admin | `decide_access_request` checks everything (role, app, admin rows) | the function's own messages for `42501`, `22023`, `P0002`; otherwise generic |
 | `linkAccount` | `src/features/account/actions.ts` | `/account` Link buttons | signed in | Supabase `linkIdentity` (needs a session); redirectTo fixed to `/auth/callback?next=/account` | mapped codes (`src/features/account/messages.ts`) |
 | `unlinkAccount` | `src/features/account/actions.ts` | `/account` Unlink | signed in, 2+ identities | `unlinkProvider` re-reads the caller's own identities (another user's id is `identity_not_found`); Supabase refuses the last one | mapped codes |
-| `publishHubConfig` | `src/features/hub/config/actions.ts` | `/hub/config` Publish | `hub` admin, super admin, or member with `config.edit` | `hubConfigSchema` re-validated on the server; Storage RLS decides the write | generic "Not published ..." |
+| `publishHubConfig` | `src/features/hub/config/actions.ts` | `/hub/config` Publish | `hub` admin, super admin, or member with `config.edit` | `hubConfigSchema` re-validated on the server; Storage RLS decides the write | "Not published ..." naming missing public-config bucket/migration 20261031130000 when that is the cause |
 
 ## Database calls (Supabase, RLS on every table)
 | Call | Where | Grants | Rule |

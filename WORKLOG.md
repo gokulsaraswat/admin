@@ -2,6 +2,13 @@
 
 Master status of all repos: platform/docs/WORKLOG.md. Update this file after every step.
 
+## 2026-12-31 perfect-state follow-up (main, local commit, parent pushes; nothing installed)
+- Prod verified by parent: main 257de97 READY, admin-eta-six-83.vercel.app/login 200 (ADM-B-004 done).
+- Portfolio placeholders now honest + useful: home and all 9 sections say "not editable here yet" and link to the current portfolio admin (`NEXT_PUBLIC_PORTFOLIO_ADMIN_URL` override, https-only, default bestportofolio.vercel.app/admin; `src/lib/portfolio-admin.ts` + tests).
+- Hub config publisher readiness: load distinguishes bucket-missing (migration 20261031130000 not applied) / not-published-yet / unreadable / invalid, page shows the right note incl. "set PUBLIC_HUB_CONFIG_URL on gokulmobilize after first publish"; publish error names the missing bucket/migration (`storage-error.ts` + tests). Still blocked on applying that migration.
+- Removed unused deps motion, @formkit/auto-animate, direct @supabase/supabase-js (ADM-D-002). Tests 8/8 locally (node:test, no install). Build/lint/typecheck NOT run: no node_modules, NODE_AUTH_TOKEN absent.
+- Remaining blockers: 6 migrations not applied (20261031130000, 20261125120000, 20261125130000, 20261125140000, 20261201120000, 20261202120000); portfolio data migration + config portfolio schemas; env names already on Vercel per parent (NEXT_PUBLIC_SUPABASE_URL/ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, NODE_AUTH_TOKEN).
+
 ## 2026-12-31 static audit (branch muse/perfect-state-2026-12-31, not pushed, nothing installed/built/applied)
 - Vercel `admin`: framework `null` + Node 26.x explains ERROR deployments for a Next.js 16 app with no `vercel.json`. Fix committed locally: `vercel.json` (`framework: nextjs`, `npm ci`, `npm run build`), `engines.node` `24.x`; README/FEATURES/BACKLOG (ADM-B-004) synced. Next: Gokul merges, sets dashboard Node 24.x, redeploys, checks build log + login.
 - Migrations: only `20261031120000_roles_permissions.sql` is APPLIED; the other 6 are NOT APPLIED (see docs/FEATURES.md). Portfolio sections stay empty states until platform config portfolio schemas are released (source exists, next minor, NOT released), admin portfolio migrations are written/applied, and data is migrated.

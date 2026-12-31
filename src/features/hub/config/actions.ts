@@ -3,6 +3,7 @@
 import { hubConfigSchema } from "@gokulsaraswat/config";
 import { createClient } from "@/lib/supabase/server";
 import { HUB_CONFIG_BUCKET, HUB_CONFIG_PATH } from "./constants";
+import { classifyHubStorageError } from "./storage-error";
 
 export type PublishState = { error?: string; publishedAt?: string };
 
@@ -24,6 +25,9 @@ export async function publishHubConfig(_prev: PublishState, formData: FormData):
     .upload(HUB_CONFIG_PATH, body, { upsert: true, contentType: "application/json", cacheControl: "60" });
   if (error) {
     console.error("publishHubConfig failed:", error.message);
+    if (classifyHubStorageError(error.message) === "bucket-missing") {
+      return { error: "Not published: the public-config storage bucket does not exist yet. Apply migration 20261031130000_public_config_bucket.sql to the Supabase project first." };
+    }
     return { error: "Not published: you may not have the Config permission, or the upload failed." };
   }
   return { publishedAt: new Date().toISOString() };
