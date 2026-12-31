@@ -16,8 +16,8 @@ function ExternalAdmin({ link }: { link: ExternalAdminLink }) {
   );
 }
 
-/** App landing page: its sections with what each is for. */
-export function AppHome({ app, note, external }: { app: AppMeta; note: string; external?: ExternalAdminLink }) {
+/** App landing page: its sections with what each is for. With `externalSections`, rows go straight to the external admin that manages them today instead of an in-admin placeholder page. */
+export function AppHome({ app, note, external, externalSections }: { app: AppMeta; note: string; external?: ExternalAdminLink; externalSections?: boolean }) {
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-5 safe-bottom sm:px-6 lg:px-8">
       <h1 className="text-xl font-semibold">{app.name}</h1>
@@ -25,23 +25,33 @@ export function AppHome({ app, note, external }: { app: AppMeta; note: string; e
       {app.liveUrl && <ExternalAdmin link={{ href: app.liveUrl, label: `Open live ${app.name}` }} />}
       {external && <ExternalAdmin link={external} />}
       <ul className="mt-4 divide-y divide-border border-y border-border">
-        {app.sections.map((s) => (
-          <li key={s.slug}>
-            <Link href={`/${app.id}/${s.slug}`} className="flex min-h-11 items-center gap-3 px-1 py-2.5 hover:bg-accent sm:px-2">
+        {app.sections.map((s) => {
+          const row = (
+            <>
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-medium">{s.label}</span>
                 <span className="block text-sm text-muted-foreground">{s.description}</span>
               </span>
-              <span aria-hidden className="shrink-0 text-muted-foreground">›</span>
-            </Link>
-          </li>
-        ))}
+              <span aria-hidden className="shrink-0 text-muted-foreground">{externalSections && external ? "↗" : "›"}</span>
+            </>
+          );
+          const cls = "flex min-h-11 items-center gap-3 px-1 py-2.5 hover:bg-accent sm:px-2";
+          return (
+            <li key={s.slug}>
+              {externalSections && external ? (
+                <a href={external.href} target="_blank" rel="noreferrer" aria-label={`${s.label} — manage in the current portfolio admin`} className={cls}>{row}</a>
+              ) : (
+                <Link href={`/${app.id}/${s.slug}`} className={cls}>{row}</Link>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </main>
   );
 }
 
-/** A section that exists in the navigation but is not built yet. */
+/** A section managed in an external admin today; the CTA is the working path. */
 export function EmptySection({ section, note, external }: { section: AppSection; note: string; external?: ExternalAdminLink }) {
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-5 safe-bottom sm:px-6 lg:px-8">

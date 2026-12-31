@@ -16,7 +16,7 @@ export default async function PortfolioSection({ params }: PageProps<"/portfolio
   return (
     <EmptySection
       section={found}
-      note="Not editable here yet: this section arrives after the portfolio data moves to the new database. Until then, manage it in the current portfolio admin."
+      note="This section is managed in the current portfolio admin today and moves here once the portfolio data is on the new database."
       external={{ href: portfolioAdminUrl(process.env.NEXT_PUBLIC_PORTFOLIO_ADMIN_URL), label: "Open current portfolio admin" }}
     />
   );

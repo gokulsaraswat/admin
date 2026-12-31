@@ -1,14 +1,14 @@
 "use client";
 
 import { useActionState, useEffect, useMemo, useState } from "react";
-import { appIds, hubConfigSchema, type HubConfig, type HubTile } from "@gokulsaraswat/config";
+import { hubConfigSchema, type HubConfig, type HubTile } from "@gokulsaraswat/config";
 import { publishHubConfig, type PublishState } from "./actions";
 import { TileRow } from "./tile-row";
 
 type RowErrors = Partial<Record<keyof HubTile, string>>;
 
-/** The four other live apps, matching the hub's bundled mock config: the right first publish. */
-const FIVE_APP_DEFAULTS: HubTile[] = [
+/** The four other live apps, matching the hub's bundled config: the right first publish, and the only tiles Add can create (no dead tiles for undeployed apps). */
+const LIVE_APP_DEFAULTS: HubTile[] = [
   { id: "portfolio", name: "Portfolio", href: "https://bestportofolio.vercel.app/", mode: "external", enabled: true },
   { id: "admin", name: "Super Admin", href: "https://admin-eta-six-83.vercel.app/login", mode: "external", enabled: true },
   { id: "gspace", name: "GSpace", href: "https://g-space-mauve.vercel.app/", mode: "external", enabled: true },
@@ -29,7 +29,7 @@ function validate(config: HubConfig) {
   return { valid: result.success, rows, general };
 }
 
-export function HubConfigEditor({ initial, publicUrl }: { initial: HubConfig; publicUrl: string }) {
+export function HubConfigEditor({ initial, publicUrl, published }: { initial: HubConfig; publicUrl: string; published: boolean }) {
   const [tiles, setTiles] = useState<HubTile[]>(initial.apps);
   const [saved, setSaved] = useState(JSON.stringify(initial.apps));
   const [state, action, pending] = useActionState<PublishState, FormData>(async (prev, data) => {
@@ -56,9 +56,10 @@ export function HubConfigEditor({ initial, publicUrl }: { initial: HubConfig; pu
       [next[i], next[i + delta]] = [next[i + delta], next[i]];
       return next;
     });
+  const addable = LIVE_APP_DEFAULTS.filter((d) => !tiles.some((t) => t.id === d.id));
   const add = () => {
-    const id = appIds.find((a) => !tiles.some((t) => t.id === a)) ?? appIds[0];
-    setTiles((t) => [...t, { id, name: "", href: `/${id}`, mode: "remote", enabled: true }]);
+    const next = addable[0];
+    if (next) setTiles((t) => [...t, { ...next }]);
   };
 
   return (
@@ -68,7 +69,7 @@ export function HubConfigEditor({ initial, publicUrl }: { initial: HubConfig; pu
         <div className="border-y border-border py-5">
           <p className="font-medium">No tiles yet</p>
           <p className="mt-1 text-sm text-muted-foreground">Add a tile for each app the hub should show.</p>
-          <button type="button" onClick={() => setTiles(FIVE_APP_DEFAULTS)} className="mt-4 min-h-11 rounded-md bg-primary px-4 font-medium text-primary-foreground hover:opacity-90">
+          <button type="button" onClick={() => setTiles(LIVE_APP_DEFAULTS)} className="mt-4 min-h-11 rounded-md bg-primary px-4 font-medium text-primary-foreground hover:opacity-90">
             Use the four live apps
           </button>
         </div>
@@ -84,7 +85,7 @@ export function HubConfigEditor({ initial, publicUrl }: { initial: HubConfig; pu
         <p key={g} role="alert" className="text-sm text-destructive">{g}</p>
       ))}
       <div className="sticky bottom-0 flex flex-wrap items-center gap-3 border-t border-border glass-nav py-2.5 safe-bottom">
-        <button type="button" onClick={add} disabled={tiles.length >= appIds.length} className="min-h-11 rounded-md border border-border px-4 hover:bg-accent disabled:opacity-50">
+        <button type="button" onClick={add} disabled={addable.length === 0} title={addable.length === 0 ? "Every live app already has a tile" : undefined} className="min-h-11 rounded-md border border-border px-4 hover:bg-accent disabled:opacity-50">
           Add tile
         </button>
         <span className="flex-1" />
@@ -95,7 +96,11 @@ export function HubConfigEditor({ initial, publicUrl }: { initial: HubConfig; pu
         </button>
       </div>
       <p className="break-all text-xs text-muted-foreground">
-        Public file: <a className="underline" href={publicUrl} target="_blank" rel="noreferrer">{publicUrl}</a>
+        {published || state.publishedAt ? (
+          <>Public file: <a className="underline" href={publicUrl} target="_blank" rel="noreferrer">{publicUrl}</a></>
+        ) : (
+          <>Public file (created on first publish): {publicUrl}</>
+        )}
       </p>
     </form>
   );

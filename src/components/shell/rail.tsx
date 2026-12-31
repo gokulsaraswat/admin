@@ -29,13 +29,12 @@ export function Rail({ apps }: { apps: readonly AppMeta[] }) {
             <AppMark app={app.id} letter={app.mark} />
             <span className="max-w-full truncate">{app.name.split(" ")[0]}</span>
           </NavLink>
-        ) : (
-          <span key={app.id} data-not-ready title={`${app.name}: not set up yet`} className="grid min-h-12 w-12 place-items-center gap-0.5 rounded-lg py-1 text-[10px] leading-none text-muted-foreground">
-            <AppMark app={app.id} letter={app.mark} dimmed />
-            <span aria-hidden className="max-w-full truncate">{app.name.split(" ")[0]}</span>
-            <span className="sr-only">{app.name} (not set up yet)</span>
-          </span>
-        ),
+        ) : app.liveUrl ? (
+          <a key={app.id} data-not-ready href={app.liveUrl} target="_blank" rel="noreferrer" title={`Open live ${app.name}`} className={`${item} ${bar[app.id]}`}>
+            <AppMark app={app.id} letter={app.mark} />
+            <span className="max-w-full truncate">{app.name.split(" ")[0]} ↗</span>
+          </a>
+        ) : null,
       )}
       <span className="flex-1" />
       <ThemeToggle />

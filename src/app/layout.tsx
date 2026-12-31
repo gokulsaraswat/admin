@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Admin", statusBarStyle: "black-translucent" },
-  icons: { apple: "/icons/192" },
+  icons: { apple: "/icons/180" },
 };
 
 export const viewport = {

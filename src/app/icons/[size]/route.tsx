@@ -3,7 +3,8 @@ import { ImageResponse } from "next/og";
 /** PWA icon generated at runtime (soft-green G on dark), so no binary assets in git. */
 export async function GET(_request: Request, { params }: { params: Promise<{ size: string }> }) {
   const { size: raw } = await params;
-  const size = raw === "512" ? 512 : 192;
+  if (raw !== "180" && raw !== "192" && raw !== "512") return new Response("Not found", { status: 404 });
+  const size = Number(raw);
   return new ImageResponse(
     (
       <div

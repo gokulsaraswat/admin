@@ -10,7 +10,7 @@ export interface HubConfigState {
   config: HubConfig;
   /** Set when a published file exists but fails validation, or storage is not ready; the editor starts empty then. */
   problem?: string;
-  /** True only when a valid published config.json was read. False: hub still uses its bundled mock config. */
+  /** True only when a valid published config.json was read. False: hub still uses its bundled config. */
   published: boolean;
   publicUrl: string;
 }
@@ -22,7 +22,17 @@ export async function loadHubConfig(): Promise<HubConfigState> {
   const publicUrl = `${supabaseEnv().url.replace(/\/$/, "")}/storage/v1/object/public/${HUB_CONFIG_BUCKET}/${HUB_CONFIG_PATH}`;
 
   const { data: canEdit, error: rpcError } = await supabase.rpc("has_permission", { p_app: "hub", p_permission: "config.edit" });
-  if (rpcError) throw rpcError;
+  if (rpcError) {
+    // A missing/failed permission check must not take the whole page down:
+    // show what is wrong (usually migration 20261031120000 not applied) instead.
+    return {
+      canEdit: false,
+      config: empty,
+      publicUrl,
+      published: false,
+      problem: `The Hub config permission check could not run (${rpcError.message}). If the roles migration 20261031120000_roles_permissions.sql has not been applied to the Supabase project yet, apply it first; tiles cannot be edited until then.`,
+    };
+  }
   if (!canEdit) return { canEdit: false, config: empty, publicUrl, published: false };
 
   const { data: file, error } = await supabase.storage.from(HUB_CONFIG_BUCKET).download(HUB_CONFIG_PATH);

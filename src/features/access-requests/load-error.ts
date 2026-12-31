@@ -7,4 +7,4 @@ export function isAccessRequestsTableMissing(error: { code?: string; message?: s
 }
 
 export const ACCESS_REQUESTS_MISSING_NOTE =
-  "Access requests are not set up yet: migration 20261125120000_access_requests.sql has not been applied to the Supabase project, so nobody can request or be approved here until it is.";
+  "Apply migration 20261125120000_access_requests.sql to the Supabase project to turn this on. Until then nobody can request or be approved here; everything else in the admin works as normal.";

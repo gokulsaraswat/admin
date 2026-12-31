@@ -13,7 +13,7 @@ export interface AppMeta {
   id: ManagedAppId;
   name: string;
   mark: string;
-  /** False until the app has an admin area; its rail mark stays dimmed. */
+  /** False until the app has an admin area here; rail/overview then link to its live site. */
   ready: boolean;
   /** The app's live site, for cross-links from this admin. Absent until it is deployed. */
   liveUrl?: string;
@@ -48,10 +48,11 @@ export const managedApps: readonly AppMeta[] = [
     liveUrl: "https://gokulmobilize.vercel.app/apps/",
     sections: [{ slug: "config", label: "Config", description: "The hub's app tiles, published as config.json." }],
   },
+  // Live apps without an admin area here yet: rail/overview link straight to the live site.
   { id: "gspace", name: "GSpace", mark: "S", ready: false, liveUrl: "https://g-space-mauve.vercel.app/", sections: [] },
   { id: "studio", name: "InkForge (Markdown Studio)", mark: "M", ready: false, liveUrl: "https://gokulsaraswat.github.io/Markdown-studio/", sections: [] },
-  { id: "gym", name: "Gym", mark: "Y", ready: false, sections: [] },
-  { id: "converter", name: "Converter", mark: "C", ready: false, sections: [] },
+  // Gym and Converter have no live site or admin area yet, so they are not listed
+  // (a dimmed dead entry helps nobody). Re-add them here when they deploy.
 ];
 
 export function getApp(id: ManagedAppId): AppMeta {

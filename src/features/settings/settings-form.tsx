@@ -53,7 +53,7 @@ export function SettingsForm() {
       </label>
       <label className={row}>
         <span>
-          <span className="block font-medium">Hide apps that are not set up yet</span>
+          <span className="block font-medium">Hide apps without an admin area here</span>
           <span className="block text-sm text-muted-foreground">Only apps with an admin area show, everywhere.</span>
         </span>
         <input type="checkbox"

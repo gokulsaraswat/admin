@@ -14,6 +14,14 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async rewrites() {
+    // Browsers/iOS probe these exact paths; serve the generated icon instead of
+    // the sign-in redirect the auth proxy would otherwise return as HTML.
+    return [
+      { source: "/apple-touch-icon.png", destination: "/icons/180" },
+      { source: "/apple-touch-icon-precomposed.png", destination: "/icons/180" },
+    ];
+  },
   async headers() {
     return [
       {

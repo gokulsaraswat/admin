@@ -1,5 +1,14 @@
 # WORKLOG: admin
 
+## 2026-12-31 error-hunt slice (main)
+- Dead entries removed/fixed: Gym/Converter (no site, no admin) no longer listed; GSpace/InkForge rail + overview now link straight to the live app instead of a dimmed "not set up yet" span.
+- Portfolio sections: rows open the current portfolio admin directly (no in-admin placeholder dead-end); section pages keep a working CTA.
+- Hub config: permission-check failure shows a setup problem (with Supabase SQL editor link) instead of the whole-page error screen; public-file URL is only linked once published (was a 404 link); Add tile only creates live-app tiles (no dead /gym-style tiles).
+- Access requests setup state links to the Supabase SQL editor for this project (derived from the public project URL; tests added).
+- /apple-touch-icon.png(+precomposed) serve the generated 180 icon instead of sign-in HTML; /sitemap.xml answers empty 200; /icons/<size> only 180/192/512 else 404.
+- Install prompt: iOS Share->Add to Home Screen hint; prompt failures no longer unhandled rejections.
+- Still blocked on Supabase sign-in/migrations (main chat): access_requests + public-config bucket + roles; portfolio data migration.
+
 ## 2026-12-31 Super Admin live problems hunt: responsiveness + de-box (main)
 - Root causes fixed: no safe-area insets (viewport-fit=cover + black-translucent => phone bar/login/PWA button under notch/home bar); 36-40px targets (h-9/h-10) across decide/unlink/tile/login/sidebar; dashed bordered empty boxes + bordered alert boxes + double px-4 row indent (boxy); access-requests 7-col table crushed/horizontal-scroll on phone (now stacked hairline rows <md, table md+); hub tile 5-col grid at lg crushed by 280px rail+sidebar (now xl, 2-col sm-xl); tablet sidebar w-56 -> w-48 md/w-56 lg; rail icon-only with no labels + no vertical scroll on short screens (micro-labels, overflow-y-auto); mobile menu never closed on outside tap/Escape, title could overflow, dropdown offset (now top-full, truncated title); CurrentUser email+badge+sign-out squeezed/clipped in sidebar and 480px top bar (wrap/stack, cluster sm+ only); theme toggle desynced Settings prefs + static glyph (now sun/moon, writes prefs, aria-pressed); hide-not-ready only affected Overview with a flash (now pre-paint CSS dataset rule for rail/menu/overview, Overview is a server component again); light theme had no soft-green tokens (full light token set); compact density shrank touch targets (fine-pointer only); no global focus ring; PWA install button occluded content with no dismiss/safe-area; loading skeleton boxy blocks (hairline rows); hub Publish bar now sticky glass so it stays reachable on phone.
 - All routes audited: /, /access-requests, /account, /settings, /portfolio + 9 sections, /hub, /hub/config, /login, 404, error, no-access, loading. Portfolio sections remain honest placeholders (data migration blocker unchanged); no Supabase sign-in used.
