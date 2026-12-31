@@ -72,4 +72,7 @@ test("status summary/report: counts, unknown = checking, no-site app honest", ()
   assert.match(report, /- InkForge \(Markdown Studio\): live only, no live site$/m);
   assert.equal(parsePrefs({ hideStatusSummary: true }).hideStatusSummary, true);
   assert.equal(parsePrefs({ hideStatusSummary: "yes" }).hideStatusSummary, false);
+  assert.equal(parsePrefs({}).slashSearch, true);
+  assert.equal(parsePrefs({ slashSearch: false }).slashSearch, false);
+  assert.equal(parsePrefs({ slashSearch: "no" }).slashSearch, true);
 });

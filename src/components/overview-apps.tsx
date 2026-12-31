@@ -83,6 +83,22 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
     if (copyTimer.current) clearTimeout(copyTimer.current);
   }, []);
 
+  // "/" focuses app search (parity with G Mobilize), never while typing in
+  // a field or with modifiers; Settings can turn it off (slashSearch).
+  useEffect(() => {
+    if (!prefs.slashSearch) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      event.preventDefault();
+      searchRef.current?.focus();
+      searchRef.current?.select();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [prefs.slashSearch]);
+
   // Reachability only (opaque no-cors response): a dot, never an uptime claim.
   useEffect(() => {
     if (prefs.hideLiveStatus) return;
@@ -227,7 +243,7 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
               setQuery("");
             }
           }}
-          placeholder="Search apps…"
+          placeholder={prefs.slashSearch ? "Search apps…  ( / )" : "Search apps…"}
           aria-label="Search apps"
           className="min-h-11 min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
         />

@@ -16,9 +16,10 @@ export interface Prefs {
   hideLiveStatus: boolean;
   hideContinue: boolean;
   hideStatusSummary: boolean;
+  slashSearch: boolean;
 }
 
-export const DEFAULT_PREFS: Prefs = { theme: "dark", density: "comfortable", textSize: "normal", hideNotReady: false, reduceMotion: false, glass: true, accent: "green", contrast: "normal", hideInstall: false, hideQuickJump: false, quickJumpNewTab: true, overviewLayout: "list", hideDescriptions: false, hideLiveStatus: false, hideContinue: false, hideStatusSummary: false };
+export const DEFAULT_PREFS: Prefs = { theme: "dark", density: "comfortable", textSize: "normal", hideNotReady: false, reduceMotion: false, glass: true, accent: "green", contrast: "normal", hideInstall: false, hideQuickJump: false, quickJumpNewTab: true, overviewLayout: "list", hideDescriptions: false, hideLiveStatus: false, hideContinue: false, hideStatusSummary: false, slashSearch: true };
 export const PREFS_KEY = "admin-prefs";
 
 /** Validate an unknown value (stored/imported JSON) into prefs; junk fields fall back, never throw. */
@@ -42,6 +43,7 @@ export function parsePrefs(value: unknown): Prefs {
     hideLiveStatus: parsed.hideLiveStatus === true,
     hideContinue: parsed.hideContinue === true,
     hideStatusSummary: parsed.hideStatusSummary === true,
+    slashSearch: parsed.slashSearch !== false,
   };
 }
 
