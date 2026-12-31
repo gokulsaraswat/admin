@@ -124,6 +124,14 @@ const accents: readonly { value: Prefs["accent"]; label: string; dot: string }[]
   { value: "teal", label: "Teal", dot: "#7fd8c8" },
   { value: "amber", label: "Amber", dot: "#e8c476" },
   { value: "violet", label: "Violet", dot: "#c4aef2" },
+  { value: "rose", label: "Rose", dot: "#f2a7bb" },
+  { value: "sky", label: "Sky", dot: "#8ecdf0" },
+  { value: "lime", label: "Lime", dot: "#c6e88a" },
+  { value: "orange", label: "Orange", dot: "#f5b97f" },
+  { value: "pink", label: "Pink", dot: "#f0a6d8" },
+  { value: "cyan", label: "Cyan", dot: "#7fe3e0" },
+  { value: "indigo", label: "Indigo", dot: "#a5b4fc" },
+  { value: "slate", label: "Slate", dot: "#b8c4ce" },
 ];
 
 export function SettingsForm() {
@@ -147,7 +155,7 @@ export function SettingsForm() {
   const show = (keywords: string) => matchesSearch(query, keywords);
   const rowClass = (keywords: string) => (show(keywords) ? row : `${row} hidden`);
 
-  const toggles: readonly { key: "hideNotReady" | "reduceMotion" | "glass" | "hideInstall" | "hideQuickJump" | "quickJumpNewTab" | "hideDescriptions" | "hideLiveStatus" | "hideContinue" | "hideStatusSummary" | "slashSearch" | "numberKeys" | "hideOverviewFilters" | "ambientGlow" | "notifications"; title: string; hint: string; icon: string }[] = [
+  const toggles: readonly { key: "hideNotReady" | "reduceMotion" | "glass" | "hideInstall" | "hideQuickJump" | "quickJumpNewTab" | "hideDescriptions" | "hideLiveStatus" | "hideContinue" | "hideStatusSummary" | "slashSearch" | "numberKeys" | "hideOverviewFilters" | "ambientGlow" | "notifications" | "socialSync" | "analytics"; title: string; hint: string; icon: string }[] = [
     { key: "hideNotReady", title: "Hide apps without an admin area here", hint: "Only apps with an admin area show, everywhere.", icon: "eye" },
     { key: "hideDescriptions", title: "Hide descriptions", hint: "Icon-first: subtitles and hints disappear, titles stay.", icon: "text" },
     { key: "hideLiveStatus", title: "Hide live status dots", hint: "No reachable/unreachable dots on the overview.", icon: "live" },
@@ -157,6 +165,8 @@ export function SettingsForm() {
     { key: "hideOverviewFilters", title: "Hide overview filter chips", hint: "No All / Admin-ready / Live / Pinned row on the overview.", icon: "eye" },
     { key: "ambientGlow", title: "Ambient glow", hint: "Drifting soft-green light behind the admin; off = flat calm surface.", icon: "glass" },
     { key: "notifications", title: "Notifications", hint: "Off by default. On = only important crew updates, nothing chatty.", icon: "live" },
+    { key: "socialSync", title: "Social sync", hint: "New LinkedIn/YouTube/X posts flow to the portfolio (crew-approved).", icon: "live" },
+    { key: "analytics", title: "Analytics", hint: "Anonymous counts only — what is opened, never who.", icon: "live" },
     { key: "hideContinue", title: "Hide Continue row", hint: "No recent-jump shortcuts on the overview.", icon: "clock" },
     { key: "reduceMotion", title: "Reduce motion", hint: "Calm transitions everywhere in the admin.", icon: "motion" },
     { key: "glass", title: "Glass navigation", hint: "Blurred nav/overlays; off = solid surfaces.", icon: "glass" },
@@ -246,6 +256,12 @@ export function SettingsForm() {
             </button>
           ))}
         </span>
+      </div>
+      <div className={rowClass("language hindi tamil telugu indian detect ip")}>
+        <span><Title icon="text">Language</Title><span data-description className="mt-1 block text-sm text-muted-foreground">Auto detects from your browser / country. Indian + major world languages.</span></span>
+        <select aria-label="Language" value={prefs.language} onChange={(e) => update({ language: e.target.value })} className="min-h-11 rounded-full bg-accent/70 px-4 font-medium">
+          {[["auto","Auto (detect)"],["en","English"],["hi","हिन्दी Hindi"],["bn","বাংলা Bengali"],["ta","தமிழ் Tamil"],["te","తెలుగు Telugu"],["mr","मराठी Marathi"],["gu","ગુજરાતી Gujarati"],["kn","ಕನ್ನಡ Kannada"],["ml","മലയാളം Malayalam"],["pa","ਪੰਜਾਬੀ Punjabi"],["ur","اردو Urdu"],["or","ଓଡ଼ିଆ Odia"],["as","অসমীয়া Assamese"],["es","Español"],["fr","Français"],["de","Deutsch"],["pt","Português"],["ja","日本語"],["zh","中文"],["ar","العربية"],["ru","Русский"]].map(([v,l]) => <option key={v} value={v}>{l}</option>)}
+        </select>
       </div>
       <div className={rowClass("contrast high")}>
         <span>

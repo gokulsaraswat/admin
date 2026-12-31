@@ -273,3 +273,21 @@ html[data-ambient-glow="off"] body { background: var(--background); animation: n
 .dock-item:active { transform: scale(.92); }
 @keyframes dock-pop { 0% { transform: scale(.8) translateY(2px); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
 .dock-item[aria-current="page"] svg { animation: dock-pop .45s cubic-bezier(.22,1,.36,1) both; }
+
+/* Colour themes 12 (Settings swatches). */
+html[data-accent="rose"] { --primary: #a4133c; --ring: #a4133c; --sidebar-primary: #a4133c; --sidebar-ring: #a4133c; }
+html.dark[data-accent="rose"] { --primary: #f2a7bb; --ring: #f2a7bb; --sidebar-primary: #f2a7bb; --sidebar-ring: #f2a7bb; }
+html[data-accent="sky"] { --primary: #075985; --ring: #075985; --sidebar-primary: #075985; --sidebar-ring: #075985; }
+html.dark[data-accent="sky"] { --primary: #8ecdf0; --ring: #8ecdf0; --sidebar-primary: #8ecdf0; --sidebar-ring: #8ecdf0; }
+html[data-accent="lime"] { --primary: #4d7c0f; --ring: #4d7c0f; --sidebar-primary: #4d7c0f; --sidebar-ring: #4d7c0f; }
+html.dark[data-accent="lime"] { --primary: #c6e88a; --ring: #c6e88a; --sidebar-primary: #c6e88a; --sidebar-ring: #c6e88a; }
+html[data-accent="orange"] { --primary: #c2410c; --ring: #c2410c; --sidebar-primary: #c2410c; --sidebar-ring: #c2410c; }
+html.dark[data-accent="orange"] { --primary: #f5b97f; --ring: #f5b97f; --sidebar-primary: #f5b97f; --sidebar-ring: #f5b97f; }
+html[data-accent="pink"] { --primary: #be185d; --ring: #be185d; --sidebar-primary: #be185d; --sidebar-ring: #be185d; }
+html.dark[data-accent="pink"] { --primary: #f0a6d8; --ring: #f0a6d8; --sidebar-primary: #f0a6d8; --sidebar-ring: #f0a6d8; }
+html[data-accent="cyan"] { --primary: #0e7490; --ring: #0e7490; --sidebar-primary: #0e7490; --sidebar-ring: #0e7490; }
+html.dark[data-accent="cyan"] { --primary: #7fe3e0; --ring: #7fe3e0; --sidebar-primary: #7fe3e0; --sidebar-ring: #7fe3e0; }
+html[data-accent="indigo"] { --primary: #4338ca; --ring: #4338ca; --sidebar-primary: #4338ca; --sidebar-ring: #4338ca; }
+html.dark[data-accent="indigo"] { --primary: #a5b4fc; --ring: #a5b4fc; --sidebar-primary: #a5b4fc; --sidebar-ring: #a5b4fc; }
+html[data-accent="slate"] { --primary: #475569; --ring: #475569; --sidebar-primary: #475569; --sidebar-ring: #475569; }
+html.dark[data-accent="slate"] { --primary: #b8c4ce; --ring: #b8c4ce; --sidebar-primary: #b8c4ce; --sidebar-ring: #b8c4ce; }

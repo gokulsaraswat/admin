@@ -140,3 +140,5 @@ Master status of all repos: platform/docs/WORKLOG.md. Update this file after eve
 - 2027-01-01 design iteration 2: Ambient glow setting (default on, pre-paint, import/export; off/high-contrast = flat, reduce-motion calms drift) + phone dock springy press/current-icon pop. Tests 61/61. Deploy of design slice pending Vercel webhook retry.
 
 - 2027-01-01 Ft answers: anyone signs in (GitHub/Google/email), Boss email-defined via BOSS_EMAILS can make crew leads, leads add members, nobody grants Boss (roles.ts+tests); UI cute words G Crew/Boss/Crew lead + Customer/Employee toggle (label only); notifications off by default. Tests 63/63.
+
+- 2027-01-01 Ft round: 12 colour themes, languages (Indian+major, auto browser/IP-country via /api/locale), My vault (resume/certificate/demo, manual backup export/import, blog/social/GSpace sync + ONE-login SSO app links), socialSync+analytics settings. Offline PWA already (sw+manifest). SEO/AEO queued later. Tests 66/66.

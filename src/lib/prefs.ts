@@ -6,7 +6,7 @@ export interface Prefs {
   hideNotReady: boolean;
   reduceMotion: boolean;
   glass: boolean;
-  accent: "green" | "teal" | "amber" | "violet";
+  accent: "green" | "teal" | "amber" | "violet" | "rose" | "sky" | "lime" | "orange" | "pink" | "cyan" | "indigo" | "slate";
   contrast: "normal" | "high";
   hideInstall: boolean;
   hideQuickJump: boolean;
@@ -22,9 +22,12 @@ export interface Prefs {
   overviewSort: "default" | "az" | "ready";
   ambientGlow: boolean;
   notifications: boolean;
+  language: string;
+  socialSync: boolean;
+  analytics: boolean;
 }
 
-export const DEFAULT_PREFS: Prefs = { theme: "dark", density: "comfortable", textSize: "normal", hideNotReady: false, reduceMotion: false, glass: true, accent: "green", contrast: "normal", hideInstall: false, hideQuickJump: false, quickJumpNewTab: true, overviewLayout: "list", hideDescriptions: false, hideLiveStatus: false, hideContinue: false, hideStatusSummary: false, slashSearch: true, numberKeys: true, hideOverviewFilters: false, overviewSort: "default", ambientGlow: true, notifications: false };
+export const DEFAULT_PREFS: Prefs = { theme: "dark", density: "comfortable", textSize: "normal", hideNotReady: false, reduceMotion: false, glass: true, accent: "green", contrast: "normal", hideInstall: false, hideQuickJump: false, quickJumpNewTab: true, overviewLayout: "list", hideDescriptions: false, hideLiveStatus: false, hideContinue: false, hideStatusSummary: false, slashSearch: true, numberKeys: true, hideOverviewFilters: false, overviewSort: "default", ambientGlow: true, notifications: false, language: "auto", socialSync: true, analytics: true };
 export const PREFS_KEY = "admin-prefs";
 
 /** Validate an unknown value (stored/imported JSON) into prefs; junk fields fall back, never throw. */
@@ -38,7 +41,7 @@ export function parsePrefs(value: unknown): Prefs {
     hideNotReady: parsed.hideNotReady === true,
     reduceMotion: parsed.reduceMotion === true,
     glass: parsed.glass !== false,
-    accent: parsed.accent === "teal" || parsed.accent === "amber" || parsed.accent === "violet" ? parsed.accent : "green",
+    accent: (["green","teal","amber","violet","rose","sky","lime","orange","pink","cyan","indigo","slate"] as const).includes(parsed.accent as never) ? parsed.accent : "green",
     contrast: parsed.contrast === "high" ? "high" : "normal",
     hideInstall: parsed.hideInstall === true,
     hideQuickJump: parsed.hideQuickJump === true,
@@ -54,6 +57,9 @@ export function parsePrefs(value: unknown): Prefs {
     overviewSort: parsed.overviewSort === "az" || parsed.overviewSort === "ready" ? parsed.overviewSort : "default",
     ambientGlow: parsed.ambientGlow !== false,
     notifications: parsed.notifications === true,
+    language: typeof parsed.language === "string" && /^[a-z]{2,3}$/.test(parsed.language) || parsed.language === "auto" ? parsed.language : "auto",
+    socialSync: parsed.socialSync !== false,
+    analytics: parsed.analytics !== false,
   };
 }
 
@@ -117,6 +123,8 @@ export function applyPrefs(prefs: Prefs, persist = true) {
   root.dataset.hideOverviewFilters = prefs.hideOverviewFilters ? "true" : "false";
   root.dataset.ambientGlow = prefs.ambientGlow ? "on" : "off";
   root.dataset.notifications = prefs.notifications ? "on" : "off";
+  root.dataset.language = prefs.language;
+  document.documentElement.lang = prefs.language === "auto" ? (navigator.language || "en").slice(0, 2) : prefs.language;
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (meta) meta.content = prefs.contrast === "high" ? (dark ? "#000000" : "#ffffff") : dark ? "#0d1512" : "#f4f8f5";
   try {
