@@ -1,5 +1,10 @@
 # WORKLOG: admin
 
+## 2026-12-31 late: PUSHED + status summary (main)
+- Snapshot push LANDED: local a0841d7 (86 files, workflow ci.yml excluded) -> GitHub main 5839f93. GitHub App repo access works now.
+- NEW overview status strip: admin-ready + live-reachable counts (hairline, icon-first), copy status report button; Settings hideStatusSummary toggle (pre-paint + import/export round-trip). Nothing removed.
+- Tests 55/55; bun transpile ok. Vercel build after push is proof (no node_modules/NODE_AUTH_TOKEN locally).
+
 ## 2026-12-31 five-app local round (main, ahead of live, no push)
 - SW v11: Cache Storage rejection (quota/private/wedged) no longer rejects respondWith for icons/manifest/navigations — degrades to network/plain response.
 - Access requests loader: network throw / non-migration DB error now shows an honest problem state with Reload (was whole-shell error boundary); missing-migration state keeps SQL-editor link via new setup flag; capped note no longer claims "newest" (pending-first slice). Blank email/app rows skipped.

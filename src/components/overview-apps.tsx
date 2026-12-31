@@ -4,11 +4,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AppMark } from "@/components/app-mark";
 import type { AppMeta } from "@/lib/apps";
-import { copyLinksText, filterApps, orderApps, parsePins, PINNED_APPS_KEY, togglePin } from "@/lib/overview";
+import { copyLinksText, filterApps, orderApps, parsePins, PINNED_APPS_KEY, statusReportText, statusSummary, togglePin, type LiveState } from "@/lib/overview";
 import { applyPrefs, DEFAULT_PREFS, readPrefs, subscribePrefs, type Prefs } from "@/lib/prefs";
 import { parseRecents, QUICK_JUMP_RECENTS_KEY, type JumpEntry } from "@/lib/quick-jump";
 
-type LiveState = "checking" | "reachable" | "unreachable";
 const iconBtn =
   "relative z-10 grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground";
 
@@ -153,6 +152,7 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
   };
 
   const grid = prefs.overviewLayout === "grid";
+  const summary = statusSummary(apps, live);
 
   return (
     <div className="mt-4">
@@ -201,6 +201,17 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
         </section>
       )}
 
+      {!prefs.hideStatusSummary && (
+        <div className="mb-1 flex min-h-11 items-center gap-2 border-b border-border pb-1 text-sm text-muted-foreground" aria-label="App status summary">
+          <span className={`size-2 shrink-0 rounded-full ${summary.unreachable ? "bg-red-500" : summary.checking ? "animate-pulse bg-muted-foreground/50 motion-reduce:animate-none" : "bg-emerald-500"}`} aria-hidden />
+          <span className="min-w-0 flex-1 truncate">
+            {summary.ready}/{summary.total} admin-ready · {prefs.hideLiveStatus ? `${summary.liveSites} live sites` : `${summary.reachable}/${summary.liveSites} live reachable${summary.unreachable ? ` · ${summary.unreachable} unreachable` : ""}${summary.checking ? ` · ${summary.checking} checking` : ""}`}
+          </span>
+          <button type="button" aria-label="Copy status report" title="Copy status report" className={iconBtn} onClick={() => void onCopy("report", statusReportText(apps, live))}>
+            <Icon d={copied === "report" ? paths.check : paths.copy} />
+          </button>
+        </div>
+      )}
       <div className="flex items-center gap-1 pb-1">
         <span className="grid size-11 shrink-0 place-items-center text-muted-foreground">
           <Icon d={paths.search} />
@@ -248,7 +259,9 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
         </button>
       </div>
       <p role="status" className="sr-only">
-        {copied === "all"
+        {copied === "report"
+          ? "Status report copied"
+          : copied === "all"
           ? "All live app links copied"
           : copied?.endsWith("-failed")
             ? "Copy failed"

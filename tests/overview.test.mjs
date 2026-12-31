@@ -7,7 +7,7 @@ globalThis.localStorage = {
   setItem: (k, v) => store.set(k, v),
 };
 
-const { copyLinksText, filterApps, matchesSearch, orderApps, parsePins, togglePin } =
+const { copyLinksText, filterApps, matchesSearch, orderApps, parsePins, statusReportText, statusSummary, togglePin } =
   await import("../src/lib/overview.ts");
 const { DEFAULT_PREFS, parsePrefs } = await import("../src/lib/prefs.ts");
 
@@ -62,4 +62,14 @@ test("parsePrefs: import validation, new overview prefs round-trip, junk falls b
   assert.equal(junk.theme, "dark");
   // Export shape re-imports identically.
   assert.deepEqual(parsePrefs(JSON.parse(JSON.stringify(imported))), imported);
+});
+
+test("status summary/report: counts, unknown = checking, no-site app honest", () => {
+  const live = { portfolio: "reachable", hub: "unreachable" };
+  assert.deepEqual(statusSummary(apps, live), { total: 4, ready: 2, liveSites: 3, reachable: 1, unreachable: 1, checking: 1 });
+  const report = statusReportText(apps, live);
+  assert.match(report, /^Super Admin status: 2\/4 apps admin-ready, 1\/3 live sites reachable, 1 unreachable, 1 checking\./m);
+  assert.match(report, /- InkForge \(Markdown Studio\): live only, no live site$/m);
+  assert.equal(parsePrefs({ hideStatusSummary: true }).hideStatusSummary, true);
+  assert.equal(parsePrefs({ hideStatusSummary: "yes" }).hideStatusSummary, false);
 });

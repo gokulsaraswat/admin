@@ -76,3 +76,25 @@ export function copyLinksText(apps: readonly AppMeta[]): string {
     .map((app) => `${app.name} — ${app.liveUrl}`)
     .join("\n");
 }
+
+export type LiveState = "checking" | "reachable" | "unreachable";
+
+export interface StatusSummary { total: number; ready: number; liveSites: number; reachable: number; unreachable: number; checking: number; }
+
+/** Counts for the overview status strip. Reachability only — never an uptime claim. */
+export function statusSummary(apps: readonly AppMeta[], live: Readonly<Record<string, LiveState>>): StatusSummary {
+  const withSite = apps.filter((app) => app.liveUrl);
+  const count = (state: LiveState) => withSite.filter((app) => (live[app.id] ?? "checking") === state).length;
+  return { total: apps.length, ready: apps.filter((app) => app.ready).length, liveSites: withSite.length,
+    reachable: count("reachable"), unreachable: count("unreachable"), checking: count("checking") };
+}
+
+/** Plain-text status report for the copy button (paste into chat/notes). */
+export function statusReportText(apps: readonly AppMeta[], live: Readonly<Record<string, LiveState>>): string {
+  const s = statusSummary(apps, live);
+  const lines = apps.map((app) => {
+    const state = app.liveUrl ? (live[app.id] ?? "checking") : "no live site";
+    return `- ${app.name}: ${app.ready ? "admin ready" : "live only"}, ${state}${app.liveUrl ? ` — ${app.liveUrl}` : ""}`;
+  });
+  return [`Super Admin status: ${s.ready}/${s.total} apps admin-ready, ${s.reachable}/${s.liveSites} live sites reachable${s.unreachable ? `, ${s.unreachable} unreachable` : ""}${s.checking ? `, ${s.checking} checking` : ""}.`, ...lines].join("\n");
+}

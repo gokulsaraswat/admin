@@ -15,9 +15,10 @@ export interface Prefs {
   hideDescriptions: boolean;
   hideLiveStatus: boolean;
   hideContinue: boolean;
+  hideStatusSummary: boolean;
 }
 
-export const DEFAULT_PREFS: Prefs = { theme: "dark", density: "comfortable", textSize: "normal", hideNotReady: false, reduceMotion: false, glass: true, accent: "green", contrast: "normal", hideInstall: false, hideQuickJump: false, quickJumpNewTab: true, overviewLayout: "list", hideDescriptions: false, hideLiveStatus: false, hideContinue: false };
+export const DEFAULT_PREFS: Prefs = { theme: "dark", density: "comfortable", textSize: "normal", hideNotReady: false, reduceMotion: false, glass: true, accent: "green", contrast: "normal", hideInstall: false, hideQuickJump: false, quickJumpNewTab: true, overviewLayout: "list", hideDescriptions: false, hideLiveStatus: false, hideContinue: false, hideStatusSummary: false };
 export const PREFS_KEY = "admin-prefs";
 
 /** Validate an unknown value (stored/imported JSON) into prefs; junk fields fall back, never throw. */
@@ -40,6 +41,7 @@ export function parsePrefs(value: unknown): Prefs {
     hideDescriptions: parsed.hideDescriptions === true,
     hideLiveStatus: parsed.hideLiveStatus === true,
     hideContinue: parsed.hideContinue === true,
+    hideStatusSummary: parsed.hideStatusSummary === true,
   };
 }
 
@@ -97,6 +99,7 @@ export function applyPrefs(prefs: Prefs, persist = true) {
   root.dataset.hideDescriptions = prefs.hideDescriptions ? "true" : "false";
   root.dataset.hideLiveStatus = prefs.hideLiveStatus ? "true" : "false";
   root.dataset.hideContinue = prefs.hideContinue ? "true" : "false";
+  root.dataset.hideStatusSummary = prefs.hideStatusSummary ? "true" : "false";
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (meta) meta.content = prefs.contrast === "high" ? (dark ? "#000000" : "#ffffff") : dark ? "#0d1512" : "#f4f8f5";
   try {
