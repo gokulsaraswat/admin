@@ -176,7 +176,7 @@ export function SettingsForm() {
   ];
 
   const anyVisible =
-    ["theme light dark system", "accent colour color", "contrast high", "density compact spacing", "text size font", "overview layout grid list apps", "overview sort order az ready apps", "export import copy paste transfer backup settings", "reset defaults", ...toggles.map((t) => `${t.title} ${t.hint}`)].some(show);
+    ["theme light dark system", "accent colour color", "contrast high", "density compact spacing", "text size font", "language hindi tamil telugu indian detect ip", "font font cursor transition error offline", "cursor font cursor transition error offline", "transitions font cursor transition error offline", "error / offline screen font cursor transition error offline", "overview layout grid list apps", "overview sort order az ready apps", "export import copy paste transfer backup settings", "reset defaults", ...toggles.map((t) => `${t.title} ${t.hint}`)].some(show);
 
   return (
     <div className="mt-4">

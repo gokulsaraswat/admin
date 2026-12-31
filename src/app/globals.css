@@ -195,6 +195,15 @@ html[data-contrast="high"] body { background: var(--background); }
 @media (max-width: 767px) {
   .dock-clearance { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
 }
+/* Short landscape phones: dock + top bar would eat a third of the height.
+   Icon-only dock (labels stay in the accessible name via link text) and
+   tighter clearance give the content its height back. */
+@media (max-width: 767px) and (max-height: 30rem) and (orientation: landscape) {
+  .dock-item { min-height: 2.75rem; }
+  .dock-item span { display: none; }
+  .dock-clearance { padding-bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
+}
+html { scroll-padding-top: calc(4.5rem + env(safe-area-inset-top)); }
 
 /* OS reduced-motion is honoured even when the Settings toggle is off. */
 @media (prefers-reduced-motion: reduce) {

@@ -7,7 +7,7 @@ export default async function PlatformLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <Sidebar title="Platform" app="platform" mark="G" links={platformLinks(session)} />
-      <div className="min-w-0 flex-1 overflow-auto">{children}</div>
+      <div data-scroll-region className="min-w-0 flex-1 overflow-auto overscroll-contain">{children}</div>
     </>
   );
 }

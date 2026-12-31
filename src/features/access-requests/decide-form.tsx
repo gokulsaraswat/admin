@@ -20,7 +20,7 @@ export function DecideForm({ request, canGrantAdmin }: DecideFormProps) {
   return (
     <form
       action={action}
-      className="flex flex-wrap items-center gap-2 md:justify-end"
+      className="flex flex-wrap items-center gap-2 lg:justify-end"
       aria-busy={pending}
       onKeyDown={(event) => {
         // Enter while the role <select> is focused implicitly submits via
@@ -54,7 +54,7 @@ export function DecideForm({ request, canGrantAdmin }: DecideFormProps) {
           {pending && chosen === "deny" ? "Denying…" : "Deny"}
         </button>
       )}
-      {state.error && <p role="alert" className="basis-full text-sm text-destructive md:text-right">{state.error}</p>}
+      {state.error && <p role="alert" className="basis-full text-sm text-destructive lg:text-right">{state.error}</p>}
     </form>
   );
 }

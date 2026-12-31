@@ -25,7 +25,7 @@ const formatDate = (value: string) => {
 export function RequestsTable({ requests, roles, superAdmin }: RequestsTableProps) {
   return (
     <>
-      <ul className="mt-4 divide-y divide-border border-y border-border md:hidden">
+      <ul className="mt-4 divide-y divide-border border-y border-border lg:hidden">
         {requests.map((r) => {
           const canDecide = hasRole(roles, r.app, "admin") && (r.status !== "approved" || superAdmin);
           return (
@@ -49,8 +49,8 @@ export function RequestsTable({ requests, roles, superAdmin }: RequestsTableProp
           );
         })}
       </ul>
-      <div className="mt-4 hidden overflow-x-auto border-y border-border md:block">
-      <table className="w-full text-left text-sm">
+      <div className="mt-4 hidden overflow-x-auto overscroll-x-contain border-y border-border lg:block">
+      <table className="w-full min-w-[46rem] text-left text-sm">
         <thead className="border-b border-border text-xs text-muted-foreground">
           <tr>
             {columns.map((c) => (
@@ -65,7 +65,7 @@ export function RequestsTable({ requests, roles, superAdmin }: RequestsTableProp
             return (
               <tr key={r.id} className="align-middle">
                 <td className="max-w-56 truncate px-3 py-2.5 font-medium" title={r.email}>{r.email}</td>
-                <td className="px-3 py-2.5 text-muted-foreground">{r.name ?? "-"}</td>
+                <td className="max-w-44 truncate px-3 py-2.5 text-muted-foreground" title={r.name ?? undefined}>{r.name ?? "-"}</td>
                 <td className="px-3 py-2.5">{r.app}</td>
                 <td className="px-3 py-2.5 capitalize">{r.requested_role}</td>
                 <td className="px-3 py-2.5">

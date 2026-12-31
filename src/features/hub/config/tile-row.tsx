@@ -25,7 +25,7 @@ export function TileRow({ uid, tile, index, count, errors, onChange, onMove, onR
   // Stable per tile (uid), not per position: error ids must not jump rows on move.
   const id = `tile-${uid}`;
   return (
-    <li data-row-uid={uid} className="grid gap-3 px-1 py-4 sm:grid-cols-2 sm:px-2 xl:grid-cols-[8rem_1fr_1fr_14rem_auto] xl:items-start">
+    <li data-row-uid={uid} className="grid gap-3 px-1 py-4 sm:grid-cols-2 sm:px-2 2xl:grid-cols-[8rem_1fr_1fr_14rem_auto] 2xl:items-start">
       <label className="grid gap-1 text-xs text-muted-foreground">
         App
         <select className={field} value={tile.id} aria-invalid={errors.id ? true : undefined} aria-describedby={errors.id ? `${id}-id` : undefined} onChange={(e) => onChange({ ...tile, id: e.target.value as HubTile["id"] })}>
@@ -67,7 +67,7 @@ export function TileRow({ uid, tile, index, count, errors, onChange, onMove, onR
         </select>
         {errors.mode && <span id={`${id}-mode`} className="text-destructive">{errors.mode}</span>}
       </label>
-      <div className="flex flex-wrap items-center gap-1 sm:col-span-2 xl:col-span-1 xl:pt-5">
+      <div className="flex flex-wrap items-center gap-1 sm:col-span-2 2xl:col-span-1 2xl:pt-5">
         <label className="mr-1 flex min-h-11 cursor-pointer items-center gap-2 pr-2 text-sm">
           <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={tile.enabled} onChange={(e) => onChange({ ...tile, enabled: e.target.checked })} />
           Shown

@@ -267,7 +267,7 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
       {!prefs.hideStatusSummary && (
         <div className="mb-1 flex min-h-11 items-center gap-2 border-b border-border pb-1 text-sm text-muted-foreground" aria-label="App status summary">
           <span className={`size-2 shrink-0 rounded-full ${summary.unreachable ? "bg-red-500" : summary.checking ? "animate-pulse bg-muted-foreground/50 motion-reduce:animate-none" : "bg-emerald-500"}`} aria-hidden />
-          <span className="min-w-0 flex-1 truncate">
+          <span className="min-w-0 flex-1 leading-snug">
             {summary.ready}/{summary.total} admin-ready · {prefs.hideLiveStatus ? `${summary.liveSites} live sites` : `${summary.reachable}/${summary.liveSites} live reachable${summary.unreachable ? ` · ${summary.unreachable} unreachable` : ""}${summary.checking ? ` · ${summary.checking} checking` : ""}`}
           </span>
           {!prefs.hideLiveStatus && (
@@ -281,7 +281,7 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
         </div>
       )}
       <div className="flex items-center gap-1 pb-1">
-        <span className="grid size-11 shrink-0 place-items-center text-muted-foreground">
+        <span aria-hidden className="hidden size-11 shrink-0 place-items-center text-muted-foreground sm:grid">
           <Icon d={paths.search} />
         </span>
         <input

@@ -28,7 +28,7 @@ export async function AppArea({ appId, children }: { appId: ManagedAppId; childr
   return (
     <>
       <Sidebar title={app.name} app={app.id} mark={app.mark} links={links} />
-      <div className="min-w-0 flex-1 overflow-auto">{children}</div>
+      <div data-scroll-region className="min-w-0 flex-1 overflow-auto overscroll-contain">{children}</div>
     </>
   );
 }

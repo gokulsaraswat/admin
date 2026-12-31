@@ -14,10 +14,14 @@ export function Pwa() {
   const pathname = usePathname();
   // The phone dock only exists inside the shell; login/offline have none to clear.
   // Full literal class strings so Tailwind's scanner picks up both variants.
-  const shellRoute = pathname === "/" || /^\/(portfolio|hub|settings|account|access-requests)(\/|$)/.test(pathname);
-  const dockLift = shellRoute
-    ? "bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+5.25rem)] md:bottom-[max(1rem,env(safe-area-inset-bottom))]"
-    : "bottom-[max(1rem,env(safe-area-inset-bottom))]";
+  const shellRoute = pathname === "/" || /^\/(portfolio|hub|settings|account|access-requests|vault)(\/|$)/.test(pathname);
+  // Hub-config's sticky publish bar sits above the dock on phones; the pill
+  // must clear that too, not cover Publish.
+  const dockLift = pathname === "/hub/config"
+    ? "bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+9.75rem)] md:bottom-[max(1rem,env(safe-area-inset-bottom))]"
+    : shellRoute
+      ? "bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+5.25rem)] md:bottom-[max(1rem,env(safe-area-inset-bottom))]"
+      : "bottom-[max(1rem,env(safe-area-inset-bottom))]";
   const [install, setInstall] = useState<InstallPromptEvent | null>(null);
   const [dismissed, setDismissed] = useState(true);
   const [iosHint, setIosHint] = useState(false);
