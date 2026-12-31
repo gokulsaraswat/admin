@@ -25,3 +25,12 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
 }
+
+/* Settings (src/lib/prefs.ts): density + text size, applied on <html> before paint. */
+html[data-text-size="large"] {
+  font-size: 112.5%;
+}
+html[data-density="compact"] nav a,
+html[data-density="compact"] nav button {
+  min-height: 2rem;
+}

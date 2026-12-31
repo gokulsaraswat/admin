@@ -6,8 +6,22 @@ import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Sign in · Admin" };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+async function LoginForms({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const { next } = await searchParams;
+  return (
+    <>
+      <ProviderButtons next={next} />
+      <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
+        <span className="h-px flex-1 bg-border" />
+        or use email
+        <span className="h-px flex-1 bg-border" />
+      </div>
+      <LoginForm next={next} />
+    </>
+  );
+}
+
+export default function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   return (
     <main className="flex flex-1 items-center justify-center p-6">
       <div className="w-full max-w-sm">
@@ -21,13 +35,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <Suspense>
           <CallbackError />
         </Suspense>
-        <ProviderButtons next={next} />
-        <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
-          <span className="h-px flex-1 bg-border" />
-          or use email
-          <span className="h-px flex-1 bg-border" />
-        </div>
-        <LoginForm next={next} />
+        <Suspense>
+          <LoginForms searchParams={searchParams} />
+        </Suspense>
         <p className="mt-6 text-xs text-muted-foreground">Accounts are invite-only. Ask a super admin for access.</p>
       </div>
     </main>
