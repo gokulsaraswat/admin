@@ -20,7 +20,7 @@ export function ProviderButtons({ next }: { next?: string }) {
           value={p.id}
           disabled={pending}
           onClick={() => setChosen(p.id)}
-          className="flex min-h-12 items-center justify-center gap-2 rounded-md border border-input bg-background font-medium transition-colors duration-150 hover:bg-accent disabled:opacity-60"
+          className="flex min-h-12 items-center justify-center gap-2.5 rounded-full bg-accent/70 font-medium transition-colors duration-150 hover:bg-accent disabled:opacity-60"
         >
           <ProviderMark provider={p.id} />
           {pending && chosen === p.id ? "Redirecting…" : `Continue with ${p.label}`}

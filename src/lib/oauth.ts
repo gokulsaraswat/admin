@@ -1,12 +1,10 @@
 import "server-only";
 import { headers } from "next/headers";
+import { validatedOrigin } from "./oauth-origin";
 
 async function requestOrigin(): Promise<string> {
   const h = await headers();
-  const origin = h.get("origin");
-  if (origin) return origin;
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  return `${h.get("x-forwarded-proto") ?? "https"}://${host}`;
+  return validatedOrigin(h.get("origin"), h.get("x-forwarded-host"), h.get("host"), h.get("x-forwarded-proto"));
 }
 
 /** `<origin>/auth/callback?next=<path>`; the callback must be in Supabase Auth > URL Configuration > Redirect URLs. */

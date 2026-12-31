@@ -13,12 +13,12 @@ const bg: Record<ManagedAppId | "platform", string> = {
 interface AppMarkProps {
   app: ManagedAppId | "platform";
   letter: string;
-  size?: "sm" | "md";
+  size?: "sm" | "md" | "lg";
   dimmed?: boolean;
 }
 
 export function AppMark({ app, letter, size = "md", dimmed = false }: AppMarkProps) {
-  const box = size === "sm" ? "size-5 rounded-sm text-[11px]" : "size-7 rounded-md text-[13px]";
+  const box = size === "sm" ? "size-5 rounded-sm text-[11px]" : size === "lg" ? "size-11 rounded-xl text-base" : "size-7 rounded-md text-[13px]";
   return (
     <span aria-hidden className={`grid shrink-0 place-items-center font-semibold ${box} ${bg[app]} ${dimmed ? "opacity-45" : ""}`}>
       {letter}

@@ -9,5 +9,5 @@ const messages: Record<string, string> = {
 
 /** User-facing text for a Supabase / `IdentityError` code, including the `?error=` codes the OAuth callback passes to /account. */
 export function accountErrorMessage(code: string | null | undefined, fallback = "Linking did not finish. Try again in a minute."): string {
-  return (code && messages[code]) || fallback;
+  return (code && Object.hasOwn(messages, code) ? messages[code] : undefined) || fallback;
 }

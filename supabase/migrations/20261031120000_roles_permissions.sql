@@ -63,7 +63,7 @@ $$;
 -- True if the caller is super admin, or has role >= p_min in p_app.
 create function public.has_app_role(p_app text, p_min text) returns boolean
 language sql stable security definer set search_path = '' as $$
-  select exists (
+  select public.role_rank(p_min) > 0 and exists (
     select 1 from public.user_roles
     where user_id = (select auth.uid())
       and (app = '*' or app = p_app)

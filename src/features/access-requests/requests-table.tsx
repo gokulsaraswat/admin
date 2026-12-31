@@ -17,6 +17,10 @@ const statusStyle: Record<AccessRequest["status"], string> = {
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" });
 const columns = ["Email", "Name", "App", "Requested", "Status", "Created"];
+const formatDate = (value: string) => {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "—" : dateFormat.format(date);
+};
 
 export function RequestsTable({ requests, roles, superAdmin }: RequestsTableProps) {
   return (
@@ -31,7 +35,7 @@ export function RequestsTable({ requests, roles, superAdmin }: RequestsTableProp
                   <span className="block truncate font-medium" title={r.email}>{r.email}</span>
                   <span className="block text-sm text-muted-foreground">
                     {[r.name, r.app, r.requested_role].filter(Boolean).join(" · ")} ·{" "}
-                    <time dateTime={r.created_at}>{dateFormat.format(new Date(r.created_at))}</time>
+                    <time dateTime={r.created_at}>{formatDate(r.created_at)}</time>
                   </span>
                 </span>
                 <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs capitalize ${statusStyle[r.status]}`}>{r.status}</span>
@@ -68,7 +72,7 @@ export function RequestsTable({ requests, roles, superAdmin }: RequestsTableProp
                   <span className={`rounded-full px-2 py-0.5 text-xs capitalize ${statusStyle[r.status]}`}>{r.status}</span>
                 </td>
                 <td className="whitespace-nowrap px-3 py-2.5 text-muted-foreground">
-                  <time dateTime={r.created_at}>{dateFormat.format(new Date(r.created_at))}</time>
+                  <time dateTime={r.created_at}>{formatDate(r.created_at)}</time>
                 </td>
                 <td className="px-3 py-2.5">{canDecide && <DecideForm request={r} canGrantAdmin={superAdmin} />}</td>
               </tr>

@@ -7,7 +7,7 @@ export function portfolioAdminUrl(value: string | undefined): string {
   if (!trimmed) return DEFAULT_PORTFOLIO_ADMIN_URL;
   try {
     const url = new URL(trimmed);
-    return url.protocol === "https:" ? url.href : DEFAULT_PORTFOLIO_ADMIN_URL;
+    return url.protocol === "https:" && !url.username && !url.password ? url.href : DEFAULT_PORTFOLIO_ADMIN_URL;
   } catch {
     return DEFAULT_PORTFOLIO_ADMIN_URL;
   }

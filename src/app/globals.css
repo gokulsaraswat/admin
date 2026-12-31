@@ -2,6 +2,8 @@
 @import "@gokulsaraswat/ui/tokens.css";
 @import "@gokulsaraswat/ui/tailwind.css";
 
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
 :root {
   --app-portfolio: oklch(0.6 0.13 165);
   --app-hub: oklch(0.62 0.17 250);
@@ -37,6 +39,15 @@ html[data-text-size="small"] {
   html[data-density="compact"] nav a,
   html[data-density="compact"] nav button {
     min-height: 2rem;
+  }
+  /* Density also tightens list/settings rows (fine pointer only: phone
+     targets stay 44px whatever the setting says). */
+  html[data-density="compact"] main .divide-y > * {
+    padding-top: 0.375rem;
+    padding-bottom: 0.375rem;
+  }
+  html[data-density="compact"] main li > a {
+    min-height: 2.25rem;
   }
 }
 
@@ -126,7 +137,10 @@ html[data-glass="off"] .glass-nav {
   -webkit-backdrop-filter: none;
 }
 @media (pointer: coarse) {
-  button, [role="button"], select { min-height: 2.75rem; }
+  /* !important: lg:min-h-10/size-10 utilities (40px, meant for fine-pointer
+     laptops) must not shrink targets on coarse-pointer tablets/laptops. */
+  button, [role="button"], select, summary, nav a { min-height: 2.75rem !important; }
+  button, [role="button"] { min-width: 2.75rem; }
   a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 }
 @media (max-width: 767px) {
@@ -150,3 +164,85 @@ html[data-hide-not-ready="true"] [data-not-ready] { display: none !important; }
 .safe-top { padding-top: max(0.5rem, env(safe-area-inset-top)); }
 .safe-x { padding-left: max(0.75rem, env(safe-area-inset-left)); padding-right: max(0.75rem, env(safe-area-inset-right)); }
 .safe-bottom { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
+
+/* Design iteration: accent choices + high-contrast pure mode (Settings, pre-paint). */
+html[data-accent="teal"] { --primary: #0b6e63; --ring: #0b6e63; --sidebar-primary: #0b6e63; --sidebar-ring: #0b6e63; }
+html.dark[data-accent="teal"] { --primary: #7fd8c8; --ring: #7fd8c8; --sidebar-primary: #7fd8c8; --sidebar-ring: #7fd8c8; }
+html[data-accent="amber"] { --primary: #8a5a00; --ring: #8a5a00; --sidebar-primary: #8a5a00; --sidebar-ring: #8a5a00; }
+html.dark[data-accent="amber"] { --primary: #e8c476; --ring: #e8c476; --sidebar-primary: #e8c476; --sidebar-ring: #e8c476; }
+html[data-accent="violet"] { --primary: #5b3ea8; --ring: #5b3ea8; --sidebar-primary: #5b3ea8; --sidebar-ring: #5b3ea8; }
+html.dark[data-accent="violet"] { --primary: #c4aef2; --ring: #c4aef2; --sidebar-primary: #c4aef2; --sidebar-ring: #c4aef2; }
+html[data-contrast="high"] {
+  --background: #ffffff; --foreground: #000000; --card: #ffffff; --card-foreground: #000000;
+  --popover: #ffffff; --popover-foreground: #000000; --muted: #f0f0f0; --muted-foreground: #222222;
+  --accent: #e8e8e8; --accent-foreground: #000000; --border: rgb(0 0 0 / 45%); --input: rgb(0 0 0 / 60%);
+  --sidebar: #ffffff; --sidebar-foreground: #000000; --sidebar-accent: #e8e8e8; --sidebar-border: rgb(0 0 0 / 45%);
+}
+html.dark[data-contrast="high"] {
+  --background: #000000; --foreground: #ffffff; --card: #000000; --card-foreground: #ffffff;
+  --popover: #0a0a0a; --popover-foreground: #ffffff; --muted: #111111; --muted-foreground: #e0e0e0;
+  --accent: #1c1c1c; --accent-foreground: #ffffff; --border: rgb(255 255 255 / 50%); --input: rgb(255 255 255 / 65%);
+  --sidebar: #000000; --sidebar-foreground: #ffffff; --sidebar-accent: #1c1c1c; --sidebar-border: rgb(255 255 255 / 50%);
+}
+/* Ambient soft glow, content stays solid/calm. Pure mode removes it. */
+body {
+  background:
+    radial-gradient(56rem 28rem at 85% -12%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 60%),
+    var(--background);
+}
+html[data-contrast="high"] body { background: var(--background); }
+/* Phone dock clearance so the floating dock never covers content. */
+@media (max-width: 767px) {
+  .dock-clearance { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+}
+
+/* OS reduced-motion is honoured even when the Settings toggle is off. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Windows High Contrast / forced-colors: glass and tinted surfaces give way
+   to system colours, focus stays visible. */
+@media (forced-colors: active) {
+  .glass-nav { background: Canvas; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  /* Pressed/checked state is colour-only by default and forced colours
+     erase it: outline the chosen chip/switch, keep accent dots true. */
+  [aria-pressed="true"], [role="switch"][aria-checked="true"], [role="radio"][aria-checked="true"] { outline: 2px solid Highlight; outline-offset: 1px; }
+  [data-accent-dot] { forced-color-adjust: none; }
+  :focus-visible { outline-color: Highlight; }
+  ::selection { background: Highlight; color: HighlightText; }
+}
+@media (prefers-contrast: more) {
+  :root { --border: rgb(9 100 68 / 38%); --input: rgb(9 100 68 / 55%); }
+  .dark { --border: rgb(136 214 175 / 42%); --input: rgb(136 214 175 / 58%); }
+}
+
+/* Print: content only, black on white. The shell is a fixed-height app with
+   inner scroll areas, which would otherwise clip to one dark page. */
+@media print {
+  nav, [data-print-hide] { display: none !important; }
+  /* Selectors match the accent/high-contrast rules' specificity (and come
+     later), else those vars win over a plain :root reset in print. */
+  html.dark[data-accent], html[data-accent], html.dark[data-contrast="high"], html[data-contrast="high"], :root, .dark { --background: #ffffff; --ring: #000000; --sidebar-primary: #000000; --sidebar-ring: #000000; --foreground: #000000; --card: #ffffff; --card-foreground: #000000; --popover: #ffffff; --popover-foreground: #000000; --primary: #000000; --primary-foreground: #ffffff; --muted: #f0f0f0; --muted-foreground: #333333; --accent: #eeeeee; --accent-foreground: #000000; --border: #999999; --input: #666666; --sidebar: #ffffff; --sidebar-foreground: #000000; }
+  html, body { background: #ffffff !important; color: #000000 !important; }
+  body, body * { overflow: visible !important; max-height: none !important; }
+  #main, body > div { height: auto !important; }
+  main { padding-bottom: 1rem !important; }
+  a { color: #000000 !important; text-decoration: underline; }
+}
+
+/* Quick jump (Ctrl/Cmd+K): Settings hide applies pre-paint + live. */
+html[data-hide-quick-jump="true"] [data-quick-jump-trigger] { display: none !important; }
+
+/* Overview/settings hide prefs (pre-paint + live): descriptions, live dots, Continue. */
+html[data-hide-descriptions="true"] [data-description] { display: none !important; }
+html[data-hide-live-status="true"] [data-live-status] { display: none !important; }
+html[data-hide-continue="true"] [data-continue] { display: none !important; }
+@media (forced-colors: active) {
+  [data-live-dot] { forced-color-adjust: none; }
+}

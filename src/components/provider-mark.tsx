@@ -23,6 +23,6 @@ const marks: Record<AuthProviderId, () => React.JSX.Element> = { google: GoogleM
 
 /** Brand mark for a sign-in provider; nothing for others (e.g. `email`). */
 export function ProviderMark({ provider }: { provider: string }) {
-  const Mark = marks[provider as AuthProviderId];
+  const Mark = Object.hasOwn(marks, provider) ? marks[provider as AuthProviderId] : undefined;
   return Mark ? <Mark /> : null;
 }

@@ -12,6 +12,8 @@ export interface AppSection {
 export interface AppMeta {
   id: ManagedAppId;
   name: string;
+  /** Rail/dock micro-label (name's first word is wrong for "G Mobilize"). */
+  shortName: string;
   mark: string;
   /** False until the app has an admin area here; rail/overview then link to its live site. */
   ready: boolean;
@@ -25,6 +27,7 @@ export const managedApps: readonly AppMeta[] = [
   {
     id: "portfolio",
     name: "Portfolio",
+    shortName: "Portfolio",
     mark: "P",
     ready: true,
     liveUrl: "https://bestportofolio.vercel.app/",
@@ -42,15 +45,16 @@ export const managedApps: readonly AppMeta[] = [
   },
   {
     id: "hub",
-    name: "Hub",
-    mark: "H",
+    name: "G Mobilize",
+    shortName: "Mobilize",
+    mark: "M",
     ready: true,
     liveUrl: "https://gokulmobilize.vercel.app/apps/",
-    sections: [{ slug: "config", label: "Config", description: "The hub's app tiles, published as config.json." }],
+    sections: [{ slug: "config", label: "Config", description: "The G Mobilize app tiles, published as config.json." }],
   },
   // Live apps without an admin area here yet: rail/overview link straight to the live site.
-  { id: "gspace", name: "GSpace", mark: "S", ready: false, liveUrl: "https://g-space-mauve.vercel.app/", sections: [] },
-  { id: "studio", name: "InkForge (Markdown Studio)", mark: "M", ready: false, liveUrl: "https://gokulsaraswat.github.io/Markdown-studio/", sections: [] },
+  { id: "gspace", name: "GSpace", shortName: "GSpace", mark: "S", ready: false, liveUrl: "https://g-space-mauve.vercel.app/", sections: [] },
+  { id: "studio", name: "InkForge (Markdown Studio)", shortName: "InkForge", mark: "I", ready: false, liveUrl: "https://gokulsaraswat.github.io/Markdown-studio/", sections: [] },
   // Gym and Converter have no live site or admin area yet, so they are not listed
   // (a dimmed dead entry helps nobody). Re-add them here when they deploy.
 ];

@@ -23,7 +23,7 @@ export function CurrentUser({ email, superAdmin, accountLink = true }: CurrentUs
         <Link
           href="/account"
           title={`${email} · Connected accounts`}
-          className="flex min-h-11 min-w-0 flex-1 basis-32 items-center gap-1.5 rounded-md px-1 text-muted-foreground hover:text-foreground hover:underline lg:min-h-10"
+          className="flex min-h-11 min-w-0 flex-1 basis-32 items-center gap-1.5 rounded-full px-2 text-muted-foreground hover:text-foreground hover:underline lg:min-h-10"
         >
           {who}
         </Link>
@@ -33,7 +33,7 @@ export function CurrentUser({ email, superAdmin, accountLink = true }: CurrentUs
         </span>
       )}
       <form action={signOut} className="shrink-0">
-        <button type="submit" className="min-h-11 rounded-md px-2 hover:bg-sidebar-accent lg:min-h-10">
+        <button type="submit" className="min-h-11 rounded-full px-3 hover:bg-sidebar-accent lg:min-h-10">
           Sign out
         </button>
       </form>

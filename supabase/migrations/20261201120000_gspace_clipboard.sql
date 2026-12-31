@@ -17,6 +17,11 @@ create index gspace_clipboard_user_created on public.gspace_clipboard (user_id, 
 
 alter table public.gspace_clipboard enable row level security;
 
+-- Auto-expose is OFF: without these grants the policies below never get a
+-- chance (permission denied for every signed-in user).
+revoke all on public.gspace_clipboard from anon, authenticated;
+grant select, insert, delete on public.gspace_clipboard to authenticated;
+
 create policy gspace_clipboard_select on public.gspace_clipboard
   for select to authenticated using (user_id = (select auth.uid()));
 create policy gspace_clipboard_insert on public.gspace_clipboard
@@ -27,9 +32,14 @@ create policy gspace_clipboard_delete on public.gspace_clipboard
 create function public.gspace_clipboard_trim() returns trigger
 language plpgsql volatile security definer set search_path = '' as $$
 begin
+  -- Keep the just-inserted row plus the newest 49 others: created_at ties
+  -- (same-ms inserts) must never trim the row that triggered this.
   delete from public.gspace_clipboard
   where user_id = new.user_id
-    and id in (select id from public.gspace_clipboard where user_id = new.user_id order by created_at desc offset 50);
+    and id <> new.id
+    and id in (select id from public.gspace_clipboard
+               where user_id = new.user_id and id <> new.id
+               order by created_at desc, id desc offset 49);
   return null;
 end;
 $$;

@@ -1,10 +1,14 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { CurrentUser } from "@/components/shell/current-user";
+import { MobileDock } from "@/components/shell/mobile-dock";
 import { MobileMenu } from "@/components/shell/mobile-menu";
+import { QuickJump, QuickJumpTrigger } from "@/components/shell/quick-jump";
 import { Rail } from "@/components/shell/rail";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { platformLinks } from "@/lib/platform-nav";
+import { portfolioAdminUrl } from "@/lib/portfolio-admin";
+import { buildJumpEntries } from "@/lib/quick-jump";
 import { getSession } from "@/lib/session";
 
 /** Rail + phone top bar. Each area (platform, portfolio, hub...) renders its own sidebar inside `children`. */
@@ -14,32 +18,32 @@ export async function Shell({ children }: { children: ReactNode }) {
 
   const user = <CurrentUser email={session.email} superAdmin={session.superAdmin} />;
 
-  if (session.apps.length === 0) {
-    return (
-      <main className="flex flex-1 items-center justify-center px-6 py-10 safe-bottom">
-        <div className="w-full max-w-sm">
-          <h1 className="text-lg font-semibold">You don&apos;t have access to any app yet</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Ask a super admin to add you to an app. Then sign in again.</p>
-          <div className="mt-6">
-            <CurrentUser email={session.email} superAdmin={session.superAdmin} accountLink={false} />
-          </div>
-        </div>
-      </main>
-    );
-  }
-
+  // No app access yet still gets the shell: Settings and Connected accounts are
+  // device/account level, and the overview explains the missing access.
   return (
     <div className="flex min-h-full flex-1 md:h-dvh">
+      <a href="#main" data-print-hide className="sr-only z-50 rounded-full bg-primary px-4 py-2 font-medium text-primary-foreground focus:not-sr-only focus:absolute focus:left-3 focus:top-3">
+        Skip to content
+      </a>
       <Rail apps={session.apps} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="sticky top-0 z-10 flex items-center gap-1 border-b border-border glass-nav py-1.5 safe-top safe-x md:hidden">
+        <div data-print-hide className="sticky top-0 z-10 flex items-center gap-1 border-b border-border glass-nav py-1.5 safe-top safe-x md:hidden">
           <MobileMenu apps={session.apps} platformLinks={platformLinks(session)} />
           <span className="flex-1" />
+          <QuickJumpTrigger variant="topbar" />
           <ThemeToggle />
           <div className="hidden min-w-0 sm:block">{user}</div>
         </div>
-        <div className="flex min-h-0 flex-1">{children}</div>
+        <div id="main" tabIndex={-1} className="dock-clearance flex min-h-0 flex-1 outline-none md:pb-0">{children}</div>
+        <MobileDock apps={session.apps} />
       </div>
+      <QuickJump
+        entries={buildJumpEntries(
+          platformLinks(session),
+          session.apps,
+          portfolioAdminUrl(process.env.NEXT_PUBLIC_PORTFOLIO_ADMIN_URL),
+        )}
+      />
     </div>
   );
 }

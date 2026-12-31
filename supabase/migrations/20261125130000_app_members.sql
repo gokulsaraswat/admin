@@ -12,13 +12,16 @@ create function public.list_app_members(p_app text)
 returns table (user_id uuid, role text, email text, name text, created_at timestamptz)
 language plpgsql stable security definer set search_path = '' as $$
 begin
+  if p_app is null or p_app not in ('hub', 'admin', 'portfolio', 'gspace', 'studio', 'gym', 'converter') then
+    raise exception 'Unknown app: %', p_app using errcode = '22023';
+  end if;
   if not public.has_app_role(p_app, 'admin') then
     raise exception 'Only admins of % can list its members', p_app using errcode = '42501';
   end if;
 
   return query
   select r.user_id, r.role, coalesce(u.email, '')::text,
-         coalesce(u.raw_user_meta_data ->> 'full_name', u.raw_user_meta_data ->> 'name'),
+         left(coalesce(u.raw_user_meta_data ->> 'full_name', u.raw_user_meta_data ->> 'name'), 200),
          r.created_at
   from public.user_roles r
   join auth.users u on u.id = r.user_id

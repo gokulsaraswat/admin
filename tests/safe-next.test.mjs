@@ -40,3 +40,25 @@ test("every result resolves on the same origin", () => {
   const inputs = ["/", "/account", "//evil.com", "/%09/evil.com", "/%0A%0D/x.y", "/%5C%09evil.com", "/.%09/evil.com", "/a/../../evil.com"];
   for (const raw of inputs) assert.equal(new URL(fromQuery(raw), origin).origin, origin, raw);
 });
+
+test("login and auth-callback returns fall back to / instead of looping", () => {
+  for (const raw of ["/login", "/login?next=/hub", "/auth/callback?code=spent", "/auth/anything"]) {
+    assert.equal(safeNext(raw, origin), "/", raw);
+  }
+  assert.equal(safeNext(`/${"a".repeat(3000)}`, origin), "/");
+});
+
+test("encoded and trailing-slash login/auth spellings fall back to /", () => {
+  for (const raw of ["/%6cogin", "/%6Cogin?next=/hub", "/login/", "/login/extra", "/%256cogin", "/auth", "/%61uth/callback?code=spent"]) {
+    assert.equal(safeNext(raw, origin), "/", raw);
+  }
+  // A merely similar real path still passes.
+  assert.equal(safeNext("/login-help", origin), "/login-help");
+});
+
+test("direct encoded-separator paths fall back to /", () => {
+  for (const raw of ["/%2f%2fevil.com", "/%5cevil.com", "/%252f%252fevil.com", "/%00/admin"]) {
+    assert.equal(safeNext(raw, origin), "/", raw);
+  }
+  assert.equal(safeNext("/hub?next=%2fhome", origin), "/hub?next=%2fhome");
+});

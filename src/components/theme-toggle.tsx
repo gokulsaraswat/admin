@@ -1,25 +1,28 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { applyPrefs, readPrefs } from "@/lib/prefs";
+import { applyPrefs, isDarkTheme, readPrefs, subscribePrefs } from "@/lib/prefs";
 
 /** Sun/moon toggle that stays in sync with Settings (same prefs store). */
 export function ThemeToggle() {
   const [dark, setDark] = useState(true);
-  useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
+  useEffect(() => {
+    setDark(document.documentElement.classList.contains("dark"));
+    return subscribePrefs((prefs) => setDark(isDarkTheme(prefs)));
+  }, []);
 
   return (
     <button
       type="button"
-      aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
+      aria-label="Dark theme"
       aria-pressed={dark}
-      title={dark ? "Light theme" : "Dark theme"}
+      title={dark ? "Dark theme on — tap for light" : "Dark theme off — tap for dark"}
       onClick={() => {
         const next = !dark;
         setDark(next);
         applyPrefs({ ...readPrefs(), theme: next ? "dark" : "light" });
       }}
-      className="grid size-11 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-sidebar-accent hover:text-foreground lg:size-10"
+      className="grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors duration-150 hover:bg-sidebar-accent hover:text-foreground lg:size-10"
     >
       {dark ? (
         <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>

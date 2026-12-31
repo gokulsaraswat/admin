@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { Sidebar } from "@/components/shell/sidebar";
 import { getApp, type ManagedAppId } from "@/lib/apps";
 import { getSession } from "@/lib/session";
@@ -15,6 +16,9 @@ export async function AppArea({ appId, children }: { appId: ManagedAppId; childr
         <div className="w-full max-w-sm">
           <h1 className="text-lg font-semibold">You don&apos;t have access to {app.name}</h1>
           <p className="mt-2 text-sm text-muted-foreground">Ask a {app.name} admin or a super admin to add you.</p>
+          <Link href="/" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-accent/70 px-4 text-sm font-medium hover:bg-accent">
+            Back to Overview
+          </Link>
         </div>
       </main>
     );

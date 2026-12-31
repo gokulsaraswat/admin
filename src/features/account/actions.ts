@@ -6,6 +6,7 @@ import { IdentityError, isAuthProviderId, linkProvider, unlinkProvider } from "@
 import { oauthCallbackUrl } from "@/lib/oauth";
 import { providerLabel } from "@/lib/provider-label";
 import { createClient } from "@/lib/supabase/server";
+import { readSupabaseEnv } from "@/lib/supabase/env";
 import { accountErrorMessage } from "./messages";
 
 export type AccountState = { error?: string };
@@ -16,6 +17,7 @@ const codeOf = (error: unknown) => (error as { code?: string }).code;
 export async function linkAccount(_prev: AccountState, formData: FormData): Promise<AccountState> {
   const provider = formData.get("provider");
   if (!isAuthProviderId(provider)) return { error: "Unknown sign-in method." };
+  if (!readSupabaseEnv()) return { error: "Sign-in is not connected yet, so accounts cannot be linked." };
 
   let url: string;
   try {
@@ -31,7 +33,8 @@ export async function linkAccount(_prev: AccountState, formData: FormData): Prom
 /** Removes the identity in the form's `identityId` field; refuses the last one. */
 export async function unlinkAccount(_prev: AccountState, formData: FormData): Promise<AccountState> {
   const identityId = String(formData.get("identityId") ?? "");
-  if (!identityId) return { error: "Missing sign-in method. Reload the page and try again." };
+  if (!identityId || identityId.length > 128) return { error: "Missing sign-in method. Reload the page and try again." };
+  if (!readSupabaseEnv()) return { error: "Sign-in is not connected yet, so nothing can be removed." };
 
   try {
     const supabase = await createClient();

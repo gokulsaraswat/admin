@@ -5,6 +5,7 @@ import { isAuthProviderId, signInWithProvider } from "@gokulsaraswat/auth";
 import { oauthCallbackUrl } from "@/lib/oauth";
 import { providerLabel } from "@/lib/provider-label";
 import { createClient } from "@/lib/supabase/server";
+import { readSupabaseEnv } from "@/lib/supabase/env";
 import { safeNext } from "../auth/callback/safe-next";
 
 /** Deep link to return to after sign-in, same-origin paths only. */
@@ -16,16 +17,28 @@ function nextFrom(formData: FormData): string {
 export type SignInState = { error?: string; email?: string };
 
 export async function signIn(_prev: SignInState, formData: FormData): Promise<SignInState> {
-  const email = String(formData.get("email") ?? "").trim();
-  const password = String(formData.get("password") ?? "");
-  if (!email || !password) return { error: "Enter your email and password.", email };
+  const rawEmail = formData.get("email");
+  const rawPassword = formData.get("password");
+  const email = typeof rawEmail === "string" ? rawEmail.trim() : "";
+  // Echoed back into the form on error — cap the echo, never the attempt.
+  const echo = email.slice(0, 254);
+  const password = typeof rawPassword === "string" ? rawPassword : "";
+  if (!email || !password) return { error: "Enter your email and password.", email: echo };
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Enter a valid email address.", email: echo };
+  if (password.length > 1024) return { error: "That password is too long.", email: echo };
+  if (!readSupabaseEnv()) return { error: "Sign-in is not connected yet. Add the Supabase env vars, then redeploy.", email: echo };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error?.code === "invalid_credentials") return { error: "Email or password is incorrect.", email };
+  let error;
+  try {
+    ({ error } = await supabase.auth.signInWithPassword({ email, password }));
+  } catch {
+    return { error: "Sign-in is unavailable right now. Try again in a minute.", email: echo };
+  }
+  if (error?.code === "invalid_credentials") return { error: "Email or password is incorrect.", email: echo };
   if (error) {
     console.error("signIn failed:", error.code, error.message);
-    return { error: "Sign-in is unavailable right now. Try again in a minute.", email };
+    return { error: "Sign-in is unavailable right now. Try again in a minute.", email: echo };
   }
 
   redirect(nextFrom(formData));
@@ -35,6 +48,7 @@ export async function signIn(_prev: SignInState, formData: FormData): Promise<Si
 export async function signInWithOAuth(_prev: SignInState, formData: FormData): Promise<SignInState> {
   const provider = formData.get("provider");
   if (!isAuthProviderId(provider)) return { error: "Unknown sign-in method." };
+  if (!readSupabaseEnv()) return { error: "Sign-in is not connected yet. Add the Supabase env vars, then redeploy." };
 
   let url: string;
   try {
@@ -48,7 +62,13 @@ export async function signInWithOAuth(_prev: SignInState, formData: FormData): P
 }
 
 export async function signOut() {
-  const supabase = await createClient();
-  await supabase.auth.signOut();
+  if (readSupabaseEnv()) {
+    try {
+      const supabase = await createClient();
+      await supabase.auth.signOut();
+    } catch {
+      // Already signed out / unreachable: landing on /login is the goal either way.
+    }
+  }
   redirect("/login");
 }

@@ -10,7 +10,7 @@ function ExternalAdmin({ link }: { link: ExternalAdminLink }) {
   return (
     <p className="mt-2 text-sm">
       <a href={link.href} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 hover:underline">
-        {link.label} ↗
+        {link.label} <span aria-hidden>↗</span><span className="sr-only"> (opens in new tab)</span>
       </a>
     </p>
   );
@@ -39,7 +39,7 @@ export function AppHome({ app, note, external, externalSections }: { app: AppMet
           return (
             <li key={s.slug}>
               {externalSections && external ? (
-                <a href={external.href} target="_blank" rel="noreferrer" aria-label={`${s.label} — manage in the current portfolio admin`} className={cls}>{row}</a>
+                <a href={external.href} target="_blank" rel="noreferrer" aria-label={`${s.label} — manage in the current portfolio admin (opens in new tab)`} className={cls}>{row}</a>
               ) : (
                 <Link href={`/${app.id}/${s.slug}`} className={cls}>{row}</Link>
               )}

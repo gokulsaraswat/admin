@@ -48,7 +48,7 @@ begin
 
   insert into public.access_requests (user_id, app, email, name)
   select u.id, p_app, coalesce(u.email, ''),
-         coalesce(u.raw_user_meta_data ->> 'full_name', u.raw_user_meta_data ->> 'name')
+         left(coalesce(u.raw_user_meta_data ->> 'full_name', u.raw_user_meta_data ->> 'name'), 200)
   from auth.users u
   where u.id = v_uid
   on conflict (user_id, app) do nothing
@@ -94,7 +94,9 @@ begin
       if p_role = 'admin' then
         raise exception 'Only a super admin can grant admin' using errcode = '42501';
       end if;
-      select role into v_current from public.user_roles where user_id = v_req.user_id and app = v_req.app;
+      -- Lock the row: a concurrent promotion to admin must not slip between
+      -- this check and the upsert below (which would demote that admin).
+      select role into v_current from public.user_roles where user_id = v_req.user_id and app = v_req.app for update;
       if v_current = 'admin' then
         raise exception 'Only a super admin can change an admin' using errcode = '42501';
       end if;

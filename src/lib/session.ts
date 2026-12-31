@@ -4,27 +4,45 @@ import { getUserRoles, hasRole, isSuperAdmin } from "@gokulsaraswat/auth";
 import type { UserRole } from "@gokulsaraswat/config";
 import { managedApps, type AppMeta } from "@/lib/apps";
 import { createClient } from "@/lib/supabase/server";
+import { readSupabaseEnv } from "@/lib/supabase/env";
 
 export interface Session {
   userId: string;
   email: string;
   roles: UserRole[];
   superAdmin: boolean;
+  /** Roles could not be read (e.g. roles migration not applied): shell still
+   *  works with no app access instead of an error screen on every page. */
+  rolesUnavailable?: boolean;
   /** Apps this user may open. Shapes the UI only; RLS enforces access. */
   apps: AppMeta[];
 }
 
 /** Signed-in user + roles, loaded once per request. Null when signed out. */
 export const getSession = cache(async (): Promise<Session | null> => {
+  if (!readSupabaseEnv()) return null;
   const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  const claims = data?.claims;
+  // A claims/JWKS failure is signed-out (proxy does the same), not an
+  // error screen on every page.
+  let claims;
+  try {
+    claims = (await supabase.auth.getClaims()).data?.claims;
+  } catch {
+    return null;
+  }
   if (!claims?.sub) return null;
 
-  const roles = await getUserRoles(supabase, claims.sub);
+  let roles: UserRole[] = [];
+  let rolesUnavailable = false;
+  try {
+    roles = await getUserRoles(supabase, claims.sub);
+  } catch {
+    rolesUnavailable = true;
+  }
   return {
+    rolesUnavailable,
     userId: claims.sub,
-    email: typeof claims.email === "string" ? claims.email : "",
+    email: typeof claims.email === "string" && claims.email.length <= 254 ? claims.email : "",
     roles,
     superAdmin: isSuperAdmin(roles),
     apps: managedApps.filter((app) => hasRole(roles, app.id, "member")),

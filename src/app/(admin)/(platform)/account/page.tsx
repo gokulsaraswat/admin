@@ -7,7 +7,7 @@ import { loadIdentities } from "@/features/account/load";
 export const metadata: Metadata = { title: "Connected accounts · Admin" };
 
 export default async function Account({ searchParams }: PageProps<"/account">) {
-  const [identities, { error }] = await Promise.all([loadIdentities(), searchParams]);
+  const [{ identities, problem }, { error }] = await Promise.all([loadIdentities(), searchParams]);
   const callbackError = typeof error === "string" ? accountErrorMessage(error) : null;
 
   return (
@@ -21,14 +21,22 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
           {callbackError}
         </p>
       )}
-      <section className="mt-6">
-        <h2 className="mb-2 text-sm font-medium text-muted-foreground">Linked</h2>
-        <IdentityList identities={identities} />
-      </section>
-      <section className="mt-6">
-        <h2 className="mb-2 text-sm font-medium text-muted-foreground">Link another</h2>
-        <LinkButtons linked={identities.map((i) => i.provider)} />
-      </section>
+      {problem ? (
+        <p role="alert" className="mt-6 border-l-2 border-destructive py-1 pl-3 text-sm text-destructive">
+          {problem}
+        </p>
+      ) : (
+        <>
+          <section className="mt-6">
+            <h2 className="mb-2 text-sm font-medium text-muted-foreground">Linked</h2>
+            <IdentityList identities={identities} />
+          </section>
+          <section className="mt-6">
+            <h2 className="mb-2 text-sm font-medium text-muted-foreground">Link another</h2>
+            <LinkButtons linked={identities.map((i) => i.provider)} />
+          </section>
+        </>
+      )}
     </main>
   );
 }

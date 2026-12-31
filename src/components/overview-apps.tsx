@@ -1,43 +1,362 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AppMark } from "@/components/app-mark";
 import type { AppMeta } from "@/lib/apps";
+import { copyLinksText, filterApps, orderApps, parsePins, PINNED_APPS_KEY, togglePin } from "@/lib/overview";
+import { applyPrefs, DEFAULT_PREFS, readPrefs, subscribePrefs, type Prefs } from "@/lib/prefs";
+import { parseRecents, QUICK_JUMP_RECENTS_KEY, type JumpEntry } from "@/lib/quick-jump";
 
-/** Overview app rows; "hide apps without an admin area" is a pre-paint CSS rule (globals.css), so no flash. */
-export function OverviewApps({ apps }: { apps: readonly AppMeta[] }) {
+type LiveState = "checking" | "reachable" | "unreachable";
+const iconBtn =
+  "relative z-10 grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground";
+
+function Icon({ d, filled }: { d: string; filled?: boolean }) {
   return (
-    <ul className="mt-4 divide-y divide-border border-y border-border">
-      {apps.map((app) => (
-        <li key={app.id} {...(app.ready ? {} : { "data-not-ready": true })} className="flex items-center gap-3 px-1 py-1.5 sm:px-2">
-          <AppMark app={app.id} letter={app.mark} dimmed={!app.ready && !app.liveUrl} />
-          <span className="min-w-0 flex-1">
-            {app.ready ? (
-              <Link href={`/${app.id}`} className="flex min-h-11 items-center truncate font-medium hover:underline hover:underline-offset-4">
-                {app.name}
-              </Link>
-            ) : app.liveUrl ? (
-              <a href={app.liveUrl} target="_blank" rel="noreferrer" className="flex min-h-11 items-center truncate font-medium hover:underline hover:underline-offset-4">
-                {app.name}
-              </a>
-            ) : (
-              <span className="flex min-h-11 items-center truncate font-medium">{app.name}</span>
-            )}
-            <span className="-mt-2 block truncate text-sm text-muted-foreground">
-              {app.ready ? `${app.sections.length} section${app.sections.length === 1 ? "" : "s"}` : app.liveUrl ? "Live app · managed in the app itself" : "Not set up yet"}
+    <svg viewBox="0 0 24 24" className="size-5" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" aria-hidden>
+      <path d={d} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+const paths = {
+  search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm10 17-4.35-4.35",
+  clear: "M6 6l12 12M18 6L6 18",
+  star: "m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8L12 3Z",
+  copy: "M9 9h10v12H9zM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1",
+  check: "m4 12.5 5 5L20 6.5",
+  list: "M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01",
+  grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  external: "M14 4h6v6M20 4 11 13M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3",
+  clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v5l3.5 2",
+};
+
+async function copyText(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    try {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand("copy");
+      area.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+}
+
+/**
+ * Overview: search, pin favourites, list/grid, live-reachable dots, copy
+ * links and Continue (quick-jump recents). "Hide apps without an admin
+ * area" stays a pre-paint CSS rule (globals.css), so no flash.
+ */
+export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMeta[]; jumpEntries?: readonly JumpEntry[] }) {
+  const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
+  const [pins, setPins] = useState<string[]>([]);
+  const [recents, setRecents] = useState<string[]>([]);
+  const [query, setQuery] = useState("");
+  const [live, setLive] = useState<Record<string, LiveState>>({});
+  const [copied, setCopied] = useState<string | null>(null);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setPrefs(readPrefs());
+    const unsub = subscribePrefs(setPrefs);
+    try {
+      setPins(parsePins(localStorage.getItem(PINNED_APPS_KEY)));
+      setRecents(parseRecents(localStorage.getItem(QUICK_JUMP_RECENTS_KEY)));
+    } catch {
+      /* storage blocked: pins/recents just stay empty */
+    }
+    return unsub;
+  }, []);
+
+  useEffect(() => () => {
+    if (copyTimer.current) clearTimeout(copyTimer.current);
+  }, []);
+
+  // Reachability only (opaque no-cors response): a dot, never an uptime claim.
+  useEffect(() => {
+    if (prefs.hideLiveStatus) return;
+    const targets = apps.filter((app) => app.liveUrl);
+    if (targets.length === 0) return;
+    let mounted = true;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 6000);
+    setLive(Object.fromEntries(targets.map((app) => [app.id, "checking" as LiveState])));
+    for (const app of targets) {
+      fetch(app.liveUrl as string, { method: "HEAD", mode: "no-cors", signal: controller.signal })
+        .then(() => {
+          if (mounted) setLive((prev) => ({ ...prev, [app.id]: "reachable" }));
+        })
+        .catch(() => {
+          if (mounted) setLive((prev) => (prev[app.id] === "reachable" ? prev : { ...prev, [app.id]: "unreachable" }));
+        });
+    }
+    return () => {
+      mounted = false;
+      clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [apps, prefs.hideLiveStatus]);
+
+  const visible = useMemo(() => filterApps(orderApps(apps, pins), query), [apps, pins, query]);
+  const continueEntries = useMemo(() => {
+    const byId = new Map(jumpEntries.map((entry) => [entry.id, entry]));
+    return recents
+      .flatMap((id) => {
+        const entry = byId.get(id);
+        return entry ? [entry] : [];
+      })
+      .slice(0, 4);
+  }, [jumpEntries, recents]);
+
+  const onCopy = async (key: string, text: string) => {
+    setCopied((await copyText(text)) ? key : `${key}-failed`);
+    if (copyTimer.current) clearTimeout(copyTimer.current);
+    copyTimer.current = setTimeout(() => setCopied(null), 2000);
+  };
+
+  const onPin = (id: string) => {
+    const next = togglePin(pins, id);
+    setPins(next);
+    try {
+      localStorage.setItem(PINNED_APPS_KEY, JSON.stringify(next));
+    } catch {
+      /* device-local only; the pin still applies this visit */
+    }
+  };
+
+  const pinButton = (app: AppMeta) => {
+    const pinned = pins.includes(app.id);
+    return (
+      <button
+        type="button"
+        aria-pressed={pinned}
+        aria-label={pinned ? `Unpin ${app.name}` : `Pin ${app.name} to the top`}
+        title={pinned ? "Unpin" : "Pin to top"}
+        className={`${iconBtn} ${pinned ? "text-primary" : ""}`}
+        onClick={() => onPin(app.id)}
+      >
+        <Icon d={paths.star} filled={pinned} />
+      </button>
+    );
+  };
+
+  const grid = prefs.overviewLayout === "grid";
+
+  return (
+    <div className="mt-4">
+      {continueEntries.length > 0 && (
+        <section data-continue aria-label="Continue where you left off" className="mb-4">
+          <div className="flex items-center gap-2">
+            <span className="grid size-8 place-items-center rounded-full bg-accent/70 text-primary">
+              <Icon d={paths.clock} />
             </span>
-          </span>
-          {app.liveUrl && (
-            <a
-              href={app.liveUrl}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`Open live ${app.name} site`}
-              className="grid min-h-11 shrink-0 place-items-center whitespace-nowrap rounded-md px-2 text-sm font-medium text-primary underline-offset-4 hover:underline"
+            <h2 className="flex-1 text-sm font-semibold">Continue</h2>
+            <button
+              type="button"
+              className="min-h-11 rounded-full px-3 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+              onClick={() => {
+                setRecents([]);
+                try {
+                  localStorage.removeItem(QUICK_JUMP_RECENTS_KEY);
+                } catch {
+                  /* already cleared on screen */
+                }
+              }}
             >
-              Live ↗
-            </a>
-          )}
-        </li>
-      ))}
-    </ul>
+              Clear
+            </button>
+          </div>
+          <ul className="mt-1 flex flex-wrap gap-1.5">
+            {continueEntries.map((entry) => (
+              <li key={entry.id}>
+                {entry.external ? (
+                  <a
+                    href={entry.href}
+                    {...(prefs.quickJumpNewTab ? { target: "_blank", rel: "noreferrer" } : {})}
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-accent/70 px-4 text-sm font-medium hover:bg-accent"
+                  >
+                    {entry.label}
+                    <Icon d={paths.external} />
+                  </a>
+                ) : (
+                  <Link href={entry.href} className="inline-flex min-h-11 items-center rounded-full bg-accent/70 px-4 text-sm font-medium hover:bg-accent">
+                    {entry.label}
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div className="flex items-center gap-1 pb-1">
+        <span className="grid size-11 shrink-0 place-items-center text-muted-foreground">
+          <Icon d={paths.search} />
+        </span>
+        <input
+          ref={searchRef}
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && query) {
+              event.preventDefault();
+              setQuery("");
+            }
+          }}
+          placeholder="Search apps…"
+          aria-label="Search apps"
+          className="min-h-11 min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
+        />
+        {query && (
+          <button
+            type="button"
+            aria-label="Clear search"
+            className={iconBtn}
+            onClick={() => {
+              setQuery("");
+              searchRef.current?.focus();
+            }}
+          >
+            <Icon d={paths.clear} />
+          </button>
+        )}
+        <button type="button" aria-label="Copy all live app links" title="Copy all live app links" className={iconBtn} onClick={() => void onCopy("all", copyLinksText(apps))}>
+          <Icon d={copied === "all" ? paths.check : paths.copy} />
+        </button>
+        <button
+          type="button"
+          aria-label={grid ? "Show apps as a list" : "Show apps as a grid"}
+          aria-pressed={grid}
+          title={grid ? "List view" : "Grid view"}
+          className={iconBtn}
+          onClick={() => applyPrefs({ ...readPrefs(), overviewLayout: grid ? "list" : "grid" })}
+        >
+          <Icon d={grid ? paths.list : paths.grid} />
+        </button>
+      </div>
+      <p role="status" className="sr-only">
+        {copied === "all"
+          ? "All live app links copied"
+          : copied?.endsWith("-failed")
+            ? "Copy failed"
+            : copied
+              ? "Link copied"
+              : query
+                ? `${visible.length} app${visible.length === 1 ? "" : "s"} match`
+                : ""}
+      </p>
+
+      {visible.length === 0 ? (
+        <div className="border-y border-border py-6 text-center">
+          <p className="font-medium">No apps match “{query}”</p>
+          <button
+            type="button"
+            className="mt-2 min-h-11 rounded-full bg-accent/70 px-5 text-sm font-medium hover:bg-accent"
+            onClick={() => {
+              setQuery("");
+              searchRef.current?.focus();
+            }}
+          >
+            Clear search
+          </button>
+        </div>
+      ) : (
+        <ul className={grid ? "grid grid-cols-2 gap-x-4 border-b border-border sm:grid-cols-3" : "divide-y divide-border border-y border-border"}>
+          {visible.map((app) => {
+            const state = live[app.id];
+            return (
+              <li
+                key={app.id}
+                {...(app.ready ? {} : { "data-not-ready": true })}
+                className={
+                  grid
+                    ? "relative flex flex-col gap-1 border-t border-border px-1 py-3 transition-colors duration-150 hover:bg-accent/60"
+                    : "relative flex items-center gap-3.5 px-1 py-2 transition-colors duration-150 hover:bg-accent/60 sm:px-2"
+                }
+              >
+                {grid ? (
+                  <span className="flex items-center gap-2">
+                    <AppMark app={app.id} letter={app.mark} size="lg" dimmed={!app.ready && !app.liveUrl} />
+                    <span className="ml-auto">{pinButton(app)}</span>
+                  </span>
+                ) : (
+                  <AppMark app={app.id} letter={app.mark} size="lg" dimmed={!app.ready && !app.liveUrl} />
+                )}
+                <span className="min-w-0 flex-1">
+                  {app.ready ? (
+                    <Link href={`/${app.id}`} className="flex min-h-11 items-center font-medium after:absolute after:inset-0 hover:underline hover:underline-offset-4">
+                      <span className="truncate">{app.name}</span>
+                    </Link>
+                  ) : app.liveUrl ? (
+                    <a href={app.liveUrl} target="_blank" rel="noreferrer" aria-label={`${app.name} (opens in new tab)`} className="flex min-h-11 items-center font-medium after:absolute after:inset-0 hover:underline hover:underline-offset-4">
+                      <span className="truncate">{app.name}</span>
+                    </a>
+                  ) : (
+                    <span className="flex min-h-11 items-center truncate font-medium">{app.name}</span>
+                  )}
+                  <span className="-mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
+                    {app.liveUrl && (
+                      <span
+                        data-live-status
+                        className="inline-flex shrink-0 items-center"
+                        title={state === "reachable" ? "Live site reachable" : state === "unreachable" ? "Live site unreachable right now" : "Checking live site…"}
+                      >
+                        <span
+                          data-live-dot
+                          aria-hidden
+                          className={`size-2 rounded-full ${state === "reachable" ? "bg-emerald-500" : state === "unreachable" ? "bg-red-500" : "animate-pulse bg-muted-foreground/50 motion-reduce:animate-none"}`}
+                        />
+                        <span className="sr-only">
+                          {state === "reachable" ? "Live site reachable. " : state === "unreachable" ? "Live site unreachable. " : "Checking live site. "}
+                        </span>
+                      </span>
+                    )}
+                    <span data-description className="truncate">
+                      {app.ready ? `${app.sections.length} section${app.sections.length === 1 ? "" : "s"}` : app.liveUrl ? "Live app · managed in the app itself" : "Not set up yet"}
+                    </span>
+                  </span>
+                </span>
+                <span className={`flex shrink-0 items-center ${grid ? "-ml-2" : ""}`}>
+                  {!grid && pinButton(app)}
+                  {app.liveUrl && (
+                    <button type="button" aria-label={`Copy live ${app.name} link`} title="Copy live link" className={iconBtn} onClick={() => void onCopy(app.id, app.liveUrl as string)}>
+                      <Icon d={copied === app.id ? paths.check : paths.copy} />
+                    </button>
+                  )}
+                  {app.ready && app.liveUrl && (
+                    <a href={app.liveUrl} target="_blank" rel="noreferrer" aria-label={`Open live ${app.name} site (opens in new tab)`} title="Open live site" className={iconBtn}>
+                      <Icon d={paths.external} />
+                    </a>
+                  )}
+                  {app.ready && !grid && (
+                    <svg viewBox="0 0 24 24" className="hidden size-5 shrink-0 text-muted-foreground sm:block" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                      <path d="m9 6 6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  )}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {pins.length > 0 && !query && (
+        <p data-description className="mt-2 text-xs text-muted-foreground">
+          ★ Pinned apps stay on top on this device.
+        </p>
+      )}
+    </div>
   );
 }

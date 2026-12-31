@@ -1,0 +1,65 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+const store = new Map();
+globalThis.localStorage = {
+  getItem: (k) => store.get(k) ?? null,
+  setItem: (k, v) => store.set(k, v),
+};
+
+const { copyLinksText, filterApps, matchesSearch, orderApps, parsePins, togglePin } =
+  await import("../src/lib/overview.ts");
+const { DEFAULT_PREFS, parsePrefs } = await import("../src/lib/prefs.ts");
+
+const apps = [
+  { id: "portfolio", name: "Portfolio", shortName: "Portfolio", mark: "P", ready: true, liveUrl: "https://bestportofolio.vercel.app/", sections: [{ slug: "posts", label: "Posts", description: "" }] },
+  { id: "hub", name: "G Mobilize", shortName: "Mobilize", mark: "M", ready: true, liveUrl: "https://gokulmobilize.vercel.app/apps/", sections: [{ slug: "config", label: "Config", description: "" }] },
+  { id: "gspace", name: "GSpace", shortName: "GSpace", mark: "S", ready: false, liveUrl: "https://g-space-mauve.vercel.app/", sections: [] },
+  { id: "studio", name: "InkForge (Markdown Studio)", shortName: "InkForge", mark: "I", ready: false, sections: [] },
+];
+
+test("pins: junk dropped, toggle, pinned first in pin order", () => {
+  assert.deepEqual(parsePins(null), []);
+  assert.deepEqual(parsePins("not json"), []);
+  assert.deepEqual(parsePins('{"a":1}'), []);
+  assert.deepEqual(parsePins('["hub", 42, "hub", "BAD ID", "gspace"]'), ["hub", "gspace"]);
+  assert.deepEqual(togglePin(["hub"], "gspace"), ["hub", "gspace"]);
+  assert.deepEqual(togglePin(["hub", "gspace"], "hub"), ["gspace"]);
+  assert.deepEqual(orderApps(apps, ["gspace", "hub", "missing"]).map((a) => a.id), ["gspace", "hub", "portfolio", "studio"]);
+  assert.deepEqual(orderApps(apps, []).map((a) => a.id), apps.map((a) => a.id));
+});
+
+test("search: token-AND, accent-folded, section labels match", () => {
+  assert.equal(matchesSearch("", "anything"), true);
+  assert.equal(matchesSearch("hide live", "Hide live status dots"), true);
+  assert.equal(matchesSearch("hide dots", "Hide live status"), false);
+  assert.equal(matchesSearch("cafe", "Café settings"), true);
+  assert.deepEqual(filterApps(apps, "mobilize config").map((a) => a.id), ["hub"]);
+  assert.deepEqual(filterApps(apps, "posts").map((a) => a.id), ["portfolio"]);
+  assert.deepEqual(filterApps(apps, "  ").map((a) => a.id), apps.map((a) => a.id));
+  assert.deepEqual(filterApps(apps, "nope"), []);
+});
+
+test("copy links: live apps only, name — url lines", () => {
+  const text = copyLinksText(apps);
+  assert.equal(text.split("\n").length, 3);
+  assert.match(text, /^Portfolio — https:\/\/bestportofolio\.vercel\.app\/$/m);
+  assert.doesNotMatch(text, /InkForge/);
+});
+
+test("parsePrefs: import validation, new overview prefs round-trip, junk falls back", () => {
+  const imported = parsePrefs({ theme: "light", overviewLayout: "grid", hideDescriptions: true, hideLiveStatus: true, hideContinue: true, accent: "teal" });
+  assert.equal(imported.theme, "light");
+  assert.equal(imported.overviewLayout, "grid");
+  assert.equal(imported.hideDescriptions, true);
+  assert.equal(imported.hideLiveStatus, true);
+  assert.equal(imported.hideContinue, true);
+  assert.deepEqual(parsePrefs(null), DEFAULT_PREFS);
+  assert.deepEqual(parsePrefs([1, 2]), DEFAULT_PREFS);
+  const junk = parsePrefs({ overviewLayout: "masonry", hideDescriptions: "yes", theme: "blue" });
+  assert.equal(junk.overviewLayout, "list");
+  assert.equal(junk.hideDescriptions, false);
+  assert.equal(junk.theme, "dark");
+  // Export shape re-imports identically.
+  assert.deepEqual(parsePrefs(JSON.parse(JSON.stringify(imported))), imported);
+});

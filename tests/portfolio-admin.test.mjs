@@ -10,6 +10,7 @@ test("portfolio admin URL defaults and only honours https overrides", () => {
   assert.equal(portfolioAdminUrl("http://example.com/admin"), DEFAULT_PORTFOLIO_ADMIN_URL);
   assert.equal(portfolioAdminUrl("javascript:alert(1)"), DEFAULT_PORTFOLIO_ADMIN_URL);
   assert.equal(portfolioAdminUrl("not a url"), DEFAULT_PORTFOLIO_ADMIN_URL);
+  assert.equal(portfolioAdminUrl("https://user:pass@example.com/admin"), DEFAULT_PORTFOLIO_ADMIN_URL);
 });
 
 test("hub storage errors classify bucket-missing vs not-published vs other", () => {

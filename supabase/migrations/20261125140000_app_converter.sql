@@ -9,6 +9,8 @@ language sql immutable set search_path = '' as $$
   select p_app in ('hub', 'admin', 'portfolio', 'gspace', 'studio', 'gym', 'converter');
 $$;
 comment on function public.is_app_id(text) is 'Known app ids (@gokulsaraswat/config appIds). Used by check constraints and request_access.';
+revoke execute on function public.is_app_id(text) from public, anon;
+grant execute on function public.is_app_id(text) to authenticated;
 
 alter table public.user_roles drop constraint user_roles_app_check;
 alter table public.user_roles add constraint user_roles_app_check check (app = '*' or public.is_app_id(app));
@@ -34,7 +36,7 @@ begin
 
   insert into public.access_requests (user_id, app, email, name)
   select u.id, p_app, coalesce(u.email, ''),
-         coalesce(u.raw_user_meta_data ->> 'full_name', u.raw_user_meta_data ->> 'name')
+         left(coalesce(u.raw_user_meta_data ->> 'full_name', u.raw_user_meta_data ->> 'name'), 200)
   from auth.users u
   where u.id = v_uid
   on conflict (user_id, app) do nothing

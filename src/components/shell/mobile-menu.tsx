@@ -8,7 +8,7 @@ import type { AppMeta } from "@/lib/apps";
 import type { NavItem } from "@/lib/platform-nav";
 import { signOut } from "@/app/login/actions";
 
-const row = "flex h-11 items-center gap-3 rounded-md px-3 hover:bg-accent aria-[current=page]:bg-accent aria-[current=page]:font-medium";
+const row = "flex h-11 items-center gap-3 rounded-full px-3 hover:bg-accent aria-[current=page]:bg-accent aria-[current=page]:font-medium";
 
 interface MobileMenuProps {
   apps: readonly AppMeta[];
@@ -27,22 +27,32 @@ export function MobileMenu({ apps, platformLinks = [] }: MobileMenuProps) {
       if (menu.current?.open && !menu.current.contains(e.target as Node)) close();
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
+      if (e.key === "Escape" && menu.current?.open) {
+        close();
+        menu.current.querySelector("summary")?.focus();
+      }
+    };
+    const onFocus = (e: FocusEvent) => {
+      if (menu.current?.open && !menu.current.contains(e.target as Node)) close();
     };
     document.addEventListener("pointerdown", onPointer);
     document.addEventListener("keydown", onKey);
+    document.addEventListener("focusin", onFocus);
     return () => {
       document.removeEventListener("pointerdown", onPointer);
       document.removeEventListener("keydown", onKey);
+      document.removeEventListener("focusin", onFocus);
     };
   }, []);
+  // Back/forward or a dock tap while the menu is open: don't leave it hanging.
+  useEffect(() => close(), [pathname]);
   const is = (href: string) => (pathname === href ? "page" : undefined);
   const extra = platformLinks.filter((l) => l.href !== "/");
   const title = current?.name ?? extra.find((l) => l.href === pathname)?.label ?? "Overview";
 
   return (
     <details ref={menu} className="relative min-w-0">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md px-2 font-semibold hover:bg-accent [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full px-3 font-semibold hover:bg-accent [&::-webkit-details-marker]:hidden">
         {current ? <AppMark app={current.id} letter={current.mark} size="sm" /> : <AppMark app="platform" letter="G" size="sm" />}
         <span className="min-w-0 truncate">{title}</span>
         <svg viewBox="0 0 24 24" className="size-4 shrink-0 text-muted-foreground" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -62,7 +72,7 @@ export function MobileMenu({ apps, platformLinks = [] }: MobileMenuProps) {
           </Link>
         ))}
         {apps.filter((a) => !a.ready && a.liveUrl).map((app) => (
-          <a key={app.id} data-not-ready href={app.liveUrl} target="_blank" rel="noreferrer" className={row}>
+          <a key={app.id} data-not-ready href={app.liveUrl} target="_blank" rel="noreferrer" aria-label={`${app.name} (opens in new tab)`} onClick={close} className={row}>
             <AppMark app={app.id} letter={app.mark} size="sm" /> {app.name} <span aria-hidden className="text-xs text-muted-foreground">↗</span>
           </a>
         ))}
