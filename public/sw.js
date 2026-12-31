@@ -1,6 +1,6 @@
 /* Super Admin service worker: offline fallback for navigations; network-first
    for everything else so signed-in data is never served stale. */
-const CACHE = "super-admin-v16";
+const CACHE = "super-admin-v17";
 const OFFLINE = "/offline.html";
 
 // Cache Storage can reject (quota, private mode, wedged profile): a failed

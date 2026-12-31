@@ -75,7 +75,7 @@ test("offline screen honours font/error/language settings, SW bumped", async () 
   assert.match(offline, /data-error-style="calm"/);
   assert.match(offline, /data-font-family="serif"/);
   assert.match(offline, /prefers-reduced-motion: reduce/);
-  assert.match(read("../public/sw.js"), /super-admin-v16/);
+  assert.match(read("../public/sw.js"), /super-admin-v17/);
   assert.match(read("../src/components/shell/quick-jump.tsx"), /PageDown/);
   assert.match(read("../src/lib/prefs.ts"), /dir = prefs\.language === "ar"/);
 });
@@ -87,7 +87,7 @@ test("hidden admin wording: visible UI says G Crew / Employee / Crew lead, value
   assert.match(read("../src/app/layout.tsx"), /title: "G Crew"/);
   assert.match(read("../public/manifest.webmanifest"), /"short_name": "G Crew"/);
   assert.match(read("../public/offline.html"), /Offline · G Crew/);
-  assert.match(read("../public/sw.js"), /super-admin-v16/);
+  assert.match(read("../public/sw.js"), /super-admin-v17/);
   const form = read("../src/features/settings/settings-form.tsx");
   assert.doesNotMatch(form, /Admin-ready|Install Admin|admin area/);
   assert.match(form, /sticky top-0 z-10/); // settings search pinned while scrolling
@@ -114,7 +114,7 @@ test("notifications/analytics/social are working switches, voice answers, hidden
   assert.match(form, /accent colour color green teal/); // accent names searchable
   const sw = read("../public/sw.js");
   assert.match(sw, /notificationclick/);
-  assert.match(sw, /super-admin-v16/);
+  assert.match(sw, /super-admin-v17/);
   const overview = read("../src/components/overview-apps.tsx");
   assert.match(overview, /Voice search is not supported/);
   assert.match(overview, /Listening… say an app name/);
@@ -151,4 +151,17 @@ test("vault kind chips filter the list; imported links https-only; toggle one li
   assert.doesNotMatch(toggle, />[^<]*Admin/); // no Admin word in UI
   const overview = read("../src/components/overview-apps.tsx");
   assert.match(overview, /whitespace-nowrap rounded-full px-4/); // filter chips one line
+});
+
+test("boss-by-email sees every app + can decide; vault restore progress/honest/dedupe", () => {
+  const session = read("../src/lib/session.ts");
+  assert.match(session, /apps: superAdmin \? \[\.\.\.managedApps\]/);
+  const table = read("../src/features/access-requests/requests-table.tsx");
+  assert.equal((table.match(/const canDecide = superAdmin \|\|/g) || []).length, 2);
+  const vault = read("../src/features/vault.tsx");
+  assert.match(vault, /hasProgress/);
+  assert.match(vault, /gcrew-progress", String\(v\)/);
+  assert.match(vault, /if \(!hasVault && !hasPrefs && !hasProgress\)/);
+  assert.match(vault, /seen\.has\(id\)/);
+  assert.match(read("../public/sw.js"), /super-admin-v17/);
 });

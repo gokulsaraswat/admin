@@ -27,7 +27,7 @@ export function RequestsTable({ requests, roles, superAdmin }: RequestsTableProp
     <>
       <ul className="mt-4 divide-y divide-border border-y border-border lg:hidden">
         {requests.map((r) => {
-          const canDecide = hasRole(roles, r.app, "admin") && (r.status !== "approved" || superAdmin);
+          const canDecide = superAdmin || (hasRole(roles, r.app, "admin") && r.status !== "approved");
           return (
             <li key={r.id} className="px-1 py-3">
               <div className="flex items-start gap-2">
@@ -61,7 +61,7 @@ export function RequestsTable({ requests, roles, superAdmin }: RequestsTableProp
         </thead>
         <tbody className="divide-y divide-border">
           {requests.map((r) => {
-            const canDecide = hasRole(roles, r.app, "admin") && (r.status !== "approved" || superAdmin);
+            const canDecide = superAdmin || (hasRole(roles, r.app, "admin") && r.status !== "approved");
             return (
               <tr key={r.id} className="align-middle">
                 <td className="max-w-56 truncate px-3 py-2.5 font-medium" title={r.email}>{r.email}</td>

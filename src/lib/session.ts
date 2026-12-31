@@ -40,13 +40,16 @@ export const getSession = cache(async (): Promise<Session | null> => {
   } catch {
     rolesUnavailable = true;
   }
+  // Boss is email-defined (BOSS_EMAILS) or a stored super role.
+  const superAdmin = isSuperAdmin(roles) || isBossEmail(typeof claims.email === "string" ? claims.email : "", parseBossEmails(process.env.BOSS_EMAILS));
   return {
     rolesUnavailable,
     userId: claims.sub,
     email: typeof claims.email === "string" && claims.email.length <= 254 ? claims.email : "",
     roles,
-    // Boss is email-defined (BOSS_EMAILS) or a stored super role.
-    superAdmin: isSuperAdmin(roles) || isBossEmail(typeof claims.email === "string" ? claims.email : "", parseBossEmails(process.env.BOSS_EMAILS)),
-    apps: managedApps.filter((app) => hasRole(roles, app.id, "member")),
+    superAdmin,
+    // Boss sees every app even with no per-app role rows (email-defined
+    // Boss was told "Ask the Boss to add you" and locked out of areas).
+    apps: superAdmin ? [...managedApps] : managedApps.filter((app) => hasRole(roles, app.id, "member")),
   };
 });

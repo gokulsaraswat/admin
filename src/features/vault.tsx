@@ -5,7 +5,7 @@ import { applyPrefs, parsePrefs, readPrefs, subscribePrefs } from "@/lib/prefs";
 type Kind = "resume" | "certificate" | "demo";
 interface Item { id: string; kind: Kind; title: string; url: string; note: string }
 const KEY = "gcrew-vault";
-const cleanItems = (v: unknown): Item[] => Array.isArray(v) ? v.filter((i): i is Item => Boolean(i) && typeof i.title === "string" && ["resume", "certificate", "demo"].includes(i.kind)).map((i) => ({ ...i, title: i.title.slice(0, 200), id: String(i.id || i.title), url: typeof i.url === "string" && /^https:\/\//.test(i.url) ? i.url : "", note: typeof i.note === "string" ? i.note : "" })) : [];
+const cleanItems = (v: unknown): Item[] => { if (!Array.isArray(v)) return []; const seen = new Set<string>(); return v.filter((i): i is Item => Boolean(i) && typeof i.title === "string" && ["resume", "certificate", "demo"].includes(i.kind)).map((i, n) => { let id = String(i.id || i.title); if (seen.has(id)) id = `${id}-${n}`; seen.add(id); return { ...i, title: i.title.slice(0, 200), id, url: typeof i.url === "string" && /^https:\/\//.test(i.url) ? i.url : "", note: typeof i.note === "string" ? i.note : "" }; }); };
 const load = (): Item[] => { try { return cleanItems(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch { return []; } };
 /** All data one place (device copy): resume/certificates/demos, manual
  *  backup export/import, blog + social + GSpace sync hand-offs, SSO apps.
@@ -34,8 +34,13 @@ export function Vault() {
   const restore = async (file: File) => {
     try {
       const data = JSON.parse(await file.text());
-      if (Array.isArray(data.vault)) save(cleanItems(data.vault));
-      if (data.prefs && typeof data.prefs === "object" && !Array.isArray(data.prefs)) applyPrefs(parsePrefs(data.prefs));
+      const hasVault = Array.isArray(data?.vault);
+      const hasPrefs = Boolean(data?.prefs && typeof data.prefs === "object" && !Array.isArray(data.prefs));
+      const hasProgress = typeof data?.progress === "number" && Number.isFinite(data.progress);
+      if (!hasVault && !hasPrefs && !hasProgress) { setMsg("That file is not a G Crew backup."); return; }
+      if (hasVault) save(cleanItems(data.vault));
+      if (hasPrefs) applyPrefs(parsePrefs(data.prefs));
+      if (hasProgress) { const v = Math.min(100, Math.max(0, Math.round(data.progress))); setProgress(v); try { localStorage.setItem("gcrew-progress", String(v)); } catch {} }
       setMsg("Backup restored — settings applied.");
     } catch { setMsg("That file is not a G Crew backup."); }
   };
