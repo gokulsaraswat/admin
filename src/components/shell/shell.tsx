@@ -8,6 +8,7 @@ import { QuickJump, QuickJumpTrigger } from "@/components/shell/quick-jump";
 import { Rail } from "@/components/shell/rail";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { platformLinks } from "@/lib/platform-nav";
+import { managedApps } from "@/lib/apps";
 import { portfolioAdminUrl } from "@/lib/portfolio-admin";
 import { buildJumpEntries } from "@/lib/quick-jump";
 import { getSession } from "@/lib/session";
@@ -44,6 +45,7 @@ export async function Shell({ children }: { children: ReactNode }) {
           platformLinks(session),
           session.apps,
           portfolioAdminUrl(process.env.NEXT_PUBLIC_PORTFOLIO_ADMIN_URL),
+          managedApps.filter((app) => !app.ready),
         )}
       />
     </div>

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { SSO_APPS } from "@/lib/sso";
+import { applyPrefs, parsePrefs, readPrefs, subscribePrefs } from "@/lib/prefs";
 type Kind = "resume" | "certificate" | "demo";
 interface Item { id: string; kind: Kind; title: string; url: string; note: string }
 const KEY = "gcrew-vault";
@@ -13,6 +14,8 @@ export function Vault() {
   const [kind, setKind] = useState<Kind>("resume");
   const [progress, setProgress] = useState(0);
   const [title, setTitle] = useState(""); const [url, setUrl] = useState(""); const [msg, setMsg] = useState("");
+  const [socialSync, setSocialSync] = useState(true);
+  useEffect(() => { setSocialSync(readPrefs().socialSync); return subscribePrefs((p) => setSocialSync(p.socialSync)); }, []);
   useEffect(() => { setItems(load()); try { setProgress(Math.min(100, Math.max(0, Number(localStorage.getItem("gcrew-progress") || 0) || 0))); } catch {} }, []);
   const save = (next: Item[]) => { setItems(next); try { localStorage.setItem(KEY, JSON.stringify(next)); } catch {} };
   const add = () => {
@@ -31,8 +34,8 @@ export function Vault() {
     try {
       const data = JSON.parse(await file.text());
       if (Array.isArray(data.vault)) save(data.vault.filter((i: Item) => i && typeof i.title === "string"));
-      if (data.prefs && typeof data.prefs === "object") localStorage.setItem("admin-prefs", JSON.stringify(data.prefs));
-      setMsg("Backup restored. Reload to apply settings.");
+      if (data.prefs && typeof data.prefs === "object" && !Array.isArray(data.prefs)) applyPrefs(parsePrefs(data.prefs));
+      setMsg("Backup restored — settings applied.");
     } catch { setMsg("That file is not a G Crew backup."); }
   };
   return (
@@ -93,7 +96,7 @@ export function Vault() {
       <section>
         <h2 className="font-semibold">Sync everywhere</h2>
         <ul className="mt-2 divide-y divide-border border-y border-border">
-          {[["Blog — write in InkForge, publish to Portfolio","https://gokulsaraswat.github.io/Markdown-studio/"],["GSpace — notes & clipboard sync","https://g-space-mauve.vercel.app/"],["Social — LinkedIn / YouTube / X to Portfolio","https://bestportofolio.vercel.app/admin"],...SSO_APPS.map((a)=>[`${a.name} — same ONE login`,a.url] as [string,string])].map(([label,href]) => (
+          {[["GSpace — notes & clipboard sync","https://g-space-mauve.vercel.app/"],["Blog — write in InkForge, publish to Portfolio","https://gokulsaraswat.github.io/Markdown-studio/"],[socialSync ? "Social — LinkedIn / YouTube / X to Portfolio" : "Social sync paused in Settings — LinkedIn / YouTube / X","https://bestportofolio.vercel.app/admin"],...SSO_APPS.map((a)=>[`${a.name} — same ONE login`,a.url] as [string,string])].map(([label,href]) => (
             <li key={label}><a href={href} target="_blank" rel="noreferrer" className="flex min-h-12 items-center justify-between gap-3 py-2 font-medium hover:underline"><span className="min-w-0 [overflow-wrap:anywhere]">{label}</span><span aria-hidden className="shrink-0">↗</span></a></li>
           ))}
         </ul>

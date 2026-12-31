@@ -140,6 +140,7 @@ export function SettingsForm() {
   const [query, setQuery] = useState("");
   const [importText, setImportText] = useState("");
   const [transferMsg, setTransferMsg] = useState<string | null>(null);
+  const [noticeMsg, setNoticeMsg] = useState<string | null>(null);
 
   useEffect(() => {
     setPrefs(readPrefs());
@@ -150,6 +151,25 @@ export function SettingsForm() {
     const next = { ...prefs, ...patch };
     setPrefs(next);
     applyPrefs(next);
+  };
+
+  // Notifications is a real switch, not stored-only: turning it on asks the
+  // browser (this tap is the user gesture); denied/unsupported reverts to
+  // off with the reason, granted confirms with one notification. Default off.
+  const updateToggle = async (key: string, checked: boolean) => {
+    if (key === "analytics" && !checked) { try { localStorage.removeItem("gcrew-open-counts"); } catch {} }
+    if (key !== "notifications" || !checked) { update({ [key]: checked } as Partial<Prefs>); return; }
+    if (!("Notification" in window)) { setNoticeMsg("Notifications are not supported in this browser — staying off."); return; }
+    let permission = Notification.permission;
+    try { if (permission === "default") permission = await Notification.requestPermission(); } catch { permission = "denied"; }
+    if (permission !== "granted") { setNoticeMsg("Notifications are blocked for G Crew in this browser — staying off. Allow them in site settings, then turn this on."); return; }
+    setNoticeMsg(null);
+    update({ notifications: true });
+    try {
+      const reg = "serviceWorker" in navigator ? await navigator.serviceWorker.getRegistration() : undefined;
+      if (reg) await reg.showNotification("G Crew notifications on", { body: "Only important crew updates, nothing chatty.", tag: "gcrew-notifications-on", data: { url: "/" } });
+      else new Notification("G Crew notifications on", { body: "Only important crew updates, nothing chatty." });
+    } catch { /* permission granted is the state that matters */ }
   };
 
   const show = (keywords: string) => matchesSearch(query, keywords);
@@ -166,7 +186,7 @@ export function SettingsForm() {
     { key: "ambientGlow", title: "Ambient glow", hint: "Drifting soft-green light behind G Crew; off = flat calm surface.", icon: "glass" },
     { key: "notifications", title: "Notifications", hint: "Off by default. On = only important crew updates, nothing chatty.", icon: "live" },
     { key: "socialSync", title: "Social sync", hint: "New LinkedIn/YouTube/X posts flow to the portfolio (crew-approved).", icon: "live" },
-    { key: "analytics", title: "Analytics", hint: "Anonymous counts only — what is opened, never who.", icon: "live" },
+    { key: "analytics", title: "Analytics", hint: "Anonymous counts on this device only — what is opened, never who. Off clears the counts.", icon: "live" },
     { key: "hideContinue", title: "Hide Continue row", hint: "No recent-jump shortcuts on the overview.", icon: "clock" },
     { key: "reduceMotion", title: "Reduce motion", hint: "Calm transitions everywhere in G Crew.", icon: "motion" },
     { key: "glass", title: "Glass navigation", hint: "Blurred nav/overlays; off = solid surfaces.", icon: "glass" },
@@ -176,7 +196,7 @@ export function SettingsForm() {
   ];
 
   const anyVisible =
-    ["theme light dark system", "accent colour color", "contrast high", "density compact spacing", "text size font", "language hindi tamil telugu indian detect ip", "font font cursor transition error offline", "cursor font cursor transition error offline", "transitions font cursor transition error offline", "error / offline screen font cursor transition error offline", "overview layout grid list apps", "overview sort order az ready apps", "export import copy paste transfer backup settings", "reset defaults", ...toggles.map((t) => `${t.title} ${t.hint}`)].some(show);
+    ["theme light dark system", "accent colour color green teal amber violet rose sky lime orange pink cyan indigo slate", "contrast high", "density compact spacing", "text size font", "language hindi tamil telugu indian detect ip", "font font cursor transition error offline", "cursor font cursor transition error offline", "transitions font cursor transition error offline", "error / offline screen font cursor transition error offline", "overview layout grid list apps", "overview sort order az ready apps", "export import copy paste transfer backup settings", "reset defaults", ...toggles.map((t) => `${t.title} ${t.hint}`)].some(show);
 
   return (
     <div className="mt-4">
@@ -233,7 +253,7 @@ export function SettingsForm() {
           onChange={(theme) => update({ theme })}
         />
       </div>
-      <div className={rowClass("accent colour color")}>
+      <div className={rowClass("accent colour color green teal amber violet rose sky lime orange pink cyan indigo slate")}>
         <span>
           <Title icon="accent">Accent</Title>
           <span data-description className="mt-1 block text-sm text-muted-foreground">Colour of buttons, links and highlights.</span>
@@ -362,9 +382,10 @@ export function SettingsForm() {
             <Title icon={toggle.icon}>{toggle.title}</Title>
             <span data-description className="mt-1 block text-sm text-muted-foreground">{toggle.hint}</span>
           </span>
-          <Switch label={toggle.title} checked={prefs[toggle.key]} onChange={(checked) => update({ [toggle.key]: checked })} />
+          <Switch label={toggle.title} checked={prefs[toggle.key]} onChange={(checked) => void updateToggle(toggle.key, checked)} />
         </div>
       ))}
+      {noticeMsg && <p role="status" className="px-1 py-3 text-sm font-medium text-destructive">{noticeMsg}</p>}
       <div className={rowClass("export import copy paste transfer backup settings")}>
         <span className="min-w-0">
           <Title icon="transfer">Export / import settings</Title>

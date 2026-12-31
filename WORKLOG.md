@@ -1,5 +1,11 @@
 # WORKLOG: admin
 
+## 2027-01-01: human-eye go-through x2 (main)
+- Settings actually work: Notifications (default off) now requests browser permission on turn-on, reverts with reason if blocked/unsupported, confirms via SW notification; SW v15 notificationclick focuses/opens G Crew. Analytics counts app opens anonymously on-device only (off clears); Social sync state shows in Vault sync row; accent names searchable in Settings.
+- Voice search answers unsupported/error + listening state (was silent); overview empty/count honour hideNotReady (was blank list / wrong count); login one shared email for password + sign-in-link forms + Caps Lock warning; Vault GSpace first, backup restore applies settings live.
+- Pass 2: no-role customers keep public live cross-links (GSpace first) in rail, phone menu, quick-jump and overview (was empty dead end / missing on tablet-laptop); hub tile defaults GSpace first. Nothing removed.
+- Tests 81/81; bun transpile ok changed TSX; Next build not local (no node_modules). Deploy after 05:30 IST cap.
+
 ## 2027-01-01: human-eye login + dock cross-links (main)
 - Phone dock: GSpace first cross-link + InkForge, from full managed list (role-filtered session apps meant customers/no-role users saw no live cross-links at all); external items announce new tab, honour hideNotReady. 44px items scroll, never crush.
 - Login: show/hide password eye (44px); NEW email sign-in link (magic link, shouldCreateUser, same PKCE callback) so anyone with email can join — password + Google/GitHub unchanged. SW v14.

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { AppMark } from "@/components/app-mark";
-import type { AppMeta } from "@/lib/apps";
+import { managedApps, type AppMeta } from "@/lib/apps";
 import type { NavItem } from "@/lib/platform-nav";
 import { signOut } from "@/app/login/actions";
 
@@ -71,7 +71,7 @@ export function MobileMenu({ apps, platformLinks = [] }: MobileMenuProps) {
             <AppMark app={app.id} letter={app.mark} size="sm" /> {app.name}
           </Link>
         ))}
-        {apps.filter((a) => !a.ready && a.liveUrl).map((app) => (
+        {[...apps.filter((a) => !a.ready && a.liveUrl), ...managedApps.filter((a) => !a.ready && a.liveUrl && !apps.some((x) => x.id === a.id))].map((app) => (
           <a key={app.id} data-not-ready href={app.liveUrl} target="_blank" rel="noreferrer" aria-label={`${app.name} (opens in new tab)`} onClick={close} className={row}>
             <AppMark app={app.id} letter={app.mark} size="sm" /> {app.name} <span aria-hidden className="text-xs text-muted-foreground">↗</span>
           </a>

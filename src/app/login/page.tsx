@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CallbackError } from "./callback-error";
 import { ProviderButtons } from "./provider-buttons";
-import { EmailLinkForm, LoginForm } from "./login-form";
+import { EmailForms } from "./login-form";
 import { AudienceToggle } from "./audience-toggle";
 import { managedApps } from "@/lib/apps";
 import { readSupabaseEnv } from "@/lib/supabase/env";
@@ -20,8 +20,7 @@ async function LoginForms({ searchParams }: { searchParams: Promise<{ next?: str
         or use email
         <span className="h-px flex-1 bg-border" />
       </div>
-      <LoginForm next={next} />
-      <EmailLinkForm next={next} />
+      <EmailForms next={next} />
     </>
   );
 }

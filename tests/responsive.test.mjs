@@ -75,7 +75,7 @@ test("offline screen honours font/error/language settings, SW bumped", async () 
   assert.match(offline, /data-error-style="calm"/);
   assert.match(offline, /data-font-family="serif"/);
   assert.match(offline, /prefers-reduced-motion: reduce/);
-  assert.match(read("../public/sw.js"), /super-admin-v14/);
+  assert.match(read("../public/sw.js"), /super-admin-v15/);
   assert.match(read("../src/components/shell/quick-jump.tsx"), /PageDown/);
   assert.match(read("../src/lib/prefs.ts"), /dir = prefs\.language === "ar"/);
 });
@@ -87,7 +87,7 @@ test("hidden admin wording: visible UI says G Crew / Employee / Crew lead, value
   assert.match(read("../src/app/layout.tsx"), /title: "G Crew"/);
   assert.match(read("../public/manifest.webmanifest"), /"short_name": "G Crew"/);
   assert.match(read("../public/offline.html"), /Offline · G Crew/);
-  assert.match(read("../public/sw.js"), /super-admin-v14/);
+  assert.match(read("../public/sw.js"), /super-admin-v15/);
   const form = read("../src/features/settings/settings-form.tsx");
   assert.doesNotMatch(form, /Admin-ready|Install Admin|admin area/);
   assert.match(form, /sticky top-0 z-10/); // settings search pinned while scrolling
@@ -104,4 +104,37 @@ test("phone dock: GSpace first cross-link, every live app reachable, login email
   const actions = read("../src/app/login/actions.ts");
   assert.match(actions, /signInWithOtp/);
   assert.match(actions, /shouldCreateUser: true/);
+});
+
+test("notifications/analytics/social are working switches, voice answers, hidden-match empty state", () => {
+  const form = read("../src/features/settings/settings-form.tsx");
+  assert.match(form, /Notification\.requestPermission/);
+  assert.match(form, /showNotification\("G Crew notifications on"/);
+  assert.match(form, /gcrew-open-counts/); // analytics off clears counts
+  assert.match(form, /accent colour color green teal/); // accent names searchable
+  const sw = read("../public/sw.js");
+  assert.match(sw, /notificationclick/);
+  assert.match(sw, /super-admin-v15/);
+  const overview = read("../src/components/overview-apps.tsx");
+  assert.match(overview, /Voice search is not supported/);
+  assert.match(overview, /Listening… say an app name/);
+  assert.match(overview, /quickList\.length === 0/);
+  assert.match(overview, /countOpen\(app\.id\)/);
+  const vault = read("../src/features/vault.tsx");
+  assert.ok(vault.indexOf("GSpace — notes") < vault.indexOf("Blog — write"), "GSpace first in vault sync");
+  assert.match(vault, /applyPrefs\(parsePrefs\(data\.prefs\)\)/);
+  const login = read("../src/app/login/login-form.tsx");
+  assert.match(login, /Caps Lock is on/);
+  assert.match(login, /EmailForms/); // one shared email across password + link forms
+});
+
+test("no-role customers keep live cross-links in rail/menu/quick-jump/overview, GSpace first defaults", () => {
+  assert.match(read("../src/components/shell/rail.tsx"), /managedApps\.filter\(\(app\) => !app\.ready/);
+  assert.match(read("../src/components/shell/mobile-menu.tsx"), /managedApps\.filter/);
+  assert.match(read("../src/lib/quick-jump.ts"), /liveApps/);
+  const page = read("../src/app/(admin)/(platform)/page.tsx");
+  assert.match(page, /sessionApps\.length === 0 &&/);
+  assert.match(page, /<OverviewApps/);
+  const editor = read("../src/features/hub/config/editor.tsx");
+  assert.ok(editor.indexOf('id: "gspace"') < editor.indexOf('id: "portfolio"'), "GSpace first tile default");
 });

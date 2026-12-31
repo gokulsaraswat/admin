@@ -1,6 +1,6 @@
 /* Super Admin service worker: offline fallback for navigations; network-first
    for everything else so signed-in data is never served stale. */
-const CACHE = "super-admin-v14";
+const CACHE = "super-admin-v15";
 const OFFLINE = "/offline.html";
 
 // Cache Storage can reject (quota, private mode, wedged profile): a failed
@@ -25,6 +25,19 @@ self.addEventListener("activate", (event) => {
       .keys()
       .then((keys) => Promise.allSettled(keys.filter((k) => k.startsWith("super-admin-") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
+  );
+});
+
+// Notification tap (only ever shown after the user turns Notifications on
+// in Settings): focus an open G Crew tab, else open the overview.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "/", self.location.origin).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((tabs) => {
+      const open = tabs.find((tab) => new URL(tab.url).origin === self.location.origin);
+      return open ? open.focus() : self.clients.openWindow(target);
+    }),
   );
 });
 

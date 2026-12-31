@@ -25,6 +25,7 @@ export function buildJumpEntries(
   platform: readonly NavItem[],
   apps: readonly AppMeta[],
   portfolioAdminHref: string,
+  liveApps: readonly AppMeta[] = [],
 ): JumpEntry[] {
   const entries: JumpEntry[] = platform.map((link) => ({
     id: `platform:${link.href}`,
@@ -65,6 +66,11 @@ export function buildJumpEntries(
         keywords: `${app.shortName} website visit`,
       });
     }
+  }
+  // Public live cross-links (GSpace first) even without a role in that app.
+  for (const app of liveApps) {
+    if (!app.liveUrl || apps.some((a) => a.id === app.id)) continue;
+    entries.push({ id: `live:${app.id}`, label: `Open live ${app.name}`, hint: "Live site", href: app.liveUrl, external: true, keywords: `${app.shortName} website visit` });
   }
   entries.push({
     id: "live:portfolio-admin",

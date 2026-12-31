@@ -68,6 +68,8 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
   const [checkNonce, setCheckNonce] = useState(0);
   const [chip, setChip] = useState<OverviewFilter>("all");
   const [placeholder, setPlaceholder] = useState("Search apps…");
+  const [voiceMsg, setVoiceMsg] = useState<string | null>(null);
+  const [listening, setListening] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -86,6 +88,18 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
   useEffect(() => () => {
     if (copyTimer.current) clearTimeout(copyTimer.current);
   }, []);
+
+  // Analytics (Settings, on by default): anonymous per-app open counts on
+  // this device only; off = nothing counted and old counts cleared there.
+  const countOpen = (id: string) => {
+    try {
+      if (!readPrefs().analytics) return;
+      const raw: unknown = JSON.parse(localStorage.getItem("gcrew-open-counts") || "{}");
+      const counts = raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+      counts[id] = (typeof counts[id] === "number" ? counts[id] : 0) + 1;
+      localStorage.setItem("gcrew-open-counts", JSON.stringify(counts));
+    } catch { /* counting must never block opening an app */ }
+  };
 
   // "/" focuses app search (parity with G Mobilize), never while typing in
   // a field or with modifiers; Settings can turn it off (slashSearch).
@@ -133,6 +147,7 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
       const app = quickOpenApp(visibleRef.current, event.key);
       if (!app) return;
       event.preventDefault();
+      countOpen(app.id);
       if (app.ready) window.location.assign(`/${app.id}`);
       else if (app.liveUrl) window.open(app.liveUrl, "_blank", "noreferrer");
     };
@@ -312,12 +327,15 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
             <Icon d={paths.clear} />
           </button>
         )}
-        <button type="button" aria-label="Voice search" title="Voice search" className={iconBtn} onClick={() => {
-          const Rec = (window as unknown as { webkitSpeechRecognition?: new () => { lang: string; onresult: ((e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null; start: () => void }; SpeechRecognition?: new () => { lang: string; onresult: ((e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null; start: () => void } }).SpeechRecognition ?? (window as unknown as { webkitSpeechRecognition?: new () => { lang: string; onresult: ((e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null; start: () => void } }).webkitSpeechRecognition;
-          if (!Rec) { searchRef.current?.focus(); return; }
+        <button type="button" aria-label={listening ? "Listening… tap again after speaking" : "Voice search"} aria-pressed={listening} title="Voice search" className={`${iconBtn} ${listening ? "bg-primary text-primary-foreground" : ""}`} onClick={() => {
+          if (listening) return;
+          const Rec = (window as unknown as { webkitSpeechRecognition?: new () => { lang: string; onresult: ((e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null; start: () => void }; SpeechRecognition?: new () => { lang: string; onresult: ((e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null; start: () => void } }).SpeechRecognition ?? (window as unknown as { webkitSpeechRecognition?: new () => { lang: string; onresult: ((e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null; start: () => void } }).webkitSpeechRecognition;
+          if (!Rec) { setVoiceMsg("Voice search is not supported in this browser — type to search apps."); searchRef.current?.focus(); return; }
           const rec = new Rec(); rec.lang = document.documentElement.lang || "en-IN";
-          rec.onresult = (e) => setQuery(e.results[0][0].transcript);
-          try { rec.start(); } catch { searchRef.current?.focus(); }
+          rec.onresult = (e) => { setVoiceMsg(null); setQuery(e.results[0][0].transcript.slice(0, 100)); };
+          rec.onerror = () => { setListening(false); setVoiceMsg("Voice search unavailable — type to search apps."); searchRef.current?.focus(); };
+          rec.onend = () => setListening(false);
+          try { setListening(true); setVoiceMsg("Listening… say an app name."); rec.start(); } catch { setListening(false); setVoiceMsg("Voice search unavailable — type to search apps."); searchRef.current?.focus(); }
         }}>🎙</button>
         <button type="button" aria-label="Copy all live app links" title="Copy all live app links" className={iconBtn} onClick={() => void onCopy("all", copyLinksText(apps))}>
           <Icon d={copied === "all" ? paths.check : paths.copy} />
@@ -333,6 +351,7 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
           <Icon d={grid ? paths.list : paths.grid} />
         </button>
       </div>
+      {voiceMsg && <p role="status" className="pb-1 text-sm text-muted-foreground">{voiceMsg}</p>}
       {!prefs.hideOverviewFilters && (
         <div className="flex gap-1.5 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Filter apps">
           {([["all", "All"], ["ready", "Crew-ready"], ["live", "Live"], ["pinned", "★ Pinned"]] as const).map(([value, label]) => (
@@ -353,13 +372,13 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
             : copied
               ? "Link copied"
               : query
-                ? `${visible.length} app${visible.length === 1 ? "" : "s"} match`
+                ? `${quickList.length} app${quickList.length === 1 ? "" : "s"} match`
                 : ""}
       </p>
 
-      {visible.length === 0 ? (
+      {quickList.length === 0 ? (
         <div className="border-y border-border py-6 text-center">
-          <p className="font-medium">{query ? `No apps match “${query}”` : chip === "pinned" ? "No pinned apps yet — tap ☆ on an app" : "No apps in this filter"}</p>
+          <p className="font-medium">{query ? `No apps match “${query}”` : prefs.hideNotReady && visible.length > 0 ? "Matching apps are hidden by “Hide apps without a crew area” in Settings" : chip === "pinned" ? "No pinned apps yet — tap ☆ on an app" : "No apps in this filter"}</p>
           <button
             type="button"
             className="mt-2 min-h-11 rounded-full bg-accent/70 px-5 text-sm font-medium hover:bg-accent"
@@ -398,11 +417,11 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
                 )}
                 <span className={`min-w-0 flex-1 ${grid ? "" : "basis-36"}`}>
                   {app.ready ? (
-                    <Link href={`/${app.id}`} className="flex min-h-11 items-center font-medium after:absolute after:inset-0 hover:underline hover:underline-offset-4">
+                    <Link href={`/${app.id}`} onClick={() => countOpen(app.id)} className="flex min-h-11 items-center font-medium after:absolute after:inset-0 hover:underline hover:underline-offset-4">
                       <span className="truncate">{app.name}</span>
                     </Link>
                   ) : app.liveUrl ? (
-                    <a href={app.liveUrl} target="_blank" rel="noreferrer" aria-label={`${app.name} (opens in new tab)`} className="flex min-h-11 items-center font-medium after:absolute after:inset-0 hover:underline hover:underline-offset-4">
+                    <a href={app.liveUrl} target="_blank" rel="noreferrer" onClick={() => countOpen(app.id)} aria-label={`${app.name} (opens in new tab)`} className="flex min-h-11 items-center font-medium after:absolute after:inset-0 hover:underline hover:underline-offset-4">
                       <span className="truncate">{app.name}</span>
                     </a>
                   ) : (
