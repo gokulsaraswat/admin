@@ -79,6 +79,12 @@ export function filterApps(apps: readonly AppMeta[], query: string): AppMeta[] {
   );
 }
 
+/** Number-key quick open: "1".."9" pick that visible app, anything else null. */
+export function quickOpenApp<T>(visible: readonly T[], key: string): T | null {
+  if (!/^[1-9]$/.test(key)) return null;
+  return visible[Number(key) - 1] ?? null;
+}
+
 /** "Name — url" lines for the copy-all-links button; apps without a live site are skipped. */
 export function copyLinksText(apps: readonly AppMeta[]): string {
   return apps

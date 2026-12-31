@@ -17,10 +17,11 @@ export interface Prefs {
   hideContinue: boolean;
   hideStatusSummary: boolean;
   slashSearch: boolean;
+  numberKeys: boolean;
   overviewSort: "default" | "az" | "ready";
 }
 
-export const DEFAULT_PREFS: Prefs = { theme: "dark", density: "comfortable", textSize: "normal", hideNotReady: false, reduceMotion: false, glass: true, accent: "green", contrast: "normal", hideInstall: false, hideQuickJump: false, quickJumpNewTab: true, overviewLayout: "list", hideDescriptions: false, hideLiveStatus: false, hideContinue: false, hideStatusSummary: false, slashSearch: true, overviewSort: "default" };
+export const DEFAULT_PREFS: Prefs = { theme: "dark", density: "comfortable", textSize: "normal", hideNotReady: false, reduceMotion: false, glass: true, accent: "green", contrast: "normal", hideInstall: false, hideQuickJump: false, quickJumpNewTab: true, overviewLayout: "list", hideDescriptions: false, hideLiveStatus: false, hideContinue: false, hideStatusSummary: false, slashSearch: true, numberKeys: true, overviewSort: "default" };
 export const PREFS_KEY = "admin-prefs";
 
 /** Validate an unknown value (stored/imported JSON) into prefs; junk fields fall back, never throw. */
@@ -45,6 +46,7 @@ export function parsePrefs(value: unknown): Prefs {
     hideContinue: parsed.hideContinue === true,
     hideStatusSummary: parsed.hideStatusSummary === true,
     slashSearch: parsed.slashSearch !== false,
+    numberKeys: parsed.numberKeys !== false,
     overviewSort: parsed.overviewSort === "az" || parsed.overviewSort === "ready" ? parsed.overviewSort : "default",
   };
 }
@@ -105,6 +107,7 @@ export function applyPrefs(prefs: Prefs, persist = true) {
   root.dataset.hideContinue = prefs.hideContinue ? "true" : "false";
   root.dataset.hideStatusSummary = prefs.hideStatusSummary ? "true" : "false";
   root.dataset.overviewSort = prefs.overviewSort;
+  root.dataset.numberKeys = prefs.numberKeys ? "true" : "false";
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (meta) meta.content = prefs.contrast === "high" ? (dark ? "#000000" : "#ffffff") : dark ? "#0d1512" : "#f4f8f5";
   try {

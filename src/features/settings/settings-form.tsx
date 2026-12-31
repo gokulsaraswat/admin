@@ -147,12 +147,13 @@ export function SettingsForm() {
   const show = (keywords: string) => matchesSearch(query, keywords);
   const rowClass = (keywords: string) => (show(keywords) ? row : `${row} hidden`);
 
-  const toggles: readonly { key: "hideNotReady" | "reduceMotion" | "glass" | "hideInstall" | "hideQuickJump" | "quickJumpNewTab" | "hideDescriptions" | "hideLiveStatus" | "hideContinue" | "hideStatusSummary" | "slashSearch"; title: string; hint: string; icon: string }[] = [
+  const toggles: readonly { key: "hideNotReady" | "reduceMotion" | "glass" | "hideInstall" | "hideQuickJump" | "quickJumpNewTab" | "hideDescriptions" | "hideLiveStatus" | "hideContinue" | "hideStatusSummary" | "slashSearch" | "numberKeys"; title: string; hint: string; icon: string }[] = [
     { key: "hideNotReady", title: "Hide apps without an admin area here", hint: "Only apps with an admin area show, everywhere.", icon: "eye" },
     { key: "hideDescriptions", title: "Hide descriptions", hint: "Icon-first: subtitles and hints disappear, titles stay.", icon: "text" },
     { key: "hideLiveStatus", title: "Hide live status dots", hint: "No reachable/unreachable dots on the overview.", icon: "live" },
     { key: "hideStatusSummary", title: "Hide status summary", hint: "No reachable-count strip or copy-report button on the overview.", icon: "live" },
     { key: "slashSearch", title: "Press / to search apps", hint: "On the overview, / jumps into app search (never while typing).", icon: "jump" },
+    { key: "numberKeys", title: "Number keys 1–9 open apps", hint: "On the overview, 1–9 open that app in the visible order (never while typing).", icon: "jump" },
     { key: "hideContinue", title: "Hide Continue row", hint: "No recent-jump shortcuts on the overview.", icon: "clock" },
     { key: "reduceMotion", title: "Reduce motion", hint: "Calm transitions everywhere in the admin.", icon: "motion" },
     { key: "glass", title: "Glass navigation", hint: "Blurred nav/overlays; off = solid surfaces.", icon: "glass" },

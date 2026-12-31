@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AppMark } from "@/components/app-mark";
 import type { AppMeta } from "@/lib/apps";
-import { copyLinksText, filterApps, orderApps, parsePins, PINNED_APPS_KEY, statusReportText, statusSummary, togglePin, type LiveState } from "@/lib/overview";
+import { copyLinksText, filterApps, orderApps, parsePins, quickOpenApp, PINNED_APPS_KEY, statusReportText, statusSummary, togglePin, type LiveState } from "@/lib/overview";
 import { applyPrefs, DEFAULT_PREFS, readPrefs, subscribePrefs, type Prefs } from "@/lib/prefs";
 import { parseRecents, QUICK_JUMP_RECENTS_KEY, type JumpEntry } from "@/lib/quick-jump";
 
@@ -29,6 +29,7 @@ const paths = {
   grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
   external: "M14 4h6v6M20 4 11 13M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3",
   clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v5l3.5 2",
+  refresh: "M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5",
 };
 
 async function copyText(text: string): Promise<boolean> {
@@ -64,6 +65,7 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
   const [query, setQuery] = useState("");
   const [live, setLive] = useState<Record<string, LiveState>>({});
   const [copied, setCopied] = useState<string | null>(null);
+  const [checkNonce, setCheckNonce] = useState(0);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -99,9 +101,32 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
     return () => window.removeEventListener("keydown", onKey);
   }, [prefs.slashSearch]);
 
+  // Number keys 1-9 open that visible app (parity with G Mobilize),
+  // never while typing, with modifiers, on key-repeat, or behind a dialog.
+  const visibleRef = useRef<AppMeta[]>([]);
+  useEffect(() => {
+    if (!prefs.numberKeys) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.repeat || event.isComposing) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
+      const app = quickOpenApp(visibleRef.current, event.key);
+      if (!app) return;
+      event.preventDefault();
+      if (app.ready) window.location.assign(`/${app.id}`);
+      else if (app.liveUrl) window.open(app.liveUrl, "_blank", "noreferrer");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [prefs.numberKeys]);
+
   // Reachability only (opaque no-cors response): a dot, never an uptime claim.
   useEffect(() => {
-    if (prefs.hideLiveStatus) return;
+    if (prefs.hideLiveStatus) {
+      setLive({}); // no stale dots/report counts while hidden
+      return;
+    }
     const targets = apps.filter((app) => app.liveUrl);
     if (targets.length === 0) return;
     let mounted = true;
@@ -122,9 +147,12 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
       clearTimeout(timeout);
       controller.abort();
     };
-  }, [apps, prefs.hideLiveStatus]);
+  }, [apps, prefs.hideLiveStatus, checkNonce]);
 
   const visible = useMemo(() => filterApps(orderApps(apps, pins, prefs.overviewSort), query), [apps, pins, query, prefs.overviewSort]);
+  // Hide-not-ready is a CSS rule: number keys/kbd must count only shown apps.
+  const quickList = prefs.hideNotReady ? visible.filter((app) => app.ready) : visible;
+  visibleRef.current = quickList;
   const continueEntries = useMemo(() => {
     const byId = new Map(jumpEntries.map((entry) => [entry.id, entry]));
     return recents
@@ -223,6 +251,11 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
           <span className="min-w-0 flex-1 truncate">
             {summary.ready}/{summary.total} admin-ready · {prefs.hideLiveStatus ? `${summary.liveSites} live sites` : `${summary.reachable}/${summary.liveSites} live reachable${summary.unreachable ? ` · ${summary.unreachable} unreachable` : ""}${summary.checking ? ` · ${summary.checking} checking` : ""}`}
           </span>
+          {!prefs.hideLiveStatus && (
+            <button type="button" aria-label="Recheck live sites" title="Recheck live sites" className={iconBtn} onClick={() => setCheckNonce((n) => n + 1)}>
+              <Icon d={paths.refresh} />
+            </button>
+          )}
           <button type="button" aria-label="Copy status report" title="Copy status report" className={iconBtn} onClick={() => void onCopy("report", statusReportText(apps, live))}>
             <Icon d={copied === "report" ? paths.check : paths.copy} />
           </button>
@@ -305,6 +338,7 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
       ) : (
         <ul className={grid ? "grid grid-cols-2 gap-x-4 border-b border-border sm:grid-cols-3" : "divide-y divide-border border-y border-border"}>
           {visible.map((app) => {
+            const index = quickList.indexOf(app);
             const state = live[app.id];
             return (
               <li
@@ -327,11 +361,11 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
                 <span className="min-w-0 flex-1">
                   {app.ready ? (
                     <Link href={`/${app.id}`} className="flex min-h-11 items-center font-medium after:absolute after:inset-0 hover:underline hover:underline-offset-4">
-                      <span className="truncate">{app.name}</span>
+                      <span className="truncate">{app.name}</span>{prefs.numberKeys && index < 9 && <kbd aria-hidden className="ml-2 hidden shrink-0 rounded-md bg-accent px-1.5 text-xs font-semibold text-muted-foreground [@media(hover:hover)_and_(pointer:fine)]:inline">{index + 1}</kbd>}
                     </Link>
                   ) : app.liveUrl ? (
                     <a href={app.liveUrl} target="_blank" rel="noreferrer" aria-label={`${app.name} (opens in new tab)`} className="flex min-h-11 items-center font-medium after:absolute after:inset-0 hover:underline hover:underline-offset-4">
-                      <span className="truncate">{app.name}</span>
+                      <span className="truncate">{app.name}</span>{prefs.numberKeys && index < 9 && <kbd aria-hidden className="ml-2 hidden shrink-0 rounded-md bg-accent px-1.5 text-xs font-semibold text-muted-foreground [@media(hover:hover)_and_(pointer:fine)]:inline">{index + 1}</kbd>}
                     </a>
                   ) : (
                     <span className="flex min-h-11 items-center truncate font-medium">{app.name}</span>

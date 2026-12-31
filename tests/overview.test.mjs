@@ -7,7 +7,7 @@ globalThis.localStorage = {
   setItem: (k, v) => store.set(k, v),
 };
 
-const { copyLinksText, filterApps, matchesSearch, orderApps, parsePins, statusReportText, statusSummary, togglePin } =
+const { copyLinksText, filterApps, matchesSearch, orderApps, parsePins, quickOpenApp, statusReportText, statusSummary, togglePin } =
   await import("../src/lib/overview.ts");
 const { DEFAULT_PREFS, parsePrefs } = await import("../src/lib/prefs.ts");
 
@@ -86,4 +86,16 @@ test("overview sort: az/ready order the rest, pins always on top, junk pref fall
   assert.equal(parsePrefs({ overviewSort: "ready" }).overviewSort, "ready");
   assert.equal(parsePrefs({ overviewSort: "newest" }).overviewSort, "default");
   assert.equal(parsePrefs({}).overviewSort, "default");
+});
+
+test("number keys: 1-9 pick visible app, junk/out-of-range null, pref defaults on", () => {
+  assert.equal(quickOpenApp(apps, "1")?.id, "portfolio");
+  assert.equal(quickOpenApp(apps, "4")?.id, "studio");
+  assert.equal(quickOpenApp(apps, "5"), null);
+  assert.equal(quickOpenApp(apps, "0"), null);
+  assert.equal(quickOpenApp(apps, "a"), null);
+  assert.equal(quickOpenApp([], "1"), null);
+  assert.equal(parsePrefs({}).numberKeys, true);
+  assert.equal(parsePrefs({ numberKeys: false }).numberKeys, false);
+  assert.equal(parsePrefs({ numberKeys: "no" }).numberKeys, true);
 });
