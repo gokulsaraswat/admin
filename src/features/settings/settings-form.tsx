@@ -18,7 +18,7 @@ export function SettingsForm() {
   };
 
   return (
-    <div className="mt-6 divide-y divide-border rounded-lg border border-border">
+    <div className="mt-6 divide-y divide-border border-y border-border">
       <label className={row}>
         <span>
           <span className="block font-medium">Theme</span>

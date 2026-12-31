@@ -6,7 +6,7 @@ export interface Prefs {
   hideNotReady: boolean;
 }
 
-export const DEFAULT_PREFS: Prefs = { theme: "system", density: "comfortable", textSize: "normal", hideNotReady: false };
+export const DEFAULT_PREFS: Prefs = { theme: "dark", density: "comfortable", textSize: "normal", hideNotReady: false };
 export const PREFS_KEY = "admin-prefs";
 
 export function readPrefs(): Prefs {
@@ -27,7 +27,7 @@ export function readPrefs(): Prefs {
 
 export function applyPrefs(prefs: Prefs) {
   const root = document.documentElement;
-  const dark = prefs.theme === "dark" || (prefs.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+  const dark = prefs.theme !== "light" && (prefs.theme === "dark" || matchMedia("(prefers-color-scheme: dark)").matches);
   root.classList.toggle("dark", dark);
   root.dataset.density = prefs.density;
   root.dataset.textSize = prefs.textSize;

@@ -20,7 +20,7 @@ const columns = ["Email", "Name", "App", "Requested", "Status", "Created"];
 
 export function RequestsTable({ requests, roles, superAdmin }: RequestsTableProps) {
   return (
-    <div className="mt-6 overflow-x-auto rounded-lg border border-border">
+    <div className="mt-6 overflow-x-auto border-y border-border">
       <table className="w-full text-left text-sm">
         <thead className="border-b border-border text-xs text-muted-foreground">
           <tr>

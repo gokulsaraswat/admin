@@ -13,7 +13,7 @@ export function OverviewApps({ apps }: { apps: readonly AppMeta[] }) {
   const visible = hideNotReady ? apps.filter((a) => a.ready) : apps;
 
   return (
-    <ul className="mt-6 divide-y divide-border rounded-lg border border-border">
+    <ul className="mt-6 divide-y divide-border border-y border-border">
       {visible.map((app) => (
         <li key={app.id} className="flex items-center gap-3 px-4 py-3">
           <AppMark app={app.id} letter={app.mark} dimmed={!app.ready} />

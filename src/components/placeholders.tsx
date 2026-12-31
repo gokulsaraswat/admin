@@ -24,7 +24,7 @@ export function AppHome({ app, note, external }: { app: AppMeta; note: string; e
       <p className="mt-1 text-muted-foreground">{note}</p>
       {app.liveUrl && <ExternalAdmin link={{ href: app.liveUrl, label: `Open live ${app.name}` }} />}
       {external && <ExternalAdmin link={external} />}
-      <ul className="mt-6 divide-y divide-border rounded-lg border border-border">
+      <ul className="mt-6 divide-y divide-border border-y border-border">
         {app.sections.map((s) => (
           <li key={s.slug}>
             <Link href={`/${app.id}/${s.slug}`} className="block px-4 py-3 hover:bg-accent">

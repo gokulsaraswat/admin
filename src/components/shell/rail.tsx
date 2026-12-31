@@ -18,7 +18,7 @@ const bar: Record<ManagedAppId | "platform", string> = {
 
 export function Rail({ apps }: { apps: readonly AppMeta[] }) {
   return (
-    <nav aria-label="Apps" className="hidden w-14 shrink-0 flex-col items-center gap-2 border-r border-sidebar-border bg-sidebar py-3 md:flex">
+    <nav aria-label="Apps" className="hidden w-14 shrink-0 flex-col items-center gap-2 border-r border-sidebar-border glass-nav py-3 md:flex">
       <NavLink href="/" title="Overview" className={`${item} ${bar.platform}`}>
         <AppMark app="platform" letter="G" />
       </NavLink>

@@ -32,7 +32,7 @@ export async function Shell({ children }: { children: ReactNode }) {
     <div className="flex min-h-full flex-1 md:h-dvh">
       <Rail apps={session.apps} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-border bg-background px-3 py-2 md:hidden">
+        <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-border glass-nav px-3 py-2 md:hidden">
           <MobileMenu apps={session.apps} platformLinks={platformLinks(session)} />
           <span className="flex-1" />
           <ThemeToggle />
@@ -47,8 +47,8 @@ export async function Shell({ children }: { children: ReactNode }) {
 export function ShellFallback() {
   return (
     <div className="flex min-h-full flex-1 md:h-dvh" aria-busy="true">
-      <div className="hidden w-14 border-r border-sidebar-border bg-sidebar md:block" />
-      <div className="hidden w-56 border-r border-sidebar-border bg-sidebar md:block" />
+      <div className="hidden w-14 border-r border-sidebar-border glass-nav md:block" />
+      <div className="hidden w-56 border-r border-sidebar-border glass-nav md:block" />
       <div className="flex-1 p-6">
         <div className="h-6 w-40 animate-pulse rounded-md bg-muted" />
       </div>

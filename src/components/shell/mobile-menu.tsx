@@ -32,7 +32,7 @@ export function MobileMenu({ apps, platformLinks = [] }: MobileMenuProps) {
         {current ? <AppMark app={current.id} letter={current.mark} size="sm" /> : <AppMark app="platform" letter="G" size="sm" />}
         {title} <span aria-hidden className="text-xs text-muted-foreground">▼</span>
       </summary>
-      <div className="absolute left-0 top-11 z-20 max-h-[calc(100dvh-4.5rem)] w-[calc(100vw-2rem)] max-w-sm overflow-y-auto overscroll-contain rounded-lg border border-border bg-popover p-1.5 text-popover-foreground shadow-lg">
+      <div className="absolute left-0 top-11 z-20 max-h-[calc(100dvh-4.5rem)] w-[calc(100vw-2rem)] max-w-sm overflow-y-auto overscroll-contain rounded-2xl border border-border glass-nav p-1.5 text-popover-foreground shadow-lg">
         <Link href="/" onClick={close} aria-current={is("/")} className={row}>
           <AppMark app="platform" letter="G" size="sm" /> Overview
         </Link>

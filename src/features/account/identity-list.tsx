@@ -6,7 +6,7 @@ import { UnlinkButton } from "./unlink-button";
 export function IdentityList({ identities }: { identities: readonly IdentityRow[] }) {
   const last = identities.length < 2;
   return (
-    <ul className="divide-y divide-border rounded-lg border border-border">
+    <ul className="divide-y divide-border border-y border-border">
       {identities.map((i) => {
         const label = providerLabel(i.provider);
         return (

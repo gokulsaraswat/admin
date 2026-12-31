@@ -73,7 +73,7 @@ export function HubConfigEditor({ initial, publicUrl }: { initial: HubConfig; pu
           </button>
         </div>
       ) : (
-        <ul className="divide-y divide-border rounded-lg border border-border">
+        <ul className="divide-y divide-border border-y border-border">
           {tiles.map((tile, i) => (
             <TileRow key={i} tile={tile} index={i} count={tiles.length} errors={rows[i]}
               onChange={(t) => update(i, t)} onMove={(d) => move(i, d)} onRemove={() => setTiles((t) => t.filter((_, j) => j !== i))} />

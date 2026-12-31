@@ -34,3 +34,54 @@ html[data-density="compact"] nav a,
 html[data-density="compact"] nav button {
   min-height: 2rem;
 }
+
+/* Ft design standard: dark-main soft green, glass only on navigation/overlays,
+   content solid and calm, hairlines, no boxy nested cards. */
+:root {
+  --primary: #096444;
+  --primary-foreground: #f2fbf6;
+  --ring: #2e7d5b;
+}
+.dark {
+  --background: #0d1512;
+  --foreground: #e8f3ec;
+  --card: #12201a;
+  --card-foreground: #e8f3ec;
+  --popover: #14231c;
+  --popover-foreground: #e8f3ec;
+  --primary: #88d6af;
+  --primary-foreground: #0d1512;
+  --secondary: #16261e;
+  --secondary-foreground: #e8f3ec;
+  --muted: #16261e;
+  --muted-foreground: #9db8a9;
+  --accent: #1a2f24;
+  --accent-foreground: #e8f3ec;
+  --border: rgb(136 214 175 / 14%);
+  --input: rgb(136 214 175 / 22%);
+  --ring: #88d6af;
+  --sidebar: #0f1b16;
+  --sidebar-foreground: #e8f3ec;
+  --sidebar-primary: #88d6af;
+  --sidebar-primary-foreground: #0d1512;
+  --sidebar-accent: #1a2f24;
+  --sidebar-accent-foreground: #e8f3ec;
+  --sidebar-border: rgb(136 214 175 / 12%);
+  --sidebar-ring: #88d6af;
+}
+/* Glass navigation/overlays only. */
+.glass-nav {
+  background: color-mix(in srgb, var(--sidebar) 72%, transparent);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-nav {
+    background: var(--sidebar);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+::selection {
+  background: rgb(136 214 175 / 35%);
+}
