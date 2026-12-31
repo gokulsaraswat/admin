@@ -56,14 +56,15 @@ export function MobileDock({ apps }: { apps: readonly AppMeta[] }) {
   return (
     <nav
       aria-label="Quick navigation"
-      className="fixed left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex items-stretch justify-around gap-1 rounded-full border border-border glass-nav p-1.5 shadow-lg md:hidden"
+      className="fixed left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex items-stretch gap-1 overflow-x-auto rounded-full border border-border glass-nav p-1.5 shadow-lg [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden"
     >
       {items.map((item) => (
         <Link
           key={item.href}
           href={item.href}
           aria-current={item.current ? "page" : undefined}
-          className={`dock-item flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-2 text-[10px] leading-none transition-colors duration-150 ${
+          aria-label={item.label}
+          className={`dock-item flex min-h-12 min-w-11 flex-1 shrink-0 basis-11 flex-col items-center justify-center gap-0.5 rounded-full px-2 text-[10px] leading-none transition-colors duration-150 ${
             item.current ? "bg-primary font-semibold text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground"
           }`}
         >

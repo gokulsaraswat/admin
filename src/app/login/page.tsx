@@ -50,8 +50,8 @@ function NotConnected() {
 export default function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
   const connected = readSupabaseEnv() !== null;
   return (
-    <main tabIndex={-1} className="flex flex-1 items-center justify-center px-5 py-10 outline-none safe-top safe-bottom">
-      <div className="w-full max-w-sm">
+    <main tabIndex={-1} className="flex flex-1 justify-center px-5 py-10 outline-none safe-top safe-bottom">
+      <div className="my-auto w-full max-w-sm">
         <div className="mb-8 flex items-center gap-3">
           <span className="grid size-12 place-items-center rounded-2xl bg-primary text-xl font-bold text-primary-foreground">G</span>
           <div>

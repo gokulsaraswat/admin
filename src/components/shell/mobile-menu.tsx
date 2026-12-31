@@ -57,7 +57,7 @@ export function MobileMenu({ apps, platformLinks = [] }: MobileMenuProps) {
         <span className="min-w-0 truncate">{title}</span>
         <svg viewBox="0 0 24 24" className="size-4 shrink-0 text-muted-foreground" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </summary>
-      <div className="absolute left-0 top-full z-20 mt-1.5 max-h-[calc(100dvh-5rem)] w-[min(24rem,calc(100dvw-1.5rem))] overflow-y-auto overscroll-contain rounded-2xl border border-border glass-nav p-1.5 text-popover-foreground shadow-lg">
+      <div className="absolute left-0 top-full z-20 mt-1.5 max-h-[calc(100dvh-5rem)] w-[min(24rem,calc(100dvw-max(1.5rem,env(safe-area-inset-left)+0.75rem)))] overflow-y-auto overscroll-contain rounded-2xl border border-border glass-nav p-1.5 text-popover-foreground shadow-lg">
         <Link href="/" onClick={close} aria-current={is("/")} className={row}>
           <AppMark app="platform" letter="G" size="sm" /> Overview
         </Link>

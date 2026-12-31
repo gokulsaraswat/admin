@@ -153,8 +153,8 @@ export function HubConfigEditor({ initial, publicUrl, published }: { initial: Hu
           Add tile
         </button>
         <span className="flex-1" />
-        {state.error && <p role="alert" className="text-sm text-destructive">{state.error}</p>}
-        {!dirty && state.publishedAt && <p role="status" className="text-sm text-muted-foreground">Published. G Mobilize picks it up within a few minutes.</p>}
+        {state.error && <p role="alert" className="order-first basis-full text-sm text-destructive sm:order-none sm:basis-auto">{state.error}</p>}
+        {!dirty && state.publishedAt && <p role="status" className="order-first basis-full text-sm text-muted-foreground sm:order-none sm:basis-auto">Published. G Mobilize picks it up within a few minutes.</p>}
         <span role="status" className="sr-only">{announcement}</span>
         <button type="submit" disabled={!valid || !dirty || pending} className="min-h-11 rounded-full bg-primary px-5 font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50">
           {pending ? "Publishing…" : "Publish"}

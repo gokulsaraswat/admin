@@ -39,14 +39,14 @@ export function Vault() {
     <div className="grid gap-8">
       <section>
         <h2 className="font-semibold">Resume · Certificates · Demos</h2>
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {(["resume","certificate","demo"] as Kind[]).map((k) => (
-            <button key={k} type="button" aria-pressed={kind===k} onClick={() => setKind(k)} className={`min-h-11 rounded-full px-4 font-medium capitalize ${kind===k ? "bg-primary text-primary-foreground" : "bg-accent/70"}`}>{k}</button>
+            <button key={k} type="button" aria-pressed={kind===k} onClick={() => setKind(k)} className={`min-h-11 shrink-0 whitespace-nowrap rounded-full px-4 font-medium capitalize ${kind===k ? "bg-primary text-primary-foreground" : "bg-accent/70"}`}>{k}</button>
           ))}
         </div>
         <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-          <input aria-label="Title" placeholder="Title — e.g. Resume 2027" value={title} onChange={(e)=>setTitle(e.target.value)} className="min-h-11 rounded-full bg-accent/50 px-4" />
-          <input aria-label="Link" placeholder="https:// link (Drive, demo…)" value={url} onChange={(e)=>setUrl(e.target.value)} className="min-h-11 rounded-full bg-accent/50 px-4" />
+          <input aria-label="Title" placeholder="Title — e.g. Resume 2027" value={title} onChange={(e)=>setTitle(e.target.value)} className="min-h-11 w-full min-w-0 rounded-full bg-accent/50 px-4" />
+          <input aria-label="Link" placeholder="https:// link (Drive, demo…)" value={url} onChange={(e)=>setUrl(e.target.value)} className="min-h-11 w-full min-w-0 rounded-full bg-accent/50 px-4" />
           <button type="button" onClick={add} className="min-h-11 rounded-full bg-primary px-5 font-semibold text-primary-foreground">Add</button>
         </div>
         {msg && <p role="status" className="mt-2 text-sm text-muted-foreground">{msg}</p>}
@@ -54,9 +54,9 @@ export function Vault() {
           {items.length === 0 && <li className="py-4 text-sm text-muted-foreground">Nothing yet — add your resume first.</li>}
           {items.map((i) => (
             <li key={i.id} className="flex min-h-12 items-center gap-3 py-2">
-              <span className="rounded-full bg-accent px-2.5 py-1 text-xs font-semibold capitalize">{i.kind}</span>
+              <span className="shrink-0 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold capitalize">{i.kind}</span>
               {i.url ? <a href={i.url} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate font-medium hover:underline">{i.title} ↗</a> : <span className="min-w-0 flex-1 truncate font-medium">{i.title}</span>}
-              <button type="button" aria-label={`Remove ${i.title}`} onClick={() => save(items.filter((x)=>x.id!==i.id))} className="min-h-11 rounded-full px-3 text-muted-foreground hover:text-foreground">Remove</button>
+              <button type="button" aria-label={`Remove ${i.title}`} onClick={() => save(items.filter((x)=>x.id!==i.id))} className="min-h-11 shrink-0 rounded-full px-3 text-muted-foreground hover:text-foreground">Remove</button>
             </li>
           ))}
         </ul>
@@ -65,7 +65,7 @@ export function Vault() {
         <h2 className="font-semibold">Progress saved</h2>
         <p className="mt-1 text-sm text-muted-foreground">Your learning / build progress, saved on this device and included in backups. Visitors keep progress too — sign-in syncs it later.</p>
         <div className="mt-3 flex items-center gap-3">
-          <input aria-label="Progress percent" type="range" min={0} max={100} value={progress} onChange={(e)=>{const v=Number(e.target.value); setProgress(v); try{localStorage.setItem("gcrew-progress",String(v));}catch{}}} className="min-h-11 flex-1 accent-[var(--primary)]" />
+          <input aria-label="Progress percent" type="range" min={0} max={100} value={progress} onChange={(e)=>{const v=Number(e.target.value); setProgress(v); try{localStorage.setItem("gcrew-progress",String(v));}catch{}}} className="min-h-11 min-w-0 flex-1 accent-[var(--primary)]" />
           <span className="w-14 text-right font-bold">{progress}%</span>
         </div>
         <div className="h-3 overflow-hidden rounded-full bg-accent"><div className="h-full rounded-full bg-primary transition-all duration-500" style={{width:`${progress}%`}} /></div>
@@ -94,7 +94,7 @@ export function Vault() {
         <h2 className="font-semibold">Sync everywhere</h2>
         <ul className="mt-2 divide-y divide-border border-y border-border">
           {[["Blog — write in InkForge, publish to Portfolio","https://gokulsaraswat.github.io/Markdown-studio/"],["GSpace — notes & clipboard sync","https://g-space-mauve.vercel.app/"],["Social — LinkedIn / YouTube / X to Portfolio","https://bestportofolio.vercel.app/admin"],...SSO_APPS.map((a)=>[`${a.name} — same ONE login`,a.url] as [string,string])].map(([label,href]) => (
-            <li key={label}><a href={href} target="_blank" rel="noreferrer" className="flex min-h-12 items-center justify-between gap-3 py-2 font-medium hover:underline"><span>{label}</span><span aria-hidden>↗</span></a></li>
+            <li key={label}><a href={href} target="_blank" rel="noreferrer" className="flex min-h-12 items-center justify-between gap-3 py-2 font-medium hover:underline"><span className="min-w-0 [overflow-wrap:anywhere]">{label}</span><span aria-hidden className="shrink-0">↗</span></a></li>
           ))}
         </ul>
         <p className="mt-2 text-sm text-muted-foreground">Sign in once here; every app uses the same account. SEO/AEO polish is queued after sync.</p>

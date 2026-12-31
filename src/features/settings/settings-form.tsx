@@ -4,11 +4,11 @@ import { useEffect, useState, type KeyboardEvent } from "react";
 import { matchesSearch } from "@/lib/overview";
 import { applyPrefs, DEFAULT_PREFS, parsePrefs, readPrefs, subscribePrefs, type Prefs } from "@/lib/prefs";
 
-const row = "grid gap-2.5 px-1 py-4 sm:flex sm:items-center sm:justify-between sm:gap-4 sm:px-2";
+const row = "grid gap-2.5 px-1 py-4 [&>*]:min-w-0 sm:flex sm:items-center sm:justify-between sm:gap-4 sm:px-2";
 const chip =
-  "min-h-11 rounded-full px-4 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground aria-checked:bg-primary aria-checked:text-primary-foreground lg:min-h-10";
+  "min-h-11 shrink-0 whitespace-nowrap rounded-full px-4 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground aria-checked:bg-primary aria-checked:text-primary-foreground lg:min-h-10";
 const swatch =
-  "grid size-11 place-items-center rounded-full text-base transition-transform duration-150 aria-checked:ring-2 aria-checked:ring-ring aria-checked:ring-offset-2 aria-checked:ring-offset-background lg:size-10";
+  "grid size-11 shrink-0 place-items-center rounded-full text-base transition-transform duration-150 aria-checked:ring-2 aria-checked:ring-ring aria-checked:ring-offset-2 aria-checked:ring-offset-background lg:size-10";
 
 /** Arrow/Home/End move + select within a radiogroup; Tab lands on the checked radio only. */
 function radioKeyDown<T extends string>(
@@ -47,7 +47,7 @@ function Chips<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <span role="radiogroup" aria-label={label} className="flex flex-wrap gap-1">
+    <span role="radiogroup" aria-label={label} className="flex min-w-0 max-w-full gap-1 overflow-x-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {options.map((option) => (
         <button
           key={option.value}
@@ -238,7 +238,7 @@ export function SettingsForm() {
           <Title icon="accent">Accent</Title>
           <span data-description className="mt-1 block text-sm text-muted-foreground">Colour of buttons, links and highlights.</span>
         </span>
-        <span role="radiogroup" aria-label="Accent" className="flex flex-wrap gap-1.5">
+        <span role="radiogroup" aria-label="Accent" className="flex min-w-0 max-w-full gap-1.5 overflow-x-auto py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {accents.map((accent) => (
             <button
               key={accent.value}
@@ -259,7 +259,7 @@ export function SettingsForm() {
       </div>
       <div className={rowClass("language hindi tamil telugu indian detect ip")}>
         <span><Title icon="text">Language</Title><span data-description className="mt-1 block text-sm text-muted-foreground">Auto detects from your browser / country. Indian + major world languages.</span></span>
-        <select aria-label="Language" value={prefs.language} onChange={(e) => update({ language: e.target.value })} className="min-h-11 rounded-full bg-accent/70 px-4 font-medium">
+        <select aria-label="Language" value={prefs.language} onChange={(e) => update({ language: e.target.value })} className="min-h-11 w-full min-w-0 max-w-full rounded-full bg-accent/70 px-4 font-medium sm:w-auto">
           {[["auto","Auto (detect)"],["en","English"],["hi","हिन्दी Hindi"],["bn","বাংলা Bengali"],["ta","தமிழ் Tamil"],["te","తెలుగు Telugu"],["mr","मराठी Marathi"],["gu","ગુજરાતી Gujarati"],["kn","ಕನ್ನಡ Kannada"],["ml","മലയാളം Malayalam"],["pa","ਪੰਜਾਬੀ Punjabi"],["ur","اردو Urdu"],["or","ଓଡ଼ିଆ Odia"],["as","অসমীয়া Assamese"],["es","Español"],["fr","Français"],["de","Deutsch"],["pt","Português"],["ja","日本語"],["zh","中文"],["ar","العربية"],["ru","Русский"]].map(([v,l]) => <option key={v} value={v}>{l}</option>)}
         </select>
       </div>
@@ -375,7 +375,7 @@ export function SettingsForm() {
             </span>
           )}
         </span>
-        <span className="grid w-full max-w-sm gap-2">
+        <span className="grid w-full max-w-sm gap-2 sm:w-[min(24rem,55%)] sm:shrink-0">
           <button
             type="button"
             className="min-h-11 rounded-full bg-accent/70 px-5 text-sm font-medium hover:bg-accent lg:min-h-10"

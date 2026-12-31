@@ -176,7 +176,7 @@ export function QuickJump({ entries }: { entries: readonly JumpEntry[] }) {
       onClick={close}
     >
       <div
-        className="glass-nav flex max-h-[min(34rem,calc(100dvh-2rem))] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-border shadow-2xl"
+        className="glass-nav flex max-h-[min(34rem,calc(100dvh-1.5rem-env(safe-area-inset-bottom)))] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-border shadow-2xl sm:max-h-[min(34rem,calc(88dvh-0.75rem))]"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center gap-2 border-b border-border px-4">

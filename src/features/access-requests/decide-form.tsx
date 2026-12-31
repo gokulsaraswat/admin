@@ -32,7 +32,7 @@ export function DecideForm({ request, canGrantAdmin }: DecideFormProps) {
       <input type="hidden" name="id" value={request.id} />
       {canGrantAdmin ? (
         <select name="role" required defaultValue={request.status === "approved" ? "" : request.requested_role === "admin" ? "admin" : "member"} disabled={pending} aria-label={`Role for ${request.email}`}
-          className="min-h-11 rounded-full border-0 bg-accent/70 px-3 text-sm lg:min-h-10">
+          className="min-h-11 max-w-full min-w-0 rounded-full border-0 bg-accent/70 px-3 text-sm lg:min-h-10">
           {/* Approved: the granted role is not in this row (requested may
               differ), so preselecting Member made "Set role" a silent
               demotion. Force an explicit choice. Denied re-approval now

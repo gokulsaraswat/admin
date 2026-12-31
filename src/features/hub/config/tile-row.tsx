@@ -26,7 +26,7 @@ export function TileRow({ uid, tile, index, count, errors, onChange, onMove, onR
   const id = `tile-${uid}`;
   return (
     <li data-row-uid={uid} className="grid gap-3 px-1 py-4 sm:grid-cols-2 sm:px-2 2xl:grid-cols-[8rem_1fr_1fr_14rem_auto] 2xl:items-start">
-      <label className="grid gap-1 text-xs text-muted-foreground">
+      <label className="grid min-w-0 gap-1 text-xs text-muted-foreground">
         App
         <select className={field} value={tile.id} aria-invalid={errors.id ? true : undefined} aria-describedby={errors.id ? `${id}-id` : undefined} onChange={(e) => onChange({ ...tile, id: e.target.value as HubTile["id"] })}>
           {appIds.map((a) => (
@@ -35,12 +35,12 @@ export function TileRow({ uid, tile, index, count, errors, onChange, onMove, onR
         </select>
         {errors.id && <span id={`${id}-id`} className="text-destructive">{errors.id}</span>}
       </label>
-      <label className="grid gap-1 text-xs text-muted-foreground">
+      <label className="grid min-w-0 gap-1 text-xs text-muted-foreground">
         Name on the tile
         <input className={field} value={tile.name} maxLength={80} autoComplete="off" aria-invalid={errors.name ? true : undefined} aria-describedby={errors.name ? `${id}-name` : undefined} onChange={(e) => onChange({ ...tile, name: e.target.value })} />
         {errors.name && <span id={`${id}-name`} className="text-destructive">{errors.name}</span>}
       </label>
-      <label className="grid gap-1 text-xs text-muted-foreground">
+      <label className="grid min-w-0 gap-1 text-xs text-muted-foreground">
         Link
         <input
           className={field}
@@ -58,7 +58,7 @@ export function TileRow({ uid, tile, index, count, errors, onChange, onMove, onR
         />
         {errors.href && <span id={`${id}-href`} className="text-destructive">{errors.href}</span>}
       </label>
-      <label className="grid gap-1 text-xs text-muted-foreground">
+      <label className="grid min-w-0 gap-1 text-xs text-muted-foreground">
         Opens as
         <select className={field} value={tile.mode} aria-invalid={errors.mode ? true : undefined} aria-describedby={errors.mode ? `${id}-mode` : undefined} onChange={(e) => onChange({ ...tile, mode: e.target.value as HubTile["mode"] })}>
           {tileModes.map((m) => (

@@ -241,21 +241,21 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
               Clear
             </button>
           </div>
-          <ul className="mt-1 flex flex-wrap gap-1.5">
+          <ul className="mt-1 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {continueEntries.map((entry) => (
-              <li key={entry.id}>
+              <li key={entry.id} className="shrink-0">
                 {entry.external ? (
                   <a
                     href={entry.href}
                     {...(prefs.quickJumpNewTab ? { target: "_blank", rel: "noreferrer" } : {})}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-accent/70 px-4 text-sm font-medium hover:bg-accent"
+                    className="inline-flex min-h-11 max-w-[calc(100dvw-5rem)] items-center gap-1.5 rounded-full bg-accent/70 px-4 text-sm font-medium hover:bg-accent"
                   >
-                    {entry.label}
+                    <span className="min-w-0 truncate">{entry.label}</span>
                     <Icon d={paths.external} />
                   </a>
                 ) : (
-                  <Link href={entry.href} className="inline-flex min-h-11 items-center rounded-full bg-accent/70 px-4 text-sm font-medium hover:bg-accent">
-                    {entry.label}
+                  <Link href={entry.href} className="inline-flex min-h-11 max-w-[calc(100dvw-5rem)] items-center rounded-full bg-accent/70 px-4 text-sm font-medium hover:bg-accent">
+                    <span className="min-w-0 truncate">{entry.label}</span>
                   </Link>
                 )}
               </li>
@@ -385,7 +385,7 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
                 className={
                   grid
                     ? "relative flex flex-col gap-1 border-t border-border px-1 py-3 transition-colors duration-150 hover:bg-accent/60"
-                    : "relative flex items-center gap-3 px-1 py-1.5 transition-colors duration-150 hover:bg-accent/60 sm:px-2"
+                    : "relative flex flex-wrap items-center gap-x-3 gap-y-0 px-1 py-1.5 transition-colors duration-150 hover:bg-accent/60 sm:px-2"
                 }
               >
                 {grid ? (
@@ -396,7 +396,7 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
                 ) : (
                   <AppMark app={app.id} letter={app.mark} size="lg" dimmed={!app.ready && !app.liveUrl} />
                 )}
-                <span className="min-w-0 flex-1">
+                <span className={`min-w-0 flex-1 ${grid ? "" : "basis-36"}`}>
                   {app.ready ? (
                     <Link href={`/${app.id}`} className="flex min-h-11 items-center font-medium after:absolute after:inset-0 hover:underline hover:underline-offset-4">
                       <span className="truncate">{app.name}</span>
@@ -430,7 +430,7 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
                     </span>
                   </span>
                 </span>
-                <span className={`flex shrink-0 items-center ${grid ? "-ml-2" : ""}`}>
+                <span className={`flex shrink-0 items-center ${grid ? "-ml-2" : "ml-auto"}`}>
                   {!grid && pinButton(app)}
                   {app.liveUrl && (
                     <button type="button" aria-label={`Copy live ${app.name} link`} title="Copy live link" className={iconBtn} onClick={() => void onCopy(app.id, app.liveUrl as string)}>

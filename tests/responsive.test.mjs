@@ -31,3 +31,40 @@ test("settings search counts language/font/cursor rows as visible", () => {
   const anyVisible = form.slice(form.indexOf("const anyVisible"), form.indexOf("return (", form.indexOf("const anyVisible")));
   for (const word of ["language", "cursor", "transitions", "error"]) assert.match(anyVisible, new RegExp(word));
 });
+
+test("vault page has the same padded max-width main as every other page", () => {
+  const page = read("../src/app/(admin)/(platform)/vault/page.tsx");
+  assert.match(page, /<main className="mx-auto w-full max-w-3xl px-4 py-5 safe-bottom/);
+  const vault = read("../src/features/vault.tsx");
+  assert.match(vault, /overflow-x-auto[^"]*\[scrollbar-width:none\]/); // kind chips one line
+  assert.match(vault, /min-h-11 w-full min-w-0 rounded-full bg-accent\/50/); // inputs shrink, never overflow
+});
+
+test("settings chips/swatches are one-line scroll rows, export box cannot crush the title", () => {
+  const form = read("../src/features/settings/settings-form.tsx");
+  assert.match(form, /aria-label=\{label\} className="flex min-w-0 max-w-full gap-1 overflow-x-auto/);
+  assert.match(form, /aria-label="Accent" className="flex min-w-0 max-w-full gap-1\.5 overflow-x-auto/);
+  assert.match(form, /sm:w-\[min\(24rem,55%\)\]/);
+  assert.doesNotMatch(form, /flex flex-wrap gap-1"/);
+});
+
+test("overlays fit short landscape and landscape-notch safe areas", () => {
+  assert.match(read("../src/components/shell/quick-jump.tsx"), /sm:max-h-\[min\(34rem,calc\(88dvh/);
+  assert.match(read("../src/components/shell/quick-jump.tsx"), /100dvh-1\.5rem-env\(safe-area-inset-bottom\)/);
+  assert.match(read("../src/components/shell/mobile-menu.tsx"), /env\(safe-area-inset-left\)\+0\.75rem/);
+});
+
+test("dock items keep 44px tap width and scroll instead of crushing", () => {
+  const dock = read("../src/components/shell/mobile-dock.tsx");
+  assert.match(dock, /overflow-x-auto/);
+  assert.match(dock, /min-w-11 flex-1 shrink-0 basis-11/);
+  assert.match(dock, /aria-label=\{item\.label\}/);
+});
+
+test("centred screens do not clip their top on short viewports", () => {
+  for (const path of ["../src/app/login/page.tsx", "../src/app/not-found.tsx", "../src/app/(admin)/error.tsx", "../src/components/shell/app-area.tsx"]) {
+    const src = read(path);
+    assert.match(src, /my-auto w-full max-w-sm/, path);
+    assert.doesNotMatch(src, /items-center justify-center/, path);
+  }
+});

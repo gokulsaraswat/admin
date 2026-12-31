@@ -109,7 +109,7 @@ html[data-text-size="small"] {
 }
 /* Glass navigation/overlays only. */
 .glass-nav {
-  background: color-mix(in srgb, var(--sidebar) 72%, transparent);
+  background: color-mix(in srgb, var(--sidebar) 82%, transparent);
   backdrop-filter: blur(18px) saturate(1.4);
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
 }

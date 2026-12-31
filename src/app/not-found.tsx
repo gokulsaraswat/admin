@@ -2,8 +2,8 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <main data-error-screen className="flex min-h-dvh flex-1 items-center justify-center px-6 py-10 safe-bottom">
-      <div className="w-full max-w-sm">
+    <main data-error-screen className="flex min-h-dvh flex-1 justify-center px-6 py-10 safe-bottom">
+      <div className="my-auto w-full max-w-sm">
         <p data-error-code className="text-7xl font-black text-primary" aria-hidden>404</p>
         <h1 className="mt-3 text-xl font-semibold">Page not found</h1>
         <p className="mt-2 text-sm text-muted-foreground">That page wandered off. The crew home is one tap away.</p>
