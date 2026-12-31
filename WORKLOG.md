@@ -1,5 +1,10 @@
 # WORKLOG: admin
 
+## 2027-01-01: human-eye login + dock cross-links (main)
+- Phone dock: GSpace first cross-link + InkForge, from full managed list (role-filtered session apps meant customers/no-role users saw no live cross-links at all); external items announce new tab, honour hideNotReady. 44px items scroll, never crush.
+- Login: show/hide password eye (44px); NEW email sign-in link (magic link, shouldCreateUser, same PKCE callback) so anyone with email can join — password + Google/GitHub unchanged. SW v14.
+- Tests 79/79; bun transpile ok changed TSX; no node_modules so Next build/typecheck not local. Magic-link delivery needs Supabase redirect allowlist (same callback as OAuth) — unverified live.
+
 ## 2027-01-01: overview order setting (main)
 - NEW Settings > Overview order: Default / A–Z / Admin-ready first (overviewSort pref, pre-paint dataset, import/export validated, junk falls back). Pinned apps always stay on top in pin order; sort applies to the rest. Nothing removed.
 

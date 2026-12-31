@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState } from "react";
-import { signIn, type SignInState } from "./actions";
+import { useActionState, useState } from "react";
+import { signIn, signInWithEmailLink, type SignInState } from "./actions";
 
 export function LoginForm({ next }: { next?: string }) {
   const [state, action, pending] = useActionState<SignInState, FormData>(signIn, {});
+  const [showPw, setShowPw] = useState(false);
 
   return (
     <form action={action} className="grid gap-4" noValidate aria-busy={pending}>
@@ -29,9 +30,10 @@ export function LoginForm({ next }: { next?: string }) {
       </label>
       <label className="grid gap-1.5 text-sm font-medium">
         Password
+        <span className="relative block">
         <input
           name="password"
-          type="password"
+          type={showPw ? "text" : "password"}
           autoComplete="current-password"
           autoCapitalize="none"
           autoCorrect="off"
@@ -40,8 +42,10 @@ export function LoginForm({ next }: { next?: string }) {
           required
           aria-invalid={state.error ? true : undefined}
           aria-describedby={state.error ? "login-error" : undefined}
-          className="min-h-12 w-full min-w-0 rounded-none border-0 border-b border-input bg-transparent px-1 font-normal outline-none transition-colors duration-150 focus:border-primary focus:shadow-[inset_0_-2px_0_0_var(--primary)]"
+          className="min-h-12 w-full min-w-0 rounded-none border-0 border-b border-input bg-transparent px-1 pr-12 font-normal outline-none transition-colors duration-150 focus:border-primary focus:shadow-[inset_0_-2px_0_0_var(--primary)]"
         />
+        <button type="button" aria-pressed={showPw} aria-label={showPw ? "Hide password" : "Show password"} title={showPw ? "Hide password" : "Show password"} onClick={() => setShowPw((v) => !v)} className="absolute right-0 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground">{showPw ? "🙈" : "👁"}</button>
+        </span>
       </label>
       {state.error && (
         <p id="login-error" role="alert" className="text-sm text-destructive">
@@ -55,6 +59,23 @@ export function LoginForm({ next }: { next?: string }) {
       >
         {pending ? "Signing in…" : "Sign in"}
       </button>
+    </form>
+  );
+}
+
+/** Password-free email route: type email, tap, link in inbox signs you in. */
+export function EmailLinkForm({ next }: { next?: string }) {
+  const [state, action, pending] = useActionState<SignInState, FormData>(signInWithEmailLink, {});
+  if (state.sent) return <p role="status" className="mt-4 rounded-2xl bg-accent/70 px-4 py-3 text-sm">✉ Sign-in link sent to <strong className="break-all">{state.email}</strong> — open it on this device and you are in.</p>;
+  return (
+    <form action={action} className="mt-4 grid gap-2" noValidate aria-busy={pending}>
+      {next && <input type="hidden" name="next" value={next} />}
+      <label className="grid gap-1.5 text-sm font-medium">
+        No password? Email me a sign-in link
+        <input name="email" type="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} inputMode="email" maxLength={254} required defaultValue={state.email} aria-invalid={state.error ? true : undefined} className="min-h-12 w-full min-w-0 rounded-none border-0 border-b border-input bg-transparent px-1 font-normal outline-none transition-colors duration-150 focus:border-primary focus:shadow-[inset_0_-2px_0_0_var(--primary)]" />
+      </label>
+      {state.error && <p role="alert" className="text-sm text-destructive">{state.error}</p>}
+      <button type="submit" disabled={pending} className="min-h-12 rounded-full bg-accent/70 font-semibold transition-opacity duration-150 hover:bg-accent disabled:opacity-60">{pending ? "Sending link…" : "✉ Email me a sign-in link"}</button>
     </form>
   );
 }

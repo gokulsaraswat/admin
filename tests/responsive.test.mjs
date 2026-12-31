@@ -58,7 +58,7 @@ test("dock items keep 44px tap width and scroll instead of crushing", () => {
   const dock = read("../src/components/shell/mobile-dock.tsx");
   assert.match(dock, /overflow-x-auto/);
   assert.match(dock, /min-w-11 flex-1 shrink-0 basis-11/);
-  assert.match(dock, /aria-label=\{item\.label\}/);
+  assert.match(dock, /aria-label=\{item\.external/);
 });
 
 test("centred screens do not clip their top on short viewports", () => {
@@ -75,7 +75,7 @@ test("offline screen honours font/error/language settings, SW bumped", async () 
   assert.match(offline, /data-error-style="calm"/);
   assert.match(offline, /data-font-family="serif"/);
   assert.match(offline, /prefers-reduced-motion: reduce/);
-  assert.match(read("../public/sw.js"), /super-admin-v13/);
+  assert.match(read("../public/sw.js"), /super-admin-v14/);
   assert.match(read("../src/components/shell/quick-jump.tsx"), /PageDown/);
   assert.match(read("../src/lib/prefs.ts"), /dir = prefs\.language === "ar"/);
 });
@@ -87,8 +87,21 @@ test("hidden admin wording: visible UI says G Crew / Employee / Crew lead, value
   assert.match(read("../src/app/layout.tsx"), /title: "G Crew"/);
   assert.match(read("../public/manifest.webmanifest"), /"short_name": "G Crew"/);
   assert.match(read("../public/offline.html"), /Offline · G Crew/);
-  assert.match(read("../public/sw.js"), /super-admin-v13/);
+  assert.match(read("../public/sw.js"), /super-admin-v14/);
   const form = read("../src/features/settings/settings-form.tsx");
   assert.doesNotMatch(form, /Admin-ready|Install Admin|admin area/);
   assert.match(form, /sticky top-0 z-10/); // settings search pinned while scrolling
+});
+
+test("phone dock: GSpace first cross-link, every live app reachable, login email-link + show password", () => {
+  const dock = read("../src/components/shell/mobile-dock.tsx");
+  assert.ok(dock.indexOf('...external("gspace")') < dock.indexOf(".filter((app) => app.ready)"), "GSpace before crew areas");
+  assert.match(dock, /external\("studio"\)/);
+  assert.match(dock, /opens in new tab/);
+  const form = read("../src/app/login/login-form.tsx");
+  assert.match(form, /Show password/);
+  assert.match(form, /Email me a sign-in link/);
+  const actions = read("../src/app/login/actions.ts");
+  assert.match(actions, /signInWithOtp/);
+  assert.match(actions, /shouldCreateUser: true/);
 });

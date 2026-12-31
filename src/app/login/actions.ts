@@ -14,7 +14,7 @@ function nextFrom(formData: FormData): string {
   return safeNext(typeof raw === "string" ? raw : null, "https://admin.invalid");
 }
 
-export type SignInState = { error?: string; email?: string };
+export type SignInState = { error?: string; email?: string; sent?: boolean };
 
 export async function signIn(_prev: SignInState, formData: FormData): Promise<SignInState> {
   const rawEmail = formData.get("email");
@@ -59,6 +59,30 @@ export async function signInWithOAuth(_prev: SignInState, formData: FormData): P
     return { error: `${providerLabel(provider)} sign-in is unavailable right now. Try again in a minute.` };
   }
   redirect(url);
+}
+
+/** Email link (magic link): anyone with an email can sign in / join —
+ *  no password to remember. Same callback as OAuth (PKCE code swap). */
+export async function signInWithEmailLink(_prev: SignInState, formData: FormData): Promise<SignInState> {
+  const rawEmail = formData.get("email");
+  const email = typeof rawEmail === "string" ? rawEmail.trim() : "";
+  const echo = email.slice(0, 254);
+  if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Enter a valid email address for the sign-in link.", email: echo };
+  if (!readSupabaseEnv()) return { error: "Sign-in is not connected yet. Add the Supabase env vars, then redeploy.", email: echo };
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: { emailRedirectTo: await oauthCallbackUrl(nextFrom(formData)), shouldCreateUser: true },
+    });
+    if (error) {
+      console.error("signInWithOtp failed:", error.code, error.message);
+      return { error: "Could not send the sign-in link. Try again in a minute.", email: echo };
+    }
+  } catch {
+    return { error: "Could not send the sign-in link. Try again in a minute.", email: echo };
+  }
+  return { sent: true, email: echo };
 }
 
 export async function signOut() {

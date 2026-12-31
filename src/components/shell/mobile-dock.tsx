@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { AppMeta } from "@/lib/apps";
+import { managedApps, type AppMeta } from "@/lib/apps";
 
 const icons: Record<string, ReactNode> = {
   home: (
@@ -41,8 +41,17 @@ const icons: Record<string, ReactNode> = {
 /** Phone-first floating glass dock: icon + micro-label, thumb reach, safe-area aware. */
 export function MobileDock({ apps }: { apps: readonly AppMeta[] }) {
   const pathname = usePathname();
+  // GSpace dashboard first (Ft cross-link), then crew areas, then the
+  // other live app — phone dock must reach every app like rail/menu do.
+  // live cross-links are public: use full list, not role-filtered session apps (customers saw none)
+  const live = (id: string) => managedApps.find((app) => app.id === id && !app.ready && app.liveUrl);
+  const external = (id: string) => {
+    const app = live(id);
+    return app ? [{ href: app.liveUrl!, label: app.shortName, icon: app.id, current: false, external: true }] : [];
+  };
   const items = [
-    { href: "/", label: "Home", icon: "home", current: pathname === "/" },
+    { href: "/", label: "Home", icon: "home", current: pathname === "/", external: false },
+    ...external("gspace"),
     ...apps
       .filter((app) => app.ready)
       .map((app) => ({
@@ -50,20 +59,25 @@ export function MobileDock({ apps }: { apps: readonly AppMeta[] }) {
         label: app.shortName,
         icon: app.id,
         current: pathname === `/${app.id}` || pathname.startsWith(`/${app.id}/`),
+        external: false,
       })),
-    { href: "/settings", label: "Settings", icon: "settings", current: pathname === "/settings" },
+    ...external("studio"),
+    { href: "/settings", label: "Settings", icon: "settings", current: pathname === "/settings", external: false },
   ];
   return (
     <nav
       aria-label="Quick navigation"
       className="fixed left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex items-stretch gap-1 overflow-x-auto rounded-full border border-border glass-nav p-1.5 shadow-lg [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden"
     >
-      {items.map((item) => (
-        <Link
+      {items.map((item) => {
+        const Tag = item.external ? "a" : Link;
+        return (
+        <Tag
           key={item.href}
           href={item.href}
+          {...(item.external ? { target: "_blank", rel: "noreferrer", "data-not-ready": true } : {})}
           aria-current={item.current ? "page" : undefined}
-          aria-label={item.label}
+          aria-label={item.external ? `${item.label} (opens in new tab)` : item.label}
           className={`dock-item flex min-h-12 min-w-11 flex-1 shrink-0 basis-11 flex-col items-center justify-center gap-0.5 rounded-full px-2 text-[10px] leading-none transition-colors duration-150 ${
             item.current ? "bg-primary font-semibold text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground"
           }`}
@@ -72,8 +86,9 @@ export function MobileDock({ apps }: { apps: readonly AppMeta[] }) {
             {icons[item.icon] ?? icons.hub}
           </svg>
           <span className="max-w-full truncate">{item.label}</span>
-        </Link>
-      ))}
+        </Tag>
+        );
+      })}
     </nav>
   );
 }
