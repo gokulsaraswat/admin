@@ -1,0 +1,20 @@
+"use client";
+import { useEffect, useState } from "react";
+/** Cute small Customer/Employee toggle: a label preference only — it never
+ *  grants access. Boss/crew-lead rights come from email + grants. */
+export function AudienceToggle() {
+  const [who, setWho] = useState<"customer" | "employee">("customer");
+  useEffect(() => { try { if (localStorage.getItem("gcrew-audience") === "employee") setWho("employee"); } catch {} }, []);
+  const pick = (v: "customer" | "employee") => { setWho(v); try { localStorage.setItem("gcrew-audience", v); } catch {} };
+  return (
+    <div className="mb-5 flex items-center gap-2" role="group" aria-label="I am a">
+      {(["customer", "employee"] as const).map((v) => (
+        <button key={v} type="button" aria-pressed={who === v} onClick={() => pick(v)}
+          className={`min-h-9 rounded-full px-3.5 text-sm font-medium capitalize transition-all duration-200 active:scale-95 ${who === v ? "bg-primary text-primary-foreground" : "bg-accent/70 text-muted-foreground hover:text-foreground"}`}>
+          {v === "customer" ? "🛍 Customer" : "🌱 Employee"}
+        </button>
+      ))}
+      <span className="text-xs text-muted-foreground">{who === "employee" ? "Crew tools unlock after the Boss adds you." : "Browse freely — sign-in is for everyone."}</span>
+    </div>
+  );
+}

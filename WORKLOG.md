@@ -138,3 +138,5 @@ Master status of all repos: platform/docs/WORKLOG.md. Update this file after eve
 - 2027-01-01 design iteration (Ft standard): one-line filter chips All/Admin-ready/Live/Pinned (horizontal scroll, hideOverviewFilters setting), typing search placeholder cycling app names (reduce-motion calm, one clear cross, no hint text/kbd badges), staggered row entrance + drifting ambient glow + hover shift, tighter rows. CI: typecheck step + workflow_dispatch. Mobile dock already present (icon+label, safe-area). No media/GIF: content-first admin, animated gradient instead of heavy assets.
 
 - 2027-01-01 design iteration 2: Ambient glow setting (default on, pre-paint, import/export; off/high-contrast = flat, reduce-motion calms drift) + phone dock springy press/current-icon pop. Tests 61/61. Deploy of design slice pending Vercel webhook retry.
+
+- 2027-01-01 Ft answers: anyone signs in (GitHub/Google/email), Boss email-defined via BOSS_EMAILS can make crew leads, leads add members, nobody grants Boss (roles.ts+tests); UI cute words G Crew/Boss/Crew lead + Customer/Employee toggle (label only); notifications off by default. Tests 63/63.

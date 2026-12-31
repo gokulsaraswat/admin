@@ -13,7 +13,7 @@ export function CurrentUser({ email, superAdmin, accountLink = true }: CurrentUs
     <>
       <span className="min-w-0 truncate">{email || "Signed in"}</span>
       {superAdmin && (
-        <span className="shrink-0 rounded-full bg-sidebar-accent px-1.5 py-0.5 text-[11px] text-foreground">Super admin</span>
+        <span className="shrink-0 rounded-full bg-sidebar-accent px-1.5 py-0.5 text-[11px] text-foreground">Boss</span>
       )}
     </>
   );

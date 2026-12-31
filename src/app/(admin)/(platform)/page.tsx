@@ -5,7 +5,7 @@ import { portfolioAdminUrl } from "@/lib/portfolio-admin";
 import { buildJumpEntries } from "@/lib/quick-jump";
 import { getSession } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Overview · Admin" };
+export const metadata: Metadata = { title: "Overview · G Crew" };
 
 export default async function Overview() {
   const session = await getSession();
@@ -13,13 +13,13 @@ export default async function Overview() {
 
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-5 safe-bottom sm:px-6 lg:px-8">
-      <p className="text-sm font-medium text-primary">Super Admin</p>
+      <p className="text-sm font-medium text-primary">G Crew</p>
       <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">Your apps,<br className="sm:hidden" /> one place.</h1>
       <p data-description className="mt-2 max-w-prose text-muted-foreground">Tap an app to manage it, or open its live site.</p>
       {apps.length === 0 ? (
         <div className="mt-4 border-y border-border py-5">
           <p className="font-medium">You don&apos;t have access to any app yet</p>
-          <p className="mt-1 text-sm text-muted-foreground">{session?.rolesUnavailable ? "Your app access could not be read — the roles setup may not be applied to the database yet. Settings and Connected accounts still work." : "Ask a super admin to add you to an app. Then sign in again. Settings and Connected accounts still work."}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{session?.rolesUnavailable ? "Your app access could not be read — the roles setup may not be applied to the database yet. Settings and Connected accounts still work." : "Ask the Boss to add you to an app. Then sign in again. Settings and Connected accounts still work."}</p>
         </div>
       ) : (
         <OverviewApps

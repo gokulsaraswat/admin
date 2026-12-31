@@ -5,7 +5,7 @@ import { getSession } from "@/lib/session";
 import { supabaseSqlEditorUrl } from "@/lib/supabase/dashboard";
 import { supabaseEnv } from "@/lib/supabase/env";
 
-export const metadata: Metadata = { title: "Access requests · Admin" };
+export const metadata: Metadata = { title: "Access requests · G Crew" };
 
 export default async function AccessRequests() {
   const session = await getSession();
@@ -19,12 +19,12 @@ export default async function AccessRequests() {
     <main className="mx-auto w-full max-w-5xl px-4 py-5 safe-bottom sm:px-6 lg:px-8">
       <h1 className="text-xl font-semibold">Access requests</h1>
       <p className="mt-1 text-muted-foreground">
-        People who signed in to an app and asked to join it. Approving adds them to that app; only a super admin can make someone an admin.
+        People who signed in to an app and asked to join it. Approving adds them to that app; only the Boss can make someone a crew lead.
       </p>
       {!canAdmin ? (
         <div className="mt-4 border-y border-border py-5">
-          <p className="font-medium">You don&apos;t admin any app yet</p>
-          <p className="mt-1 text-sm text-muted-foreground">Access requests are decided by app admins and super admins. Ask one to add you first.</p>
+          <p className="font-medium">You don&apos;t lead any app yet</p>
+          <p className="mt-1 text-sm text-muted-foreground">Access requests are decided by crew leads and the Boss. Ask one to add you first.</p>
         </div>
       ) : problem ? (
         <div className="mt-4 border-y border-border py-5">
@@ -48,7 +48,7 @@ export default async function AccessRequests() {
       ) : requests.length === 0 ? (
         <div className="mt-4 border-y border-border py-5">
           <p className="font-medium">No requests</p>
-          <p className="mt-1 text-sm text-muted-foreground">Requests for apps you admin show up here.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Requests for apps you lead show up here.</p>
         </div>
       ) : (
         <>

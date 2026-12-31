@@ -5,6 +5,7 @@ import type { UserRole } from "@gokulsaraswat/config";
 import { managedApps, type AppMeta } from "@/lib/apps";
 import { createClient } from "@/lib/supabase/server";
 import { readSupabaseEnv } from "@/lib/supabase/env";
+import { isBossEmail, parseBossEmails } from "@/lib/roles";
 
 export interface Session {
   userId: string;
@@ -44,7 +45,8 @@ export const getSession = cache(async (): Promise<Session | null> => {
     userId: claims.sub,
     email: typeof claims.email === "string" && claims.email.length <= 254 ? claims.email : "",
     roles,
-    superAdmin: isSuperAdmin(roles),
+    // Boss is email-defined (BOSS_EMAILS) or a stored super role.
+    superAdmin: isSuperAdmin(roles) || isBossEmail(typeof claims.email === "string" ? claims.email : "", parseBossEmails(process.env.BOSS_EMAILS)),
     apps: managedApps.filter((app) => hasRole(roles, app.id, "member")),
   };
 });

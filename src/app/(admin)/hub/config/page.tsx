@@ -29,7 +29,7 @@ export default async function HubConfig() {
       {!canEdit ? (
         !problem && (
           <p className="mt-4 border-y border-border py-4 text-sm">
-            You need the Config permission for G Mobilize to edit tiles. Ask a G Mobilize admin or a super admin.
+            You need the Config permission for G Mobilize to edit tiles. Ask a G Mobilize crew lead or the Boss.
           </p>
         )
       ) : (

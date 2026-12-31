@@ -3,10 +3,11 @@ import { Suspense } from "react";
 import { CallbackError } from "./callback-error";
 import { ProviderButtons } from "./provider-buttons";
 import { LoginForm } from "./login-form";
+import { AudienceToggle } from "./audience-toggle";
 import { managedApps } from "@/lib/apps";
 import { readSupabaseEnv } from "@/lib/supabase/env";
 
-export const metadata: Metadata = { title: "Sign in · Admin" };
+export const metadata: Metadata = { title: "Sign in · G Crew" };
 
 async function LoginForms({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
   const raw = (await searchParams).next;
@@ -29,7 +30,7 @@ function NotConnected() {
     <div className="border-y border-border py-5">
       <p className="font-medium">Sign-in is not connected yet</p>
       <p className="mt-1.5 text-sm text-muted-foreground">
-        Super Admin needs its Supabase env vars (<code className="break-all">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
+        G Crew needs its Supabase env vars (<code className="break-all">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
         <code className="break-all">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>) set, then a redeploy. Nothing to sign in to until then — the live apps still work:
       </p>
       <ul className="mt-3 divide-y divide-border border-y border-border">
@@ -54,19 +55,20 @@ export default function LoginPage({ searchParams }: { searchParams: Promise<{ ne
         <div className="mb-8 flex items-center gap-3">
           <span className="grid size-12 place-items-center rounded-2xl bg-primary text-xl font-bold text-primary-foreground">G</span>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Super Admin</h1>
-            <p className="text-sm text-muted-foreground">{connected ? "Sign in to manage your apps." : "One admin for all five apps."}</p>
+            <h1 className="text-2xl font-semibold tracking-tight">G Crew</h1>
+            <p className="text-sm text-muted-foreground">{connected ? "Anyone can sign in — GitHub, Google or email." : "One crew home for all five apps."}</p>
           </div>
         </div>
         {connected ? (
           <>
+            <AudienceToggle />
             <Suspense>
               <CallbackError />
             </Suspense>
             <Suspense>
               <LoginForms searchParams={searchParams} />
             </Suspense>
-            <p className="mt-6 text-xs text-muted-foreground">Accounts are invite-only. Ask a super admin for access.</p>
+            <p className="mt-6 text-xs text-muted-foreground">Everyone is welcome. Crew tools unlock when the Boss or a crew lead adds you.</p>
           </>
         ) : (
           <NotConnected />
