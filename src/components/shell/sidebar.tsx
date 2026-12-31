@@ -14,15 +14,15 @@ interface SidebarProps {
 export async function Sidebar({ title, app, mark, links }: SidebarProps) {
   const session = await getSession();
   return (
-    <nav aria-label={title} className="hidden w-56 shrink-0 flex-col gap-0.5 overflow-auto border-r border-sidebar-border glass-nav px-2.5 py-3.5 text-sidebar-foreground md:flex">
-      <h2 className="mx-2 mb-3 flex items-center gap-2 font-semibold">
+    <nav aria-label={title} className="hidden w-48 shrink-0 flex-col gap-0.5 overflow-y-auto overscroll-contain border-r border-sidebar-border glass-nav px-2.5 py-3.5 safe-bottom text-sidebar-foreground md:flex lg:w-56">
+      <h2 className="mx-2 mb-3 flex min-w-0 items-center gap-2 font-semibold">
         <AppMark app={app} letter={mark} size="sm" /> {title}
       </h2>
       {links.map((link) => (
         <NavLink
           key={link.href}
           href={link.href}
-          className="flex min-h-10 items-center rounded-md px-2 text-sm hover:bg-sidebar-accent aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium"
+          className="flex min-h-11 items-center rounded-md px-2 text-sm hover:bg-sidebar-accent aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium lg:min-h-10"
         >
           {link.label}
         </NavLink>

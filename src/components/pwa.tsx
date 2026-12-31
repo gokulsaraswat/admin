@@ -10,6 +10,7 @@ interface InstallPromptEvent extends Event {
 /** Registers the service worker and offers install when the browser allows it. */
 export function Pwa() {
   const [install, setInstall] = useState<InstallPromptEvent | null>(null);
+  const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
     if ("serviceWorker" in navigator) {
@@ -23,18 +24,23 @@ export function Pwa() {
     return () => window.removeEventListener("beforeinstallprompt", onPrompt);
   }, []);
 
-  if (!install) return null;
+  if (!install || dismissed) return null;
   return (
-    <button
-      type="button"
-      className="fixed bottom-4 right-4 z-50 min-h-11 rounded-full bg-primary px-4 font-medium text-primary-foreground shadow-lg hover:opacity-90"
-      onClick={async () => {
-        await install.prompt();
-        await install.userChoice;
-        setInstall(null);
-      }}
-    >
-      Install Admin
-    </button>
+    <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-50 flex items-center gap-1 rounded-full bg-primary p-1 text-primary-foreground shadow-lg">
+      <button
+        type="button"
+        className="min-h-11 rounded-full px-4 font-medium hover:opacity-90"
+        onClick={async () => {
+          await install.prompt();
+          await install.userChoice;
+          setInstall(null);
+        }}
+      >
+        Install Admin
+      </button>
+      <button type="button" aria-label="Dismiss install prompt" className="grid size-11 place-items-center rounded-full hover:opacity-90" onClick={() => setDismissed(true)}>
+        ✕
+      </button>
+    </div>
   );
 }

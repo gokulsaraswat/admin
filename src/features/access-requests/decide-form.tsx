@@ -11,17 +11,17 @@ interface DecideFormProps {
 }
 
 const button =
-  "h-9 rounded-md px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50";
+  "min-h-11 rounded-md px-3.5 text-sm font-medium disabled:opacity-50 lg:min-h-10";
 
 export function DecideForm({ request, canGrantAdmin }: DecideFormProps) {
   const [state, action, pending] = useActionState<DecideState, FormData>(decideAccessRequest, {});
 
   return (
-    <form action={action} className="flex flex-wrap items-center justify-end gap-2" aria-busy={pending}>
+    <form action={action} className="flex flex-wrap items-center gap-2 md:justify-end" aria-busy={pending}>
       <input type="hidden" name="id" value={request.id} />
       {canGrantAdmin ? (
         <select name="role" defaultValue="member" disabled={pending} aria-label={`Role for ${request.email}`}
-          className="h-9 rounded-md border border-input bg-background px-2 text-sm">
+          className="min-h-11 rounded-md border border-input bg-background px-2 text-sm lg:min-h-10">
           <option value="member">Member</option>
           <option value="admin">Admin</option>
         </select>
@@ -38,7 +38,7 @@ export function DecideForm({ request, canGrantAdmin }: DecideFormProps) {
           Deny
         </button>
       )}
-      {state.error && <p role="alert" className="basis-full text-right text-sm text-destructive">{state.error}</p>}
+      {state.error && <p role="alert" className="basis-full text-sm text-destructive md:text-right">{state.error}</p>}
     </form>
   );
 }

@@ -65,10 +65,10 @@ export function HubConfigEditor({ initial, publicUrl }: { initial: HubConfig; pu
     <form action={action} className="mt-6 grid gap-4">
       <input type="hidden" name="config" value={JSON.stringify(config)} />
       {tiles.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border p-8 text-center">
+        <div className="border-y border-border py-5">
           <p className="font-medium">No tiles yet</p>
           <p className="mt-1 text-sm text-muted-foreground">Add a tile for each app the hub should show.</p>
-          <button type="button" onClick={() => setTiles(FIVE_APP_DEFAULTS)} className="mt-4 h-10 rounded-md bg-primary px-4 font-medium text-primary-foreground hover:opacity-90">
+          <button type="button" onClick={() => setTiles(FIVE_APP_DEFAULTS)} className="mt-4 min-h-11 rounded-md bg-primary px-4 font-medium text-primary-foreground hover:opacity-90">
             Use the four live apps
           </button>
         </div>
@@ -83,14 +83,14 @@ export function HubConfigEditor({ initial, publicUrl }: { initial: HubConfig; pu
       {general.map((g) => (
         <p key={g} role="alert" className="text-sm text-destructive">{g}</p>
       ))}
-      <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={add} disabled={tiles.length >= appIds.length} className="h-10 rounded-md border border-border px-4 hover:bg-accent disabled:opacity-50">
+      <div className="sticky bottom-0 flex flex-wrap items-center gap-3 border-t border-border glass-nav py-2.5 safe-bottom">
+        <button type="button" onClick={add} disabled={tiles.length >= appIds.length} className="min-h-11 rounded-md border border-border px-4 hover:bg-accent disabled:opacity-50">
           Add tile
         </button>
         <span className="flex-1" />
         {state.error && <p role="alert" className="text-sm text-destructive">{state.error}</p>}
         {!dirty && state.publishedAt && <p className="text-sm text-muted-foreground">Published. The hub picks it up within a minute.</p>}
-        <button type="submit" disabled={!valid || !dirty || pending} className="h-10 rounded-md bg-primary px-4 font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50">
+        <button type="submit" disabled={!valid || !dirty || pending} className="min-h-11 rounded-md bg-primary px-5 font-medium text-primary-foreground hover:opacity-90 disabled:opacity-50">
           {pending ? "Publishing…" : "Publish"}
         </button>
       </div>

@@ -11,13 +11,13 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
   const callbackError = typeof error === "string" ? accountErrorMessage(error) : null;
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-6 md:px-6">
+    <main className="mx-auto w-full max-w-3xl px-4 py-5 safe-bottom sm:px-6 lg:px-8">
       <h1 className="text-xl font-semibold">Connected accounts</h1>
       <p className="mt-1 text-muted-foreground">
         Ways you can sign in to every app. Accounts with the same verified email join automatically; link others here.
       </p>
       {callbackError && (
-        <p role="alert" className="mt-4 rounded-md border border-destructive/40 px-3 py-2 text-sm text-destructive">
+        <p role="alert" className="mt-4 border-l-2 border-destructive py-1 pl-3 text-sm text-destructive">
           {callbackError}
         </p>
       )}

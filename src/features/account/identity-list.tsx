@@ -10,11 +10,11 @@ export function IdentityList({ identities }: { identities: readonly IdentityRow[
       {identities.map((i) => {
         const label = providerLabel(i.provider);
         return (
-          <li key={i.identityId} className="flex flex-wrap items-center gap-3 px-4 py-3">
-            <span className="grid size-8 shrink-0 place-items-center rounded-md border border-border">
+          <li key={i.identityId} className="flex flex-wrap items-center gap-3 px-1 py-2.5 sm:px-2">
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-muted">
               <ProviderMark provider={i.provider} />
             </span>
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 basis-40">
               <p className="font-medium">{label}</p>
               <p className="truncate text-sm text-muted-foreground">
                 {i.email ?? "No email"}

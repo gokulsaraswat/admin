@@ -20,14 +20,39 @@ const columns = ["Email", "Name", "App", "Requested", "Status", "Created"];
 
 export function RequestsTable({ requests, roles, superAdmin }: RequestsTableProps) {
   return (
-    <div className="mt-6 overflow-x-auto border-y border-border">
+    <>
+      <ul className="mt-4 divide-y divide-border border-y border-border md:hidden">
+        {requests.map((r) => {
+          const canDecide = hasRole(roles, r.app, "admin") && (r.status !== "approved" || superAdmin);
+          return (
+            <li key={r.id} className="px-1 py-3">
+              <div className="flex items-start gap-2">
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium" title={r.email}>{r.email}</span>
+                  <span className="block text-sm text-muted-foreground">
+                    {[r.name, r.app, r.requested_role].filter(Boolean).join(" · ")} ·{" "}
+                    <time dateTime={r.created_at}>{dateFormat.format(new Date(r.created_at))}</time>
+                  </span>
+                </span>
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs capitalize ${statusStyle[r.status]}`}>{r.status}</span>
+              </div>
+              {canDecide && (
+                <div className="mt-2">
+                  <DecideForm request={r} canGrantAdmin={superAdmin} />
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <div className="mt-4 hidden overflow-x-auto border-y border-border md:block">
       <table className="w-full text-left text-sm">
         <thead className="border-b border-border text-xs text-muted-foreground">
           <tr>
             {columns.map((c) => (
-              <th key={c} scope="col" className="px-4 py-2 font-medium">{c}</th>
+              <th key={c} scope="col" className="px-3 py-2 font-medium">{c}</th>
             ))}
-            <th scope="col" className="px-4 py-2"><span className="sr-only">Actions</span></th>
+            <th scope="col" className="px-3 py-2"><span className="sr-only">Actions</span></th>
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
@@ -35,22 +60,23 @@ export function RequestsTable({ requests, roles, superAdmin }: RequestsTableProp
             const canDecide = hasRole(roles, r.app, "admin") && (r.status !== "approved" || superAdmin);
             return (
               <tr key={r.id} className="align-middle">
-                <td className="max-w-56 truncate px-4 py-3 font-medium" title={r.email}>{r.email}</td>
-                <td className="px-4 py-3 text-muted-foreground">{r.name ?? "-"}</td>
-                <td className="px-4 py-3">{r.app}</td>
-                <td className="px-4 py-3 capitalize">{r.requested_role}</td>
-                <td className="px-4 py-3">
-                  <span className={`rounded-sm px-1.5 py-0.5 text-xs capitalize ${statusStyle[r.status]}`}>{r.status}</span>
+                <td className="max-w-56 truncate px-3 py-2.5 font-medium" title={r.email}>{r.email}</td>
+                <td className="px-3 py-2.5 text-muted-foreground">{r.name ?? "-"}</td>
+                <td className="px-3 py-2.5">{r.app}</td>
+                <td className="px-3 py-2.5 capitalize">{r.requested_role}</td>
+                <td className="px-3 py-2.5">
+                  <span className={`rounded-full px-2 py-0.5 text-xs capitalize ${statusStyle[r.status]}`}>{r.status}</span>
                 </td>
-                <td className="whitespace-nowrap px-4 py-3 text-muted-foreground">
+                <td className="whitespace-nowrap px-3 py-2.5 text-muted-foreground">
                   <time dateTime={r.created_at}>{dateFormat.format(new Date(r.created_at))}</time>
                 </td>
-                <td className="px-4 py-3">{canDecide && <DecideForm request={r} canGrantAdmin={superAdmin} />}</td>
+                <td className="px-3 py-2.5">{canDecide && <DecideForm request={r} canGrantAdmin={superAdmin} />}</td>
               </tr>
             );
           })}
         </tbody>
-      </table>
-    </div>
+        </table>
+      </div>
+    </>
   );
 }

@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { applyPrefs, DEFAULT_PREFS, readPrefs, type Prefs } from "@/lib/prefs";
 
-const row = "flex flex-wrap items-center justify-between gap-3 px-4 py-3";
-const select = "min-h-11 sm:h-10 rounded-md border border-input bg-background px-2 text-sm";
+const row = "grid gap-2 px-1 py-3.5 sm:flex sm:items-center sm:justify-between sm:gap-4 sm:px-2";
+const select = "min-h-11 w-full rounded-md border border-input bg-background px-2.5 text-sm sm:w-44 lg:min-h-10";
 
 export function SettingsForm() {
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
@@ -18,7 +18,7 @@ export function SettingsForm() {
   };
 
   return (
-    <div className="mt-6 divide-y divide-border border-y border-border">
+    <div className="mt-4 divide-y divide-border border-y border-border">
       <label className={row}>
         <span>
           <span className="block font-medium">Theme</span>
@@ -54,11 +54,10 @@ export function SettingsForm() {
       <label className={row}>
         <span>
           <span className="block font-medium">Hide apps that are not set up yet</span>
-          <span className="block text-sm text-muted-foreground">Overview only shows apps with an admin area.</span>
+          <span className="block text-sm text-muted-foreground">Only apps with an admin area show, everywhere.</span>
         </span>
-        <input
-          type="checkbox"
-          className="size-5 accent-primary"
+        <input type="checkbox"
+          className="size-5 shrink-0 accent-primary"
           checked={prefs.hideNotReady}
           onChange={(e) => update({ hideNotReady: e.target.checked })}
         />
@@ -68,14 +67,14 @@ export function SettingsForm() {
           <span className="block font-medium">Reduce motion</span>
           <span className="block text-sm text-muted-foreground">Calm transitions everywhere in the admin.</span>
         </span>
-        <input type="checkbox" className="size-5 accent-primary" checked={prefs.reduceMotion} onChange={(e) => update({ reduceMotion: e.target.checked })} />
+        <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={prefs.reduceMotion} onChange={(e) => update({ reduceMotion: e.target.checked })} />
       </label>
       <label className={row}>
         <span>
           <span className="block font-medium">Glass navigation</span>
           <span className="block text-sm text-muted-foreground">Blurred nav/overlays; off = solid surfaces.</span>
         </span>
-        <input type="checkbox" className="size-5 accent-primary" checked={prefs.glass} onChange={(e) => update({ glass: e.target.checked })} />
+        <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={prefs.glass} onChange={(e) => update({ glass: e.target.checked })} />
       </label>
       <div className={row}>
         <span>
@@ -84,7 +83,7 @@ export function SettingsForm() {
         </span>
         <button
           type="button"
-          className="min-h-11 sm:h-10 rounded-md border border-border px-4 text-sm font-medium hover:bg-accent"
+          className="min-h-11 w-full rounded-md border border-border px-4 text-sm font-medium hover:bg-accent sm:w-auto lg:min-h-10"
           onClick={() => update(DEFAULT_PREFS)}
         >
           Reset settings

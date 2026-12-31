@@ -9,25 +9,31 @@ interface CurrentUserProps {
 }
 
 export function CurrentUser({ email, superAdmin, accountLink = true }: CurrentUserProps) {
-  const label = (
+  const who = (
     <>
-      {email || "Signed in"}
-      {superAdmin && <span className="ml-1.5 rounded-sm bg-sidebar-accent px-1.5 py-0.5 text-xs text-foreground">Super admin</span>}
+      <span className="min-w-0 truncate">{email || "Signed in"}</span>
+      {superAdmin && (
+        <span className="shrink-0 rounded-full bg-sidebar-accent px-1.5 py-0.5 text-[11px] text-foreground">Super admin</span>
+      )}
     </>
   );
   return (
-    <div className="flex min-w-0 items-center gap-2 text-sm">
+    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
       {accountLink ? (
-        <Link href="/account" title={`${email} · Connected accounts`} className="min-w-0 truncate rounded-sm text-muted-foreground hover:text-foreground hover:underline">
-          {label}
+        <Link
+          href="/account"
+          title={`${email} · Connected accounts`}
+          className="flex min-h-11 min-w-0 flex-1 basis-32 items-center gap-1.5 rounded-md px-1 text-muted-foreground hover:text-foreground hover:underline lg:min-h-10"
+        >
+          {who}
         </Link>
       ) : (
-        <span className="min-w-0 truncate text-muted-foreground" title={email}>
-          {label}
+        <span className="flex min-w-0 flex-1 basis-32 items-center gap-1.5 text-muted-foreground" title={email}>
+          {who}
         </span>
       )}
       <form action={signOut} className="shrink-0">
-        <button type="submit" className="min-h-10 rounded-md px-2 hover:bg-sidebar-accent">
+        <button type="submit" className="min-h-11 rounded-md px-2 hover:bg-sidebar-accent lg:min-h-10">
           Sign out
         </button>
       </form>

@@ -23,7 +23,7 @@ export function LinkButtons({ linked }: { linked: readonly string[] }) {
           value={p.id}
           disabled={pending}
           onClick={() => setChosen(p.id)}
-          className="flex h-10 items-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors duration-150 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-60"
+          className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors duration-150 hover:bg-accent disabled:opacity-60 sm:flex-none"
         >
           <ProviderMark provider={p.id} />
           {pending && chosen === p.id ? "Redirecting…" : `Link ${p.label}`}

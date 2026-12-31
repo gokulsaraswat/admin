@@ -17,7 +17,7 @@ export function LoginForm({ next }: { next?: string }) {
           autoComplete="username"
           required
           defaultValue={state.email}
-          className="h-10 rounded-md border border-input bg-background px-3 font-normal"
+          className="min-h-12 w-full min-w-0 rounded-md border border-input bg-background px-3 font-normal"
         />
       </label>
       <label className="grid gap-1.5 text-sm font-medium">
@@ -27,7 +27,7 @@ export function LoginForm({ next }: { next?: string }) {
           type="password"
           autoComplete="current-password"
           required
-          className="h-10 rounded-md border border-input bg-background px-3 font-normal"
+          className="min-h-12 w-full min-w-0 rounded-md border border-input bg-background px-3 font-normal"
         />
       </label>
       {state.error && (
@@ -38,7 +38,7 @@ export function LoginForm({ next }: { next?: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="h-10 rounded-md bg-primary font-medium text-primary-foreground transition-opacity duration-150 hover:opacity-90 disabled:opacity-60"
+        className="min-h-12 rounded-md bg-primary font-medium text-primary-foreground transition-opacity duration-150 hover:opacity-90 disabled:opacity-60"
       >
         {pending ? "Signing in…" : "Sign in"}
       </button>

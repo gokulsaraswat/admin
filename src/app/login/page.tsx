@@ -23,7 +23,7 @@ async function LoginForms({ searchParams }: { searchParams: Promise<{ next?: str
 
 export default function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   return (
-    <main className="flex flex-1 items-center justify-center p-6">
+    <main className="flex flex-1 items-center justify-center px-5 py-10 safe-top safe-bottom">
       <div className="w-full max-w-sm">
         <div className="mb-8 flex items-center gap-3">
           <span className="grid size-8 place-items-center rounded-md bg-primary font-semibold text-primary-foreground">G</span>

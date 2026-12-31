@@ -11,7 +11,7 @@ export async function AppArea({ appId, children }: { appId: ManagedAppId; childr
 
   if (!allowed) {
     return (
-      <main className="flex flex-1 items-center justify-center p-6">
+      <main className="flex flex-1 items-center justify-center px-6 py-10 safe-bottom">
         <div className="w-full max-w-sm">
           <h1 className="text-lg font-semibold">You don&apos;t have access to {app.name}</h1>
           <p className="mt-2 text-sm text-muted-foreground">Ask a {app.name} admin or a super admin to add you.</p>

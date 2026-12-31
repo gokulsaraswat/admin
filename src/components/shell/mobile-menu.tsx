@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { AppMark } from "@/components/app-mark";
 import type { AppMeta } from "@/lib/apps";
 import type { NavItem } from "@/lib/platform-nav";
@@ -22,17 +22,32 @@ export function MobileMenu({ apps, platformLinks = [] }: MobileMenuProps) {
   const menu = useRef<HTMLDetailsElement>(null);
   const current = apps.find((a) => pathname === `/${a.id}` || pathname.startsWith(`/${a.id}/`));
   const close = () => menu.current?.removeAttribute("open");
+  useEffect(() => {
+    const onPointer = (e: PointerEvent) => {
+      if (menu.current?.open && !menu.current.contains(e.target as Node)) close();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, []);
   const is = (href: string) => (pathname === href ? "page" : undefined);
   const extra = platformLinks.filter((l) => l.href !== "/");
   const title = current?.name ?? extra.find((l) => l.href === pathname)?.label ?? "Overview";
 
   return (
-    <details ref={menu} className="relative">
-      <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-md px-2 font-semibold hover:bg-accent [&::-webkit-details-marker]:hidden">
+    <details ref={menu} className="relative min-w-0">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-md px-2 font-semibold hover:bg-accent [&::-webkit-details-marker]:hidden">
         {current ? <AppMark app={current.id} letter={current.mark} size="sm" /> : <AppMark app="platform" letter="G" size="sm" />}
-        {title} <span aria-hidden className="text-xs text-muted-foreground">▼</span>
+        <span className="min-w-0 truncate">{title}</span>
+        <svg viewBox="0 0 24 24" className="size-4 shrink-0 text-muted-foreground" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </summary>
-      <div className="absolute left-0 top-11 z-20 max-h-[calc(100dvh-4.5rem)] w-[calc(100vw-2rem)] max-w-sm overflow-y-auto overscroll-contain rounded-2xl border border-border glass-nav p-1.5 text-popover-foreground shadow-lg">
+      <div className="absolute left-0 top-full z-20 mt-1.5 max-h-[calc(100dvh-5rem)] w-[min(24rem,calc(100dvw-1.5rem))] overflow-y-auto overscroll-contain rounded-2xl border border-border glass-nav p-1.5 text-popover-foreground shadow-lg">
         <Link href="/" onClick={close} aria-current={is("/")} className={row}>
           <AppMark app="platform" letter="G" size="sm" /> Overview
         </Link>
@@ -47,7 +62,7 @@ export function MobileMenu({ apps, platformLinks = [] }: MobileMenuProps) {
           </Link>
         ))}
         {apps.filter((a) => !a.ready && a.liveUrl).map((app) => (
-          <a key={app.id} href={app.liveUrl} target="_blank" rel="noreferrer" className={row}>
+          <a key={app.id} data-not-ready href={app.liveUrl} target="_blank" rel="noreferrer" className={row}>
             <AppMark app={app.id} letter={app.mark} size="sm" /> {app.name} <span aria-hidden className="text-xs text-muted-foreground">↗</span>
           </a>
         ))}

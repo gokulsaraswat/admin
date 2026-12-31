@@ -6,18 +6,18 @@ export default async function AccessRequests() {
   const [session, { requests, problem }] = await Promise.all([getSession(), loadAccessRequests()]);
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-6 md:px-6">
+    <main className="mx-auto w-full max-w-5xl px-4 py-5 safe-bottom sm:px-6 lg:px-8">
       <h1 className="text-xl font-semibold">Access requests</h1>
       <p className="mt-1 text-muted-foreground">
         People who signed in to an app and asked to join it. Approving adds them to that app; only a super admin can make someone an admin.
       </p>
       {problem ? (
-        <div className="mt-6 rounded-lg border border-dashed border-border p-8 text-center">
+        <div className="mt-4 border-y border-border py-5">
           <p className="font-medium">Not set up yet</p>
           <p className="mt-1 text-sm text-muted-foreground">{problem}</p>
         </div>
       ) : requests.length === 0 ? (
-        <div className="mt-6 rounded-lg border border-dashed border-border p-8 text-center">
+        <div className="mt-4 border-y border-border py-5">
           <p className="font-medium">No requests</p>
           <p className="mt-1 text-sm text-muted-foreground">Requests for apps you admin show up here.</p>
         </div>

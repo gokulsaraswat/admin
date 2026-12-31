@@ -1,5 +1,10 @@
 # WORKLOG: admin
 
+## 2026-12-31 Super Admin live problems hunt: responsiveness + de-box (main)
+- Root causes fixed: no safe-area insets (viewport-fit=cover + black-translucent => phone bar/login/PWA button under notch/home bar); 36-40px targets (h-9/h-10) across decide/unlink/tile/login/sidebar; dashed bordered empty boxes + bordered alert boxes + double px-4 row indent (boxy); access-requests 7-col table crushed/horizontal-scroll on phone (now stacked hairline rows <md, table md+); hub tile 5-col grid at lg crushed by 280px rail+sidebar (now xl, 2-col sm-xl); tablet sidebar w-56 -> w-48 md/w-56 lg; rail icon-only with no labels + no vertical scroll on short screens (micro-labels, overflow-y-auto); mobile menu never closed on outside tap/Escape, title could overflow, dropdown offset (now top-full, truncated title); CurrentUser email+badge+sign-out squeezed/clipped in sidebar and 480px top bar (wrap/stack, cluster sm+ only); theme toggle desynced Settings prefs + static glyph (now sun/moon, writes prefs, aria-pressed); hide-not-ready only affected Overview with a flash (now pre-paint CSS dataset rule for rail/menu/overview, Overview is a server component again); light theme had no soft-green tokens (full light token set); compact density shrank touch targets (fine-pointer only); no global focus ring; PWA install button occluded content with no dismiss/safe-area; loading skeleton boxy blocks (hairline rows); hub Publish bar now sticky glass so it stays reachable on phone.
+- All routes audited: /, /access-requests, /account, /settings, /portfolio + 9 sections, /hub, /hub/config, /login, 404, error, no-access, loading. Portfolio sections remain honest placeholders (data migration blocker unchanged); no Supabase sign-in used.
+- Tests 10/10. Build verified via Vercel prod deploy (no local node_modules/token).
+
 Master status of all repos: platform/docs/WORKLOG.md. Update this file after every step.
 
 ## 2026-12-31 five-app perfect-state slice (main)

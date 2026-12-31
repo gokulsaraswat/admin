@@ -17,7 +17,7 @@ export function readPrefs(): Prefs {
     if (!raw) return DEFAULT_PREFS;
     const parsed = JSON.parse(raw) as Partial<Prefs>;
     return {
-      theme: parsed.theme === "light" || parsed.theme === "dark" ? parsed.theme : "system",
+      theme: parsed.theme === "light" || parsed.theme === "dark" || parsed.theme === "system" ? parsed.theme : "dark",
       density: parsed.density === "compact" ? "compact" : "comfortable",
       textSize: parsed.textSize === "large" || parsed.textSize === "small" ? parsed.textSize : "normal",
       hideNotReady: parsed.hideNotReady === true,
@@ -37,6 +37,7 @@ export function applyPrefs(prefs: Prefs) {
   root.dataset.textSize = prefs.textSize;
   root.dataset.reduceMotion = prefs.reduceMotion ? "true" : "false";
   root.dataset.glass = prefs.glass ? "on" : "off";
+  root.dataset.hideNotReady = prefs.hideNotReady ? "true" : "false";
   try {
     localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
     localStorage.setItem("theme", dark ? "dark" : "light");

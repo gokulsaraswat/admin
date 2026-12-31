@@ -11,7 +11,7 @@ interface UnlinkButtonProps {
 }
 
 const button =
-  "h-9 rounded-md px-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50";
+  "min-h-11 rounded-md px-3.5 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50 lg:min-h-10";
 
 export function UnlinkButton({ identityId, label, last }: UnlinkButtonProps) {
   const [state, action, pending] = useActionState<AccountState, FormData>(unlinkAccount, {});
@@ -26,7 +26,7 @@ export function UnlinkButton({ identityId, label, last }: UnlinkButtonProps) {
   }
 
   return (
-    <form action={action} className="flex flex-wrap items-center justify-end gap-2" aria-busy={pending}>
+    <form action={action} className="flex flex-wrap items-center gap-2" aria-busy={pending}>
       <input type="hidden" name="identityId" value={identityId} />
       {confirming ? (
         <>
@@ -43,7 +43,7 @@ export function UnlinkButton({ identityId, label, last }: UnlinkButtonProps) {
           Unlink
         </button>
       )}
-      {state.error && <p role="alert" className="basis-full text-right text-sm text-destructive">{state.error}</p>}
+      {state.error && <p role="alert" className="basis-full text-sm text-destructive">{state.error}</p>}
     </form>
   );
 }
