@@ -13,7 +13,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/portfolio/[section]">): Promise<Metadata> {
   const { section } = await params;
   const found = portfolio.sections.find((s) => s.slug === section);
-  return { title: found ? `${found.label} · Portfolio · Admin` : "Portfolio · Admin" };
+  return { title: found ? `${found.label} · Portfolio · G Crew` : "Portfolio · G Crew" };
 }
 
 export default async function PortfolioSection({ params }: PageProps<"/portfolio/[section]">) {
@@ -23,8 +23,8 @@ export default async function PortfolioSection({ params }: PageProps<"/portfolio
   return (
     <EmptySection
       section={found}
-      note="This section is managed in the current portfolio admin today and moves here once the portfolio data is on the new database."
-      external={{ href: portfolioAdminUrl(process.env.NEXT_PUBLIC_PORTFOLIO_ADMIN_URL), label: "Open current portfolio admin" }}
+      note="This section is managed on the portfolio site today and moves here once the portfolio data is on the new database."
+      external={{ href: portfolioAdminUrl(process.env.NEXT_PUBLIC_PORTFOLIO_ADMIN_URL), label: "Open portfolio controls" }}
     />
   );
 }

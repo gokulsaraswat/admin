@@ -72,7 +72,7 @@ export function filterApps(apps: readonly AppMeta[], query: string): AppMeta[] {
   return apps.filter((app) =>
     matchesSearch(
       query,
-      `${app.name} ${app.shortName} ${app.ready ? "admin manage" : "live"} ${app.sections
+      `${app.name} ${app.shortName} ${app.ready ? "crew admin manage" : "live"} ${app.sections
         .map((section) => section.label)
         .join(" ")}`,
     ),
@@ -110,9 +110,9 @@ export function statusReportText(apps: readonly AppMeta[], live: Readonly<Record
   const s = statusSummary(apps, live);
   const lines = apps.map((app) => {
     const state = app.liveUrl ? (live[app.id] ?? "checking") : "no live site";
-    return `- ${app.name}: ${app.ready ? "admin ready" : "live only"}, ${state}${app.liveUrl ? ` — ${app.liveUrl}` : ""}`;
+    return `- ${app.name}: ${app.ready ? "crew ready" : "live only"}, ${state}${app.liveUrl ? ` — ${app.liveUrl}` : ""}`;
   });
-  return [`Super Admin status: ${s.ready}/${s.total} apps admin-ready, ${s.reachable}/${s.liveSites} live sites reachable${s.unreachable ? `, ${s.unreachable} unreachable` : ""}${s.checking ? `, ${s.checking} checking` : ""}.`, ...lines].join("\n");
+  return [`G Crew status: ${s.ready}/${s.total} apps crew-ready, ${s.reachable}/${s.liveSites} live sites reachable${s.unreachable ? `, ${s.unreachable} unreachable` : ""}${s.checking ? `, ${s.checking} checking` : ""}.`, ...lines].join("\n");
 }
 
 

@@ -156,21 +156,21 @@ export function SettingsForm() {
   const rowClass = (keywords: string) => (show(keywords) ? row : `${row} hidden`);
 
   const toggles: readonly { key: "hideNotReady" | "reduceMotion" | "glass" | "hideInstall" | "hideQuickJump" | "quickJumpNewTab" | "hideDescriptions" | "hideLiveStatus" | "hideContinue" | "hideStatusSummary" | "slashSearch" | "numberKeys" | "hideOverviewFilters" | "ambientGlow" | "notifications" | "socialSync" | "analytics"; title: string; hint: string; icon: string }[] = [
-    { key: "hideNotReady", title: "Hide apps without an admin area here", hint: "Only apps with an admin area show, everywhere.", icon: "eye" },
+    { key: "hideNotReady", title: "Hide apps without a crew area here", hint: "Only apps with a crew area show, everywhere.", icon: "eye" },
     { key: "hideDescriptions", title: "Hide descriptions", hint: "Icon-first: subtitles and hints disappear, titles stay.", icon: "text" },
     { key: "hideLiveStatus", title: "Hide live status dots", hint: "No reachable/unreachable dots on the overview.", icon: "live" },
     { key: "hideStatusSummary", title: "Hide status summary", hint: "No reachable-count strip or copy-report button on the overview.", icon: "live" },
     { key: "slashSearch", title: "Press / to search apps", hint: "On the overview, / jumps into app search (never while typing).", icon: "jump" },
     { key: "numberKeys", title: "Number keys 1–9 open apps", hint: "On the overview, 1–9 open that app in the visible order (never while typing).", icon: "jump" },
-    { key: "hideOverviewFilters", title: "Hide overview filter chips", hint: "No All / Admin-ready / Live / Pinned row on the overview.", icon: "eye" },
-    { key: "ambientGlow", title: "Ambient glow", hint: "Drifting soft-green light behind the admin; off = flat calm surface.", icon: "glass" },
+    { key: "hideOverviewFilters", title: "Hide overview filter chips", hint: "No All / Crew-ready / Live / Pinned row on the overview.", icon: "eye" },
+    { key: "ambientGlow", title: "Ambient glow", hint: "Drifting soft-green light behind G Crew; off = flat calm surface.", icon: "glass" },
     { key: "notifications", title: "Notifications", hint: "Off by default. On = only important crew updates, nothing chatty.", icon: "live" },
     { key: "socialSync", title: "Social sync", hint: "New LinkedIn/YouTube/X posts flow to the portfolio (crew-approved).", icon: "live" },
     { key: "analytics", title: "Analytics", hint: "Anonymous counts only — what is opened, never who.", icon: "live" },
     { key: "hideContinue", title: "Hide Continue row", hint: "No recent-jump shortcuts on the overview.", icon: "clock" },
-    { key: "reduceMotion", title: "Reduce motion", hint: "Calm transitions everywhere in the admin.", icon: "motion" },
+    { key: "reduceMotion", title: "Reduce motion", hint: "Calm transitions everywhere in G Crew.", icon: "motion" },
     { key: "glass", title: "Glass navigation", hint: "Blurred nav/overlays; off = solid surfaces.", icon: "glass" },
-    { key: "hideInstall", title: "Hide install prompt", hint: "Never show the Install Admin pill on this device.", icon: "install" },
+    { key: "hideInstall", title: "Hide install prompt", hint: "Never show the Install G Crew pill on this device.", icon: "install" },
     { key: "hideQuickJump", title: "Hide quick jump", hint: "No Ctrl/Cmd+K palette or search buttons on this device.", icon: "jump" },
     { key: "quickJumpNewTab", title: "Quick jump opens live sites in a new tab", hint: "Off = live-site jumps replace this tab instead.", icon: "tab" },
   ];
@@ -180,7 +180,7 @@ export function SettingsForm() {
 
   return (
     <div className="mt-4">
-      <div className="flex items-center gap-1 border-b border-border pb-1">
+      <div className="sticky top-0 z-10 -mx-1 flex items-center gap-1 border-b border-border bg-background/85 px-1 pb-1 backdrop-blur-md">
         <span className="grid size-11 shrink-0 place-items-center text-muted-foreground">
           <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
             <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm10 17-4.35-4.35" strokeLinecap="round" strokeLinejoin="round" />
@@ -312,7 +312,7 @@ export function SettingsForm() {
       <div className={rowClass("text size font")}>
         <span>
           <Title icon="text">Text size</Title>
-          <span data-description className="mt-1 block text-sm text-muted-foreground">Larger text everywhere in the admin.</span>
+          <span data-description className="mt-1 block text-sm text-muted-foreground">Larger text everywhere in G Crew.</span>
         </span>
         <Chips
           label="Text size"
@@ -351,7 +351,7 @@ export function SettingsForm() {
           options={[
             { value: "default", label: "Default" },
             { value: "az", label: "A–Z" },
-            { value: "ready", label: "Admin-ready first" },
+            { value: "ready", label: "Crew-ready first" },
           ]}
           onChange={(overviewSort) => update({ overviewSort })}
         />

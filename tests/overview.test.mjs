@@ -68,7 +68,7 @@ test("status summary/report: counts, unknown = checking, no-site app honest", ()
   const live = { portfolio: "reachable", hub: "unreachable" };
   assert.deepEqual(statusSummary(apps, live), { total: 4, ready: 2, liveSites: 3, reachable: 1, unreachable: 1, checking: 1 });
   const report = statusReportText(apps, live);
-  assert.match(report, /^Super Admin status: 2\/4 apps admin-ready, 1\/3 live sites reachable, 1 unreachable, 1 checking\./m);
+  assert.match(report, /^G Crew status: 2\/4 apps crew-ready, 1\/3 live sites reachable, 1 unreachable, 1 checking\./m);
   assert.match(report, /- InkForge \(Markdown Studio\): live only, no live site$/m);
   assert.equal(parsePrefs({ hideStatusSummary: true }).hideStatusSummary, true);
   assert.equal(parsePrefs({ hideStatusSummary: "yes" }).hideStatusSummary, false);

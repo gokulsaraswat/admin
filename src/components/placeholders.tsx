@@ -39,7 +39,7 @@ export function AppHome({ app, note, external, externalSections }: { app: AppMet
           return (
             <li key={s.slug}>
               {externalSections && external ? (
-                <a href={external.href} target="_blank" rel="noreferrer" aria-label={`${s.label} — manage in the current portfolio admin (opens in new tab)`} className={cls}>{row}</a>
+                <a href={external.href} target="_blank" rel="noreferrer" aria-label={`${s.label} — manage on the portfolio site (opens in new tab)`} className={cls}>{row}</a>
               ) : (
                 <Link href={`/${app.id}/${s.slug}`} className={cls}>{row}</Link>
               )}

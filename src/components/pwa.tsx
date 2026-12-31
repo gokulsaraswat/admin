@@ -49,7 +49,7 @@ export function Pwa() {
       // The pill unmounts: if focus was on it, land on main, not <body>.
       // (Installed via the browser menu while focus is elsewhere: leave it.)
       const focused = document.activeElement as HTMLElement | null;
-      const onPill = focused?.textContent?.trim() === "Install Admin" || focused?.getAttribute("aria-label") === "Dismiss install prompt";
+      const onPill = focused?.textContent?.trim() === "Install G Crew" || focused?.getAttribute("aria-label") === "Dismiss install prompt";
       setInstall(null);
       if (onPill) requestAnimationFrame(() => document.querySelector<HTMLElement>("#main, main")?.focus());
     };
@@ -101,7 +101,7 @@ export function Pwa() {
           if (document.activeElement === document.body) document.querySelector<HTMLElement>("#main, main")?.focus();
         }}
       >
-        Install Admin
+        Install G Crew
       </button>
       <button type="button" aria-label="Dismiss install prompt" onKeyDown={(event) => { if (event.key === "Escape" && showHint) { setShowHint(false); document.querySelector<HTMLElement>("[data-install-pill]")?.focus(); } }} className="grid size-11 place-items-center rounded-full hover:opacity-90" onClick={() => { setShowHint(false); applyPrefs({ ...readPrefs(), hideInstall: true }); document.querySelector<HTMLElement>("#main, main")?.focus(); }}>
         ✕

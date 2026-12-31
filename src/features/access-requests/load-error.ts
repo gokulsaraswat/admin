@@ -10,4 +10,4 @@ export const ACCESS_REQUESTS_UNREACHABLE_NOTE =
   "Access requests could not be loaded right now. Reload the page to try again; approving is paused until the list loads.";
 
 export const ACCESS_REQUESTS_MISSING_NOTE =
-  "Apply migration 20261125120000_access_requests.sql to the Supabase project to turn this on. Until then nobody can request or be approved here; everything else in the admin works as normal.";
+  "Apply migration 20261125120000_access_requests.sql to the Supabase project to turn this on. Until then nobody can request or be approved here; everything else in G Crew works as normal.";

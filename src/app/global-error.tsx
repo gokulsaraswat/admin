@@ -12,7 +12,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
       <body style={{ margin: 0, minHeight: "100dvh", display: "grid", placeItems: "center", background: "#0d1512", color: "#e8f3ec", fontFamily: "system-ui, sans-serif", padding: "1.5rem", boxSizing: "border-box" }}>
         <main style={{ maxWidth: "22rem", textAlign: "center" }}>
           <h1 style={{ fontSize: "1.125rem" }}>This page couldn&apos;t load</h1>
-          <p style={{ color: "#9db8a9" }}>Something failed before the admin could start. Check your connection and try again.</p>
+          <p style={{ color: "#9db8a9" }}>Something failed before G Crew could start. Check your connection and try again.</p>
           <button
             type="button"
             onClick={reset}

@@ -10,7 +10,7 @@ type RowErrors = Partial<Record<keyof HubTile, string>>;
 /** The four other live apps, matching the hub's bundled config: the right first publish, and the only tiles Add can create (no dead tiles for undeployed apps). */
 const LIVE_APP_DEFAULTS: HubTile[] = [
   { id: "portfolio", name: "Portfolio", href: "https://bestportofolio.vercel.app/", mode: "external", enabled: true },
-  { id: "admin", name: "Super Admin", href: "https://admin-eta-six-83.vercel.app/login", mode: "external", enabled: true },
+  { id: "admin", name: "G Crew", href: "https://admin-eta-six-83.vercel.app/login", mode: "external", enabled: true },
   { id: "gspace", name: "GSpace", href: "https://g-space-mauve.vercel.app/", mode: "external", enabled: true },
   { id: "studio", name: "InkForge (Markdown Studio)", href: "https://gokulsaraswat.github.io/Markdown-studio/", mode: "external", enabled: true },
 ];

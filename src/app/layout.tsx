@@ -10,11 +10,11 @@ const geistSans = Geist({
 });
 
 export const metadata: Metadata = {
-  title: "Admin",
-  description: "Super admin for the gokulsaraswat platform",
+  title: "G Crew",
+  description: "G Crew — one home for Gokul's apps",
   robots: { index: false, follow: false },
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "Admin", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "G Crew", statusBarStyle: "black-translucent" },
   icons: { apple: "/icons/180" },
 };
 

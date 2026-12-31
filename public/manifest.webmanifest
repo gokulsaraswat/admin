@@ -1,7 +1,7 @@
 {
-  "name": "Super Admin — Gokul's apps",
-  "short_name": "Admin",
-  "description": "Super admin for the gokulsaraswat platform: portfolio, hub, GSpace, InkForge.",
+  "name": "G Crew — Gokul's apps",
+  "short_name": "G Crew",
+  "description": "G Crew: portfolio, G Mobilize, GSpace, InkForge — one login.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

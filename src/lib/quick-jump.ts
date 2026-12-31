@@ -29,7 +29,7 @@ export function buildJumpEntries(
   const entries: JumpEntry[] = platform.map((link) => ({
     id: `platform:${link.href}`,
     label: link.label,
-    hint: "Super Admin",
+    hint: "G Crew",
     href: link.href,
     external: false,
     keywords: "platform home overview account settings access",
@@ -68,7 +68,7 @@ export function buildJumpEntries(
   }
   entries.push({
     id: "live:portfolio-admin",
-    label: "Open Portfolio admin",
+    label: "Open portfolio controls",
     hint: "Live site",
     href: portfolioAdminHref,
     external: true,

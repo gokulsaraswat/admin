@@ -4,7 +4,7 @@ import { loadHubConfig } from "@/features/hub/config/load";
 import { supabaseSqlEditorUrl } from "@/lib/supabase/dashboard";
 import { supabaseEnv } from "@/lib/supabase/env";
 
-export const metadata: Metadata = { title: "G Mobilize config · Admin" };
+export const metadata: Metadata = { title: "G Mobilize config · G Crew" };
 
 export default async function HubConfig() {
   const { canEdit, config, problem, setup, publicUrl, published } = await loadHubConfig();

@@ -38,8 +38,8 @@ export function DecideForm({ request, canGrantAdmin }: DecideFormProps) {
               demotion. Force an explicit choice. Denied re-approval now
               also defaults to the requested role, like pending. */}
           {request.status === "approved" && <option value="" disabled>Choose role…</option>}
-          <option value="member">Member</option>
-          <option value="admin">Admin</option>
+          <option value="member">Employee</option>
+          <option value="admin">Crew lead</option>
         </select>
       ) : (
         <input type="hidden" name="role" value="member" />
