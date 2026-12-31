@@ -55,6 +55,8 @@ No service-role key is used anywhere (`SUPABASE_SERVICE_ROLE_KEY` is unreference
 | `20261125120000_access_requests.sql` | NOT APPLIED | `access_requests_test.sql` |
 | `20261125130000_app_members.sql` | NOT APPLIED | `app_members_test.sql` |
 | `20261125140000_app_converter.sql` | NOT APPLIED | `app_converter_test.sql` |
+| `20261201120000_gspace_clipboard.sql` | NOT APPLIED | none (manual two-user check in the file header) |
+| `20261202120000_gspace_codes_settings.sql` | NOT APPLIED | none yet |
 Plain-language review of each: `docs/SQL-REVIEW.md`.
 
 ## Commands

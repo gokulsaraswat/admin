@@ -7,6 +7,7 @@ Status: open, doing, blocked, done, dropped. Cross-repo: `needs:` waits on, `blo
 ## Bugs
 | ID | Title | Pri | Status | Needs/Blocks | Notes (where, repro, evidence) |
 |---|---|---|---|---|---|
+| ADM-B-004 | Vercel production deployments ERROR: project framework `null` (Other) + Node 26.x, no `vercel.json` in repo | P0 | doing | needs: merge `muse/perfect-state-2026-12-31`, set dashboard Node 24.x, redeploy | Checked 2026-12-31. Fix on that branch: `vercel.json` framework `nextjs` + `npm ci`/`npm run build`, `engines.node` `24.x` (was `>=24 <25`; Vercel ignores `.nvmrc`). Not verified until a redeploy succeeds and the build log shows Node 24.x. |
 
 ## Improvements
 | ID | Title | Pri | Status | Needs/Blocks | Notes |

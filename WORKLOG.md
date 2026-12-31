@@ -2,6 +2,10 @@
 
 Master status of all repos: platform/docs/WORKLOG.md. Update this file after every step.
 
+## 2026-12-31 static audit (branch muse/perfect-state-2026-12-31, not pushed, nothing installed/built/applied)
+- Vercel `admin`: framework `null` + Node 26.x explains ERROR deployments for a Next.js 16 app with no `vercel.json`. Fix committed locally: `vercel.json` (`framework: nextjs`, `npm ci`, `npm run build`), `engines.node` `24.x`; README/FEATURES/BACKLOG (ADM-B-004) synced. Next: Gokul merges, sets dashboard Node 24.x, redeploys, checks build log + login.
+- Migrations: only `20261031120000_roles_permissions.sql` is APPLIED; the other 6 are NOT APPLIED (see docs/FEATURES.md). Portfolio sections stay empty states until platform config portfolio schemas are released (source exists, next minor, NOT released), admin portfolio migrations are written/applied, and data is migrated.
+
 ## Upgrade program (2026-11-25, phases A-C; REPO-UPGRADE-AGENT-RULES at the workspace root)
 - Phase A: `docs/FEATURES.md` = every route, page, server action, RPC/table call with the role needed (UI check vs database check) and how to verify, plus the baseline: `npm ci` 48 s (0 vulnerabilities), build cold 23.7 s / warm 18-20 s, lint 0 problems, `tsc --noEmit` 0 errors, SQL tests 5/5 in local PGlite (in-memory, no network), per-route client JS 172.8-207.7 KB gzip (shared 167.3 KB; `/hub/config` alone loads the editor + zod). ARCHITECTURE/CONTRACTS: hub config editor + Storage rule were described as "not built" / "super admins only" (stale), fixed.
 - Kit fixes (approved): CLAUDE.md tracking-file rule no longer tells agents to write PRIVATE-* or WORKLOG-PROJECT.md into the repo; `docs/master/`, `docs/project/` and `WORKLOG-PROJECT.md` (stale copies of platform/docs, byte-identical or dated snapshots) replaced by one pointer `docs/PLATFORM-DOCS.md`. `docs/ARCHITECTURE.md` already existed (kit fix 3 not needed).
