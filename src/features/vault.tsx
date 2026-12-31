@@ -21,15 +21,18 @@ export function Vault() {
   const save = (next: Item[]) => { setItems(next); try { localStorage.setItem(KEY, JSON.stringify(next)); } catch {} };
   const add = () => {
     if (!title.trim()) { setMsg("Give it a title first."); return; }
-    if (url && !/^https:\/\//.test(url)) { setMsg("Link must start with https://"); return; }
-    save([{ id: Date.now().toString(36), kind, title: title.trim(), url: url.trim(), note: "" }, ...items]);
+    // Pasted links often carry a leading space: judge the trimmed link.
+    if (url.trim() && !/^https:\/\//.test(url.trim())) { setMsg("Link must start with https://"); return; }
+    save([{ id: Date.now().toString(36), kind, title: title.trim().slice(0, 200), url: url.trim(), note: "" }, ...items]);
     setTitle(""); setUrl(""); setMsg("Saved on this device. Export a backup below.");
   };
   const backup = () => {
     const data = { progress, exportedAt: new Date().toISOString(), vault: items, prefs: (() => { try { return JSON.parse(localStorage.getItem("admin-prefs") || "{}"); } catch { return {}; } })() };
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
-    a.download = "gcrew-backup.json"; a.click(); URL.revokeObjectURL(a.href);
+    a.download = "gcrew-backup.json"; a.click();
+    // Revoking in the same tick can cancel the download before it starts.
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   };
   const restore = async (file: File) => {
     try {
@@ -55,8 +58,8 @@ export function Vault() {
           ))}
         </div>
         <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-          <input aria-label="Title" placeholder="Title — e.g. Resume 2027" value={title} onChange={(e)=>setTitle(e.target.value)} className="min-h-11 w-full min-w-0 rounded-full bg-accent/50 px-4" />
-          <input aria-label="Link" placeholder="https:// link (Drive, demo…)" value={url} onChange={(e)=>setUrl(e.target.value)} className="min-h-11 w-full min-w-0 rounded-full bg-accent/50 px-4" />
+          <input aria-label="Title" placeholder="Title — e.g. Resume 2027" value={title} maxLength={200} onChange={(e)=>setTitle(e.target.value)} onKeyDown={(e)=>{if(e.key==="Enter")add();}} className="min-h-11 w-full min-w-0 rounded-full bg-accent/50 px-4" />
+          <input aria-label="Link" placeholder="https:// link (Drive, demo…)" value={url} inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} onChange={(e)=>setUrl(e.target.value)} onKeyDown={(e)=>{if(e.key==="Enter")add();}} className="min-h-11 w-full min-w-0 rounded-full bg-accent/50 px-4" />
           <button type="button" onClick={add} className="min-h-11 rounded-full bg-primary px-5 font-semibold text-primary-foreground">Add</button>
         </div>
         {msg && <p role="status" className="mt-2 text-sm text-muted-foreground">{msg}</p>}

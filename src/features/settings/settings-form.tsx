@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { matchesSearch } from "@/lib/overview";
 import { applyPrefs, DEFAULT_PREFS, parsePrefs, readPrefs, subscribePrefs, type Prefs } from "@/lib/prefs";
 
@@ -142,13 +142,28 @@ export function SettingsForm() {
   const [transferMsg, setTransferMsg] = useState<string | null>(null);
   const [noticeMsg, setNoticeMsg] = useState<string | null>(null);
 
+  // Mirror of the latest prefs: the async notifications flow resolves
+  // after the permission prompt, and spreading the prefs captured at tap
+  // time silently reverted any setting changed while the prompt was up.
+  const prefsRef = useRef(prefs);
+  const searchRef = useRef<HTMLInputElement>(null);
+  useEffect(() => { prefsRef.current = prefs; }, [prefs]);
   useEffect(() => {
-    setPrefs(readPrefs());
-    return subscribePrefs(setPrefs);
+    const initial = readPrefs();
+    prefsRef.current = initial;
+    setPrefs(initial);
+    return subscribePrefs((next) => { prefsRef.current = next; setPrefs(next); });
   }, []);
+  // An armed reset left open must not fire on a stray tap minutes later.
+  useEffect(() => {
+    if (!confirmingReset) return;
+    const timer = setTimeout(() => setConfirmingReset(false), 5000);
+    return () => clearTimeout(timer);
+  }, [confirmingReset]);
 
   const update = (patch: Partial<Prefs>) => {
-    const next = { ...prefs, ...patch };
+    const next = { ...prefsRef.current, ...patch };
+    prefsRef.current = next;
     setPrefs(next);
     applyPrefs(next);
   };
@@ -207,6 +222,7 @@ export function SettingsForm() {
           </svg>
         </span>
         <input
+          ref={searchRef}
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -221,7 +237,7 @@ export function SettingsForm() {
           className="min-h-11 min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
         />
         {query && (
-          <button type="button" aria-label="Clear settings search" className="grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => setQuery("")}>
+          <button type="button" aria-label="Clear settings search" className="grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground" onClick={() => { setQuery(""); searchRef.current?.focus(); }}>
             <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
               <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
             </svg>
@@ -231,7 +247,7 @@ export function SettingsForm() {
       {!anyVisible && (
         <div className="border-b border-border py-6 text-center">
           <p className="font-medium">No settings match “{query}”</p>
-          <button type="button" className="mt-2 min-h-11 rounded-full bg-accent/70 px-5 text-sm font-medium hover:bg-accent" onClick={() => setQuery("")}>
+          <button type="button" className="mt-2 min-h-11 rounded-full bg-accent/70 px-5 text-sm font-medium hover:bg-accent" onClick={() => { setQuery(""); searchRef.current?.focus(); }}>
             Clear search
           </button>
         </div>
@@ -431,7 +447,9 @@ export function SettingsForm() {
               try {
                 const parsed: unknown = JSON.parse(importText);
                 if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("not an object");
-                update(parsePrefs(parsed));
+                // Merge over current: a partial paste ({"theme":"light"})
+                // must not silently reset every unspecified setting.
+                update(parsePrefs({ ...prefsRef.current, ...(parsed as Record<string, unknown>) }));
                 setImportText("");
                 setTransferMsg("Settings applied on this device.");
               } catch {

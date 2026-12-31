@@ -71,6 +71,7 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
   const [voiceMsg, setVoiceMsg] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const voiceRec = useRef<{ stop?: () => void } | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -145,7 +146,9 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
       if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
       if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
       const app = quickOpenApp(visibleRef.current, event.key);
-      if (!app) return;
+      // An app with no crew area and no live site opens nothing: do not
+      // swallow the key or count a phantom open.
+      if (!app || (!app.ready && !app.liveUrl)) return;
       event.preventDefault();
       countOpen(app.id);
       if (app.ready) window.location.assign(`/${app.id}`);
@@ -251,6 +254,8 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
                 } catch {
                   /* already cleared on screen */
                 }
+                // Clear unmounts with the row: land on search, not <body>.
+                searchRef.current?.focus({ preventScroll: true });
               }}
             >
               Clear
@@ -327,14 +332,15 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
             <Icon d={paths.clear} />
           </button>
         )}
-        <button type="button" aria-label={listening ? "Listening… tap again after speaking" : "Voice search"} aria-pressed={listening} title="Voice search" className={`${iconBtn} ${listening ? "bg-primary text-primary-foreground" : ""}`} onClick={() => {
-          if (listening) return;
+        <button type="button" aria-label={listening ? "Listening… tap to stop" : "Voice search"} aria-pressed={listening} title="Voice search" className={`${iconBtn} ${listening ? "bg-primary text-primary-foreground" : ""}`} onClick={() => {
+          // Tap again stops listening (the label always promised it).
+          if (listening) { try { voiceRec.current?.stop?.(); } catch {} setListening(false); setVoiceMsg(null); return; }
           const Rec = (window as unknown as { webkitSpeechRecognition?: new () => { lang: string; onresult: ((e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null; start: () => void }; SpeechRecognition?: new () => { lang: string; onresult: ((e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null; start: () => void } }).SpeechRecognition ?? (window as unknown as { webkitSpeechRecognition?: new () => { lang: string; onresult: ((e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null; start: () => void } }).webkitSpeechRecognition;
           if (!Rec) { setVoiceMsg("Voice search is not supported in this browser — type to search apps."); searchRef.current?.focus(); return; }
-          const rec = new Rec(); rec.lang = document.documentElement.lang || "en-IN";
+          const rec = new Rec(); voiceRec.current = rec as { stop?: () => void }; rec.lang = document.documentElement.lang || "en-IN";
           rec.onresult = (e) => { setVoiceMsg(null); setQuery(e.results[0][0].transcript.slice(0, 100)); };
           rec.onerror = () => { setListening(false); setVoiceMsg("Voice search unavailable — type to search apps."); searchRef.current?.focus(); };
-          rec.onend = () => setListening(false);
+          rec.onend = () => { voiceRec.current = null; setListening(false); };
           try { setListening(true); setVoiceMsg("Listening… say an app name."); rec.start(); } catch { setListening(false); setVoiceMsg("Voice search unavailable — type to search apps."); searchRef.current?.focus(); }
         }}>🎙</button>
         <button type="button" aria-label="Copy all live app links" title="Copy all live app links" className={iconBtn} onClick={() => void onCopy("all", copyLinksText(apps))}>

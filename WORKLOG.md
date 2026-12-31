@@ -1,5 +1,7 @@
 # WORKLOG: admin
 
+## 2027-01-01: human-eye go-through x3 (main, NO deploy)
+- Settings: async Notifications grant no longer reverts settings changed during the permission prompt (prefsRef); partial settings import merges instead of resetting the rest; armed reset disarms after 5s; clear-search keeps focus. Overview: voice tap-again stops listening; Continue Clear lands focus on search; number key on a not-ready/no-live app no longer counts a phantom open. Vault: pasted link with leading space saves, Enter adds, title capped at add, backup download revoke delayed. SW v18. Tests 84/84.
 ## 2027-01-01: human-eye go-through x2 (main)
 - Settings actually work: Notifications (default off) now requests browser permission on turn-on, reverts with reason if blocked/unsupported, confirms via SW notification; SW v15 notificationclick focuses/opens G Crew. Analytics counts app opens anonymously on-device only (off clears); Social sync state shows in Vault sync row; accent names searchable in Settings.
 - Voice search answers unsupported/error + listening state (was silent); overview empty/count honour hideNotReady (was blank list / wrong count); login one shared email for password + sign-in-link forms + Caps Lock warning; Vault GSpace first, backup restore applies settings live.
