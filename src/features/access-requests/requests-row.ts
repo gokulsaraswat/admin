@@ -1,6 +1,13 @@
 import type { AccessRequest } from "./types";
 
 const statusOrder: Record<AccessRequest["status"], number> = { pending: 0, denied: 1, approved: 2 };
+/** Known app ids — mirrors `@gokulsaraswat/config` `appIds` and the
+ *  `access_requests.app` DB check. Kept local (type-only import above) so
+ *  this module stays pure for plain-node tests without node_modules; the
+ *  Record type makes TypeScript fail here if the AppId union ever grows. */
+const knownApps: Record<AccessRequest["app"], true> = {
+  hub: true, admin: true, portfolio: true, gspace: true, studio: true, gym: true, converter: true,
+};
 /** Page cap: the table renders phone + desktop lists, so unbounded rows would
  *  double-render thousands of forms. Newest first from the database. */
 export const ACCESS_REQUESTS_CAP = 200;
@@ -18,11 +25,9 @@ const isRequest = (row: unknown): row is AccessRequest => {
     // bloat the table, so such rows are skipped like any other malformed row.
     (r.name === null || r.name === undefined || typeof r.name === "string") &&
     typeof r.app === "string" &&
-    r.app.trim() !== "" &&
-    r.app.length <= 64 &&
+    Object.hasOwn(knownApps, r.app) &&
     (r.status === "pending" || r.status === "approved" || r.status === "denied") &&
-    typeof r.requested_role === "string" &&
-    r.requested_role.length <= 32 &&
+    (r.requested_role === "member" || r.requested_role === "admin") &&
     typeof r.created_at === "string" &&
     !Number.isNaN(Date.parse(r.created_at))
   );
@@ -37,14 +42,14 @@ const isRequest = (row: unknown): row is AccessRequest => {
 export function toAccessRequests(data: readonly unknown[] | null | undefined): { requests: AccessRequest[]; capped: boolean } {
   const raw = data ?? [];
   const seen = new Set<string>();
-  // Name/email/app are requester-controlled text rendered to admins:
+  // Name/email are requester-controlled text rendered to admins:
   // bidi overrides could visually spoof who is being approved.
+  // (`app` needs no cleaning: isRequest only admits known app ids.)
   const clean = (v: string) => v.replace(/[\u0000-\u001f\u007f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, " ").replace(/\s+/g, " ").trim();
   const rows = raw.filter(isRequest).filter((r) => (seen.has(r.id) ? false : (seen.add(r.id), true)))
     .map((r) => ({
       ...r,
       email: clean(r.email),
-      app: clean(r.app),
       name: typeof r.name === "string" ? [...clean(r.name)].slice(0, 200).join("") || null : r.name,
     }));
   return {

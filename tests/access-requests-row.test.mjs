@@ -43,3 +43,12 @@ test("blank email/app rows are skipped instead of rendering empty cells", () => 
   const { requests } = toAccessRequests([row(1, { email: "  " }), row(2, { app: "" }), row(3)]);
   assert.deepEqual(requests.map((r) => r.id), ["id-3"]);
 });
+
+test("unknown app / requested_role rows are skipped, every known app kept", () => {
+  const { requests } = toAccessRequests([
+    row(1, { app: "converter" }), row(2, { app: "evil\u202eapp" }),
+    row(3, { app: "constructor" }), row(4, { requested_role: "super_admin" }),
+    row(5, { app: "gym", requested_role: "admin" }),
+  ]);
+  assert.deepEqual(requests.map((r) => r.id), ["id-1", "id-5"]);
+});
