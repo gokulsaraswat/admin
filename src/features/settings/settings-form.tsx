@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { applyPrefs, DEFAULT_PREFS, readPrefs, type Prefs } from "@/lib/prefs";
 
 const row = "flex flex-wrap items-center justify-between gap-3 px-4 py-3";
-const select = "h-10 rounded-md border border-input bg-background px-2 text-sm";
+const select = "min-h-11 sm:h-10 rounded-md border border-input bg-background px-2 text-sm";
 
 export function SettingsForm() {
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
@@ -46,6 +46,7 @@ export function SettingsForm() {
           <span className="block text-sm text-muted-foreground">Larger text everywhere in the admin.</span>
         </span>
         <select className={select} value={prefs.textSize} onChange={(e) => update({ textSize: e.target.value as Prefs["textSize"] })}>
+          <option value="small">Small</option>
           <option value="normal">Normal</option>
           <option value="large">Large</option>
         </select>
@@ -62,6 +63,20 @@ export function SettingsForm() {
           onChange={(e) => update({ hideNotReady: e.target.checked })}
         />
       </label>
+      <label className={row}>
+        <span>
+          <span className="block font-medium">Reduce motion</span>
+          <span className="block text-sm text-muted-foreground">Calm transitions everywhere in the admin.</span>
+        </span>
+        <input type="checkbox" className="size-5 accent-primary" checked={prefs.reduceMotion} onChange={(e) => update({ reduceMotion: e.target.checked })} />
+      </label>
+      <label className={row}>
+        <span>
+          <span className="block font-medium">Glass navigation</span>
+          <span className="block text-sm text-muted-foreground">Blurred nav/overlays; off = solid surfaces.</span>
+        </span>
+        <input type="checkbox" className="size-5 accent-primary" checked={prefs.glass} onChange={(e) => update({ glass: e.target.checked })} />
+      </label>
       <div className={row}>
         <span>
           <span className="block font-medium">Reset</span>
@@ -69,7 +84,7 @@ export function SettingsForm() {
         </span>
         <button
           type="button"
-          className="h-10 rounded-md border border-border px-4 text-sm font-medium hover:bg-accent"
+          className="min-h-11 sm:h-10 rounded-md border border-border px-4 text-sm font-medium hover:bg-accent"
           onClick={() => update(DEFAULT_PREFS)}
         >
           Reset settings

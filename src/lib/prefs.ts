@@ -2,11 +2,13 @@
 export interface Prefs {
   theme: "system" | "light" | "dark";
   density: "comfortable" | "compact";
-  textSize: "normal" | "large";
+  textSize: "small" | "normal" | "large";
   hideNotReady: boolean;
+  reduceMotion: boolean;
+  glass: boolean;
 }
 
-export const DEFAULT_PREFS: Prefs = { theme: "dark", density: "comfortable", textSize: "normal", hideNotReady: false };
+export const DEFAULT_PREFS: Prefs = { theme: "dark", density: "comfortable", textSize: "normal", hideNotReady: false, reduceMotion: false, glass: true };
 export const PREFS_KEY = "admin-prefs";
 
 export function readPrefs(): Prefs {
@@ -17,8 +19,10 @@ export function readPrefs(): Prefs {
     return {
       theme: parsed.theme === "light" || parsed.theme === "dark" ? parsed.theme : "system",
       density: parsed.density === "compact" ? "compact" : "comfortable",
-      textSize: parsed.textSize === "large" ? "large" : "normal",
+      textSize: parsed.textSize === "large" || parsed.textSize === "small" ? parsed.textSize : "normal",
       hideNotReady: parsed.hideNotReady === true,
+      reduceMotion: parsed.reduceMotion === true,
+      glass: parsed.glass !== false,
     };
   } catch {
     return DEFAULT_PREFS;
@@ -31,6 +35,8 @@ export function applyPrefs(prefs: Prefs) {
   root.classList.toggle("dark", dark);
   root.dataset.density = prefs.density;
   root.dataset.textSize = prefs.textSize;
+  root.dataset.reduceMotion = prefs.reduceMotion ? "true" : "false";
+  root.dataset.glass = prefs.glass ? "on" : "off";
   try {
     localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
     localStorage.setItem("theme", dark ? "dark" : "light");
