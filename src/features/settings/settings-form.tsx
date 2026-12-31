@@ -263,6 +263,22 @@ export function SettingsForm() {
           {[["auto","Auto (detect)"],["en","English"],["hi","हिन्दी Hindi"],["bn","বাংলা Bengali"],["ta","தமிழ் Tamil"],["te","తెలుగు Telugu"],["mr","मराठी Marathi"],["gu","ગુજરાતી Gujarati"],["kn","ಕನ್ನಡ Kannada"],["ml","മലയാളം Malayalam"],["pa","ਪੰਜਾਬੀ Punjabi"],["ur","اردو Urdu"],["or","ଓଡ଼ିଆ Odia"],["as","অসমীয়া Assamese"],["es","Español"],["fr","Français"],["de","Deutsch"],["pt","Português"],["ja","日本語"],["zh","中文"],["ar","العربية"],["ru","Русский"]].map(([v,l]) => <option key={v} value={v}>{l}</option>)}
         </select>
       </div>
+      <div className={rowClass("font font cursor transition error offline")}>
+        <span><Title icon="motion">Font</Title><span data-description className="mt-1 block text-sm text-muted-foreground">How text feels everywhere.</span></span>
+        <Chips label="Font" value={prefs.fontFamily} options={[{ value: "system", label: "System" },{ value: "rounded", label: "Rounded" },{ value: "serif", label: "Serif" },{ value: "mono", label: "Mono" }]} onChange={(fontFamily) => update({ fontFamily })} />
+      </div>
+      <div className={rowClass("cursor font cursor transition error offline")}>
+        <span><Title icon="motion">Cursor</Title><span data-description className="mt-1 block text-sm text-muted-foreground">Mouse pointer style (laptop).</span></span>
+        <Chips label="Cursor" value={prefs.cursorStyle} options={[{ value: "auto", label: "Auto" },{ value: "pointer", label: "Pointer" },{ value: "grab", label: "Grab" }]} onChange={(cursorStyle) => update({ cursorStyle })} />
+      </div>
+      <div className={rowClass("transitions font cursor transition error offline")}>
+        <span><Title icon="motion">Transitions</Title><span data-description className="mt-1 block text-sm text-muted-foreground">Page and button motion feel.</span></span>
+        <Chips label="Transitions" value={prefs.transitionStyle} options={[{ value: "spring", label: "Spring" },{ value: "smooth", label: "Smooth" },{ value: "fade", label: "Fade" },{ value: "none", label: "None" }]} onChange={(transitionStyle) => update({ transitionStyle })} />
+      </div>
+      <div className={rowClass("error / offline screen font cursor transition error offline")}>
+        <span><Title icon="motion">Error / offline screen</Title><span data-description className="mt-1 block text-sm text-muted-foreground">Crazy full-screen party, or calm.</span></span>
+        <Chips label="Error / offline screen" value={prefs.errorStyle} options={[{ value: "crazy", label: "Crazy" },{ value: "calm", label: "Calm" }]} onChange={(errorStyle) => update({ errorStyle })} />
+      </div>
       <div className={rowClass("contrast high")}>
         <span>
           <Title icon="contrast">Contrast</Title>

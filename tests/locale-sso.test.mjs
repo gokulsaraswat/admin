@@ -26,4 +26,7 @@ test("prefs: 12 accents, language, social/analytics on, notify off", () => {
   assert.equal(parsePrefs({}).socialSync, true);
   assert.equal(parsePrefs({}).analytics, true);
   assert.equal(parsePrefs({}).notifications, false);
+  assert.equal(parsePrefs({fontFamily:"serif",cursorStyle:"grab",transitionStyle:"fade",errorStyle:"calm"}).errorStyle, "calm");
+  assert.equal(parsePrefs({fontFamily:"comic"}).fontFamily, "system");
+  assert.equal(parsePrefs({}).errorStyle, "crazy");
 });

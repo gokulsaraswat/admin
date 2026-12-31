@@ -68,7 +68,7 @@ export default function LoginPage({ searchParams }: { searchParams: Promise<{ ne
             <Suspense>
               <LoginForms searchParams={searchParams} />
             </Suspense>
-            <p className="mt-6 text-xs text-muted-foreground">Everyone is welcome. Crew tools unlock when the Boss or a crew lead adds you.</p>
+            <p className="mt-6 text-xs text-muted-foreground">Visitors get everything public, saved items and progress on this device. Crew tools unlock when the Boss or a crew lead adds you.</p>
           </>
         ) : (
           <NotConnected />

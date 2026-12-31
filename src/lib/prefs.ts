@@ -25,9 +25,13 @@ export interface Prefs {
   language: string;
   socialSync: boolean;
   analytics: boolean;
+  fontFamily: "system" | "rounded" | "serif" | "mono";
+  cursorStyle: "auto" | "pointer" | "grab";
+  transitionStyle: "smooth" | "spring" | "fade" | "none";
+  errorStyle: "crazy" | "calm";
 }
 
-export const DEFAULT_PREFS: Prefs = { theme: "dark", density: "comfortable", textSize: "normal", hideNotReady: false, reduceMotion: false, glass: true, accent: "green", contrast: "normal", hideInstall: false, hideQuickJump: false, quickJumpNewTab: true, overviewLayout: "list", hideDescriptions: false, hideLiveStatus: false, hideContinue: false, hideStatusSummary: false, slashSearch: true, numberKeys: true, hideOverviewFilters: false, overviewSort: "default", ambientGlow: true, notifications: false, language: "auto", socialSync: true, analytics: true };
+export const DEFAULT_PREFS: Prefs = { theme: "dark", density: "comfortable", textSize: "normal", hideNotReady: false, reduceMotion: false, glass: true, accent: "green", contrast: "normal", hideInstall: false, hideQuickJump: false, quickJumpNewTab: true, overviewLayout: "list", hideDescriptions: false, hideLiveStatus: false, hideContinue: false, hideStatusSummary: false, slashSearch: true, numberKeys: true, hideOverviewFilters: false, overviewSort: "default", ambientGlow: true, notifications: false, language: "auto", socialSync: true, analytics: true, fontFamily: "system", cursorStyle: "auto", transitionStyle: "spring", errorStyle: "crazy" };
 export const PREFS_KEY = "admin-prefs";
 
 /** Validate an unknown value (stored/imported JSON) into prefs; junk fields fall back, never throw. */
@@ -60,6 +64,10 @@ export function parsePrefs(value: unknown): Prefs {
     language: typeof parsed.language === "string" && /^[a-z]{2,3}$/.test(parsed.language) || parsed.language === "auto" ? parsed.language : "auto",
     socialSync: parsed.socialSync !== false,
     analytics: parsed.analytics !== false,
+    fontFamily: parsed.fontFamily === "rounded" || parsed.fontFamily === "serif" || parsed.fontFamily === "mono" ? parsed.fontFamily : "system",
+    cursorStyle: parsed.cursorStyle === "pointer" || parsed.cursorStyle === "grab" ? parsed.cursorStyle : "auto",
+    transitionStyle: parsed.transitionStyle === "smooth" || parsed.transitionStyle === "fade" || parsed.transitionStyle === "none" ? parsed.transitionStyle : "spring",
+    errorStyle: parsed.errorStyle === "calm" ? "calm" : "crazy",
   };
 }
 
@@ -124,6 +132,10 @@ export function applyPrefs(prefs: Prefs, persist = true) {
   root.dataset.ambientGlow = prefs.ambientGlow ? "on" : "off";
   root.dataset.notifications = prefs.notifications ? "on" : "off";
   root.dataset.language = prefs.language;
+  root.dataset.fontFamily = prefs.fontFamily;
+  root.dataset.cursorStyle = prefs.cursorStyle;
+  root.dataset.transitionStyle = prefs.transitionStyle;
+  root.dataset.errorStyle = prefs.errorStyle;
   document.documentElement.lang = prefs.language === "auto" ? (navigator.language || "en").slice(0, 2) : prefs.language;
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (meta) meta.content = prefs.contrast === "high" ? (dark ? "#000000" : "#ffffff") : dark ? "#0d1512" : "#f4f8f5";

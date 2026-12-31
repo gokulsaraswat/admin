@@ -1,0 +1,14 @@
+# Ft self-questions — best answers, implemented
+- Q: Scroll progress bar? A: No (Ft). Glass back-to-top only.
+- Q: Crazy animation default? A: On, but only hold 2.5s touch / hover 2s mouse; scroll cancels; reduce-motion calms.
+- Q: Notifications? A: Off default, minimal opt-in.
+- Q: Who is Boss? A: Email-defined (BOSS_EMAILS); Boss makes crew leads, leads add members, nobody grants Boss.
+- Q: Visitor benefits? A: Public everything + saved/progress on device; crew tools after grant.
+- Q: Language detect? A: Browser first, IP-country suggestion (/api/locale, nothing stored), manual override, Indian + major.
+- Q: Themes? A: 12 accents + dark/light/system + high-contrast pure.
+- Q: Backup? A: Manual one-file export/import (vault+progress+settings) until cloud sync.
+- Q: ONE login? A: G Crew SSO home, link GitHub/Google/email to one account, same account every app.
+- Q: Error/offline? A: Crazy full-screen default, Calm in Settings, reduce-motion calms.
+- Q: Loading? A: Blurred skeleton + GS mark.
+- Q: Voice search? A: Mic in search, device language, graceful focus fallback.
+- Q: SEO/AEO? A: Queued after sync (Ft said later); titles/meta already present.

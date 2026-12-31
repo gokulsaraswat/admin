@@ -312,6 +312,13 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
             <Icon d={paths.clear} />
           </button>
         )}
+        <button type="button" aria-label="Voice search" title="Voice search" className={iconBtn} onClick={() => {
+          const Rec = (window as unknown as { webkitSpeechRecognition?: new () => { lang: string; onresult: ((e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null; start: () => void }; SpeechRecognition?: new () => { lang: string; onresult: ((e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null; start: () => void } }).SpeechRecognition ?? (window as unknown as { webkitSpeechRecognition?: new () => { lang: string; onresult: ((e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null; start: () => void } }).webkitSpeechRecognition;
+          if (!Rec) { searchRef.current?.focus(); return; }
+          const rec = new Rec(); rec.lang = document.documentElement.lang || "en-IN";
+          rec.onresult = (e) => setQuery(e.results[0][0].transcript);
+          try { rec.start(); } catch { searchRef.current?.focus(); }
+        }}>🎙</button>
         <button type="button" aria-label="Copy all live app links" title="Copy all live app links" className={iconBtn} onClick={() => void onCopy("all", copyLinksText(apps))}>
           <Icon d={copied === "all" ? paths.check : paths.copy} />
         </button>

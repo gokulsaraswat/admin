@@ -11,8 +11,9 @@ const load = (): Item[] => { try { const v = JSON.parse(localStorage.getItem(KEY
 export function Vault() {
   const [items, setItems] = useState<Item[]>([]);
   const [kind, setKind] = useState<Kind>("resume");
+  const [progress, setProgress] = useState(0);
   const [title, setTitle] = useState(""); const [url, setUrl] = useState(""); const [msg, setMsg] = useState("");
-  useEffect(() => setItems(load()), []);
+  useEffect(() => { setItems(load()); try { setProgress(Math.min(100, Math.max(0, Number(localStorage.getItem("gcrew-progress") || 0) || 0))); } catch {} }, []);
   const save = (next: Item[]) => { setItems(next); try { localStorage.setItem(KEY, JSON.stringify(next)); } catch {} };
   const add = () => {
     if (!title.trim()) { setMsg("Give it a title first."); return; }
@@ -21,7 +22,7 @@ export function Vault() {
     setTitle(""); setUrl(""); setMsg("Saved on this device. Export a backup below.");
   };
   const backup = () => {
-    const data = { exportedAt: new Date().toISOString(), vault: items, prefs: (() => { try { return JSON.parse(localStorage.getItem("admin-prefs") || "{}"); } catch { return {}; } })() };
+    const data = { progress, exportedAt: new Date().toISOString(), vault: items, prefs: (() => { try { return JSON.parse(localStorage.getItem("admin-prefs") || "{}"); } catch { return {}; } })() };
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
     a.download = "gcrew-backup.json"; a.click(); URL.revokeObjectURL(a.href);
@@ -61,6 +62,15 @@ export function Vault() {
         </ul>
       </section>
       <section>
+        <h2 className="font-semibold">Progress saved</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Your learning / build progress, saved on this device and included in backups. Visitors keep progress too — sign-in syncs it later.</p>
+        <div className="mt-3 flex items-center gap-3">
+          <input aria-label="Progress percent" type="range" min={0} max={100} value={progress} onChange={(e)=>{const v=Number(e.target.value); setProgress(v); try{localStorage.setItem("gcrew-progress",String(v));}catch{}}} className="min-h-11 flex-1 accent-[var(--primary)]" />
+          <span className="w-14 text-right font-bold">{progress}%</span>
+        </div>
+        <div className="h-3 overflow-hidden rounded-full bg-accent"><div className="h-full rounded-full bg-primary transition-all duration-500" style={{width:`${progress}%`}} /></div>
+      </section>
+      <section>
         <h2 className="font-semibold">Manual backup</h2>
         <p className="mt-1 text-sm text-muted-foreground">One file with your vault + settings. Keep it anywhere safe.</p>
         <div className="mt-3 flex flex-wrap gap-2">
@@ -69,6 +79,16 @@ export function Vault() {
             <input type="file" accept="application/json" className="sr-only" onChange={(e)=>{const f=e.target.files?.[0]; if(f) void restore(f);}} />
           </label>
         </div>
+      </section>
+      <section>
+        <h2 className="font-semibold">Print & shortcuts</h2>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" onClick={() => window.print()} className="min-h-11 rounded-full bg-accent/70 px-5 font-medium">Print / PDF</button>
+        </div>
+        <ul className="mt-3 grid gap-1 text-sm text-muted-foreground">
+          <li><kbd>/</kbd> search apps · <kbd>1–9</kbd> open app · <kbd>Ctrl/⌘ K</kbd> quick jump · <kbd>Esc</kbd> clear / close</li>
+          <li>Hold a tile 2.5s (touch) or hover 2s (mouse) for the crazy party — scrolling never triggers it.</li>
+        </ul>
       </section>
       <section>
         <h2 className="font-semibold">Sync everywhere</h2>
