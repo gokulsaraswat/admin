@@ -137,6 +137,7 @@ export function applyPrefs(prefs: Prefs, persist = true) {
   root.dataset.transitionStyle = prefs.transitionStyle;
   root.dataset.errorStyle = prefs.errorStyle;
   document.documentElement.lang = prefs.language === "auto" ? (navigator.language || "en").slice(0, 2) : prefs.language;
+  document.documentElement.dir = prefs.language === "ar" || prefs.language === "ur" ? "rtl" : "ltr";
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (meta) meta.content = prefs.contrast === "high" ? (dark ? "#000000" : "#ffffff") : dark ? "#0d1512" : "#f4f8f5";
   try {

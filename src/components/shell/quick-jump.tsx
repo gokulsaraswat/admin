@@ -151,10 +151,16 @@ export function QuickJump({ entries }: { entries: readonly JumpEntry[] }) {
       close();
     } else if (event.key === "ArrowDown") {
       event.preventDefault();
-      setActive((value) => Math.min(value + 1, Math.max(results.length - 1, 0)));
+      setActive((value) => (results.length ? (value + 1) % results.length : 0));
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
-      setActive((value) => Math.max(value - 1, 0));
+      setActive((value) => (results.length ? (value - 1 + results.length) % results.length : 0));
+    } else if (event.key === "PageDown") {
+      event.preventDefault();
+      setActive((value) => Math.min(value + 8, Math.max(results.length - 1, 0)));
+    } else if (event.key === "PageUp") {
+      event.preventDefault();
+      setActive((value) => Math.max(value - 8, 0));
     } else if (event.key === "Home") {
       event.preventDefault();
       setActive(0);

@@ -83,3 +83,17 @@ test("supabase env: http on [::1] connects like localhost/127.0.0.1 (oauth-origi
     { url: "http://[::1]:54321", anonKey: "k" },
   );
 });
+
+test("pre-paint: font/cursor/transition/error/language survive reload, junk cannot", () => {
+  const ok = runThemeScript({ theme: "dark", fontFamily: "serif", cursorStyle: "grab", transitionStyle: "none", errorStyle: "calm", notifications: true, language: "ar" });
+  assert.equal(ok.dataset.fontFamily, "serif");
+  assert.equal(ok.dataset.cursorStyle, "grab");
+  assert.equal(ok.dataset.transitionStyle, "none");
+  assert.equal(ok.dataset.errorStyle, "calm");
+  assert.equal(ok.dataset.notifications, "on");
+  assert.equal(ok.dataset.language, "ar");
+  const junk = runThemeScript({ theme: "dark", fontFamily: "comic", cursorStyle: "x", transitionStyle: "x", errorStyle: "x", language: "x\" onload=\"y" });
+  assert.equal(junk.dataset.fontFamily, undefined);
+  assert.equal(junk.dataset.errorStyle, undefined);
+  assert.equal(junk.dataset.language, undefined);
+});

@@ -68,3 +68,14 @@ test("centred screens do not clip their top on short viewports", () => {
     assert.doesNotMatch(src, /items-center justify-center/, path);
   }
 });
+
+test("offline screen honours font/error/language settings, SW bumped", async () => {
+  const { readFileSync } = await import("node:fs");
+  const offline = readFileSync(new URL("../public/offline.html", import.meta.url), "utf8");
+  assert.match(offline, /data-error-style="calm"/);
+  assert.match(offline, /data-font-family="serif"/);
+  assert.match(offline, /prefers-reduced-motion: reduce/);
+  assert.match(read("../public/sw.js"), /super-admin-v12/);
+  assert.match(read("../src/components/shell/quick-jump.tsx"), /PageDown/);
+  assert.match(read("../src/lib/prefs.ts"), /dir = prefs\.language === "ar"/);
+});
