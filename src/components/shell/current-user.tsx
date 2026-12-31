@@ -27,7 +27,7 @@ export function CurrentUser({ email, superAdmin, accountLink = true }: CurrentUs
         </span>
       )}
       <form action={signOut} className="shrink-0">
-        <button type="submit" className="h-8 rounded-md px-2 hover:bg-sidebar-accent">
+        <button type="submit" className="min-h-10 rounded-md px-2 hover:bg-sidebar-accent">
           Sign out
         </button>
       </form>

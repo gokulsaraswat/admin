@@ -6,6 +6,7 @@ import { useRef } from "react";
 import { AppMark } from "@/components/app-mark";
 import type { AppMeta } from "@/lib/apps";
 import type { NavItem } from "@/lib/platform-nav";
+import { signOut } from "@/app/login/actions";
 
 const row = "flex h-11 items-center gap-3 rounded-md px-3 hover:bg-accent aria-[current=page]:bg-accent aria-[current=page]:font-medium";
 
@@ -27,11 +28,11 @@ export function MobileMenu({ apps, platformLinks = [] }: MobileMenuProps) {
 
   return (
     <details ref={menu} className="relative">
-      <summary className="flex h-8 cursor-pointer list-none items-center gap-2 rounded-md px-2 font-semibold hover:bg-accent [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-md px-2 font-semibold hover:bg-accent [&::-webkit-details-marker]:hidden">
         {current ? <AppMark app={current.id} letter={current.mark} size="sm" /> : <AppMark app="platform" letter="G" size="sm" />}
         {title} <span aria-hidden className="text-xs text-muted-foreground">▼</span>
       </summary>
-      <div className="absolute left-0 top-10 z-20 w-[calc(100vw-2rem)] max-w-sm rounded-lg border border-border bg-popover p-1.5 text-popover-foreground shadow-lg">
+      <div className="absolute left-0 top-11 z-20 max-h-[calc(100dvh-4.5rem)] w-[calc(100vw-2rem)] max-w-sm overflow-y-auto overscroll-contain rounded-lg border border-border bg-popover p-1.5 text-popover-foreground shadow-lg">
         <Link href="/" onClick={close} aria-current={is("/")} className={row}>
           <AppMark app="platform" letter="G" size="sm" /> Overview
         </Link>
@@ -45,6 +46,11 @@ export function MobileMenu({ apps, platformLinks = [] }: MobileMenuProps) {
             <AppMark app={app.id} letter={app.mark} size="sm" /> {app.name}
           </Link>
         ))}
+        {apps.filter((a) => !a.ready && a.liveUrl).map((app) => (
+          <a key={app.id} href={app.liveUrl} target="_blank" rel="noreferrer" className={row}>
+            <AppMark app={app.id} letter={app.mark} size="sm" /> {app.name} <span aria-hidden className="text-xs text-muted-foreground">↗</span>
+          </a>
+        ))}
         {current && current.sections.length > 0 && (
           <>
             <p className="px-3 pb-1 pt-3 text-xs text-muted-foreground">{current.name} sections</p>
@@ -55,6 +61,11 @@ export function MobileMenu({ apps, platformLinks = [] }: MobileMenuProps) {
             ))}
           </>
         )}
+        <form action={signOut} className="border-t border-border pt-1.5 mt-1.5">
+          <button type="submit" className={`${row} w-full text-left`}>
+            Sign out
+          </button>
+        </form>
       </div>
     </details>
   );

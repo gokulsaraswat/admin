@@ -22,6 +22,7 @@ export function AppHome({ app, note, external }: { app: AppMeta; note: string; e
     <main className="mx-auto w-full max-w-4xl px-4 py-6 md:px-6">
       <h1 className="text-xl font-semibold">{app.name}</h1>
       <p className="mt-1 text-muted-foreground">{note}</p>
+      {app.liveUrl && <ExternalAdmin link={{ href: app.liveUrl, label: `Open live ${app.name}` }} />}
       {external && <ExternalAdmin link={external} />}
       <ul className="mt-6 divide-y divide-border rounded-lg border border-border">
         {app.sections.map((s) => (

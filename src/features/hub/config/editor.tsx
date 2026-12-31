@@ -1,11 +1,19 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import { useActionState, useEffect, useMemo, useState } from "react";
 import { appIds, hubConfigSchema, type HubConfig, type HubTile } from "@gokulsaraswat/config";
 import { publishHubConfig, type PublishState } from "./actions";
 import { TileRow } from "./tile-row";
 
 type RowErrors = Partial<Record<keyof HubTile, string>>;
+
+/** The four other live apps, matching the hub's bundled mock config: the right first publish. */
+const FIVE_APP_DEFAULTS: HubTile[] = [
+  { id: "portfolio", name: "Portfolio", href: "https://bestportofolio.vercel.app/", mode: "external", enabled: true },
+  { id: "admin", name: "Super Admin", href: "https://admin-eta-six-83.vercel.app/login", mode: "external", enabled: true },
+  { id: "gspace", name: "GSpace", href: "https://g-space-mauve.vercel.app/", mode: "external", enabled: true },
+  { id: "studio", name: "InkForge (Markdown Studio)", href: "https://gokulsaraswat.github.io/Markdown-studio/", mode: "external", enabled: true },
+];
 
 function validate(config: HubConfig) {
   const result = hubConfigSchema.safeParse(config);
@@ -34,6 +42,13 @@ export function HubConfigEditor({ initial, publicUrl }: { initial: HubConfig; pu
   const { valid, rows, general } = useMemo(() => validate({ version: 1, apps: tiles }), [tiles]);
   const dirty = JSON.stringify(tiles) !== saved;
 
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
   const update = (i: number, tile: HubTile) => setTiles((t) => t.map((x, j) => (j === i ? tile : x)));
   const move = (i: number, delta: -1 | 1) =>
     setTiles((t) => {
@@ -53,6 +68,9 @@ export function HubConfigEditor({ initial, publicUrl }: { initial: HubConfig; pu
         <div className="rounded-lg border border-dashed border-border p-8 text-center">
           <p className="font-medium">No tiles yet</p>
           <p className="mt-1 text-sm text-muted-foreground">Add a tile for each app the hub should show.</p>
+          <button type="button" onClick={() => setTiles(FIVE_APP_DEFAULTS)} className="mt-4 h-10 rounded-md bg-primary px-4 font-medium text-primary-foreground hover:opacity-90">
+            Use the four live apps
+          </button>
         </div>
       ) : (
         <ul className="divide-y divide-border rounded-lg border border-border">
@@ -76,7 +94,7 @@ export function HubConfigEditor({ initial, publicUrl }: { initial: HubConfig; pu
           {pending ? "Publishing…" : "Publish"}
         </button>
       </div>
-      <p className="text-xs text-muted-foreground">
+      <p className="break-all text-xs text-muted-foreground">
         Public file: <a className="underline" href={publicUrl} target="_blank" rel="noreferrer">{publicUrl}</a>
       </p>
     </form>

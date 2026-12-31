@@ -11,24 +11,32 @@ export default async function Overview() {
       <h1 className="text-xl font-semibold">Overview</h1>
       <p className="mt-1 text-muted-foreground">Your apps. Each one gets its own sections as it is connected.</p>
       <ul className="mt-6 divide-y divide-border rounded-lg border border-border">
-        {apps.map((app) => {
-          const body = (
-            <>
-              <AppMark app={app.id} letter={app.mark} dimmed={!app.ready} />
-              <span className="flex-1 font-medium">{app.name}</span>
-              <span className="text-sm text-muted-foreground">{app.ready ? `${app.sections.length} sections` : "Not set up yet"}</span>
-            </>
-          );
-          return (
-            <li key={app.id}>
-              {app.ready ? (
-                <Link href={`/${app.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-accent">{body}</Link>
-              ) : (
-                <div className="flex items-center gap-3 px-4 py-3">{body}</div>
-              )}
-            </li>
-          );
-        })}
+        {apps.map((app) => (
+          <li key={app.id} className="flex items-center gap-3 px-4 py-3">
+            <AppMark app={app.id} letter={app.mark} dimmed={!app.ready} />
+            {app.ready ? (
+              <Link href={`/${app.id}`} className="min-w-0 flex-1 truncate font-medium hover:underline hover:underline-offset-4">
+                {app.name}
+              </Link>
+            ) : (
+              <span className="min-w-0 flex-1 truncate font-medium">{app.name}</span>
+            )}
+            <span className="hidden text-sm text-muted-foreground sm:inline">
+              {app.ready ? `${app.sections.length} sections` : "Not set up yet"}
+            </span>
+            {app.liveUrl && (
+              <a
+                href={app.liveUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Open live ${app.name} site`}
+                className="grid min-h-10 shrink-0 place-items-center whitespace-nowrap rounded-md px-2 text-sm font-medium underline underline-offset-4 hover:opacity-80"
+              >
+                Open live app ↗
+              </a>
+            )}
+          </li>
+        ))}
       </ul>
     </main>
   );

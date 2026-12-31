@@ -3,11 +3,12 @@
 import { useActionState } from "react";
 import { signIn, type SignInState } from "./actions";
 
-export function LoginForm() {
+export function LoginForm({ next }: { next?: string }) {
   const [state, action, pending] = useActionState<SignInState, FormData>(signIn, {});
 
   return (
     <form action={action} className="grid gap-4" noValidate>
+      {next && <input type="hidden" name="next" value={next} />}
       <label className="grid gap-1.5 text-sm font-medium">
         Email
         <input

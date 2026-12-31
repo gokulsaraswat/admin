@@ -36,7 +36,7 @@ export async function Shell({ children }: { children: ReactNode }) {
           <MobileMenu apps={session.apps} platformLinks={platformLinks(session)} />
           <span className="flex-1" />
           <ThemeToggle />
-          {user}
+          <div className="hidden min-w-0 min-[480px]:block">{user}</div>
         </div>
         <div className="flex min-h-0 flex-1">{children}</div>
       </div>

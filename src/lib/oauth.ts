@@ -10,6 +10,6 @@ async function requestOrigin(): Promise<string> {
 }
 
 /** `<origin>/auth/callback?next=<path>`; the callback must be in Supabase Auth > URL Configuration > Redirect URLs. */
-export async function oauthCallbackUrl(next: "/" | "/account"): Promise<string> {
-  return `${await requestOrigin()}/auth/callback?next=${next}`;
+export async function oauthCallbackUrl(next: string): Promise<string> {
+  return `${await requestOrigin()}/auth/callback?next=${encodeURIComponent(next)}`;
 }

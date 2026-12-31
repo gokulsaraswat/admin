@@ -23,7 +23,7 @@ interface TileRowProps {
 export function TileRow({ tile, index, count, errors, onChange, onMove, onRemove }: TileRowProps) {
   const id = `tile-${index}`;
   return (
-    <li className="grid gap-3 p-4 md:grid-cols-[8rem_1fr_1fr_14rem_auto] md:items-start">
+    <li className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[8rem_1fr_1fr_14rem_auto] lg:items-start">
       <label className="grid gap-1 text-xs text-muted-foreground">
         App
         <select className={field} value={tile.id} onChange={(e) => onChange({ ...tile, id: e.target.value as HubTile["id"] })}>
@@ -57,7 +57,7 @@ export function TileRow({ tile, index, count, errors, onChange, onMove, onRemove
           ))}
         </select>
       </label>
-      <div className="flex items-center gap-1 md:pt-5">
+      <div className="flex flex-wrap items-center gap-1 sm:col-span-2 lg:col-span-1 lg:pt-5">
         <label className="mr-2 flex items-center gap-2 text-sm">
           <input type="checkbox" className="size-4 accent-primary" checked={tile.enabled} onChange={(e) => onChange({ ...tile, enabled: e.target.checked })} />
           Shown

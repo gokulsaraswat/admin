@@ -30,6 +30,10 @@ export async function proxy(request: NextRequest) {
     const target = request.nextUrl.clone();
     target.pathname = signedIn ? "/" : "/login";
     target.search = "";
+    // Keep the deep link so sign-in returns there (validated again on the login page/actions).
+    if (!signedIn && request.nextUrl.pathname !== "/") {
+      target.searchParams.set("next", `${request.nextUrl.pathname}${request.nextUrl.search}`);
+    }
     const redirect = NextResponse.redirect(target);
     response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
     return redirect;

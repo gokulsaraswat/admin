@@ -22,7 +22,7 @@ export async function Sidebar({ title, app, mark, links }: SidebarProps) {
         <NavLink
           key={link.href}
           href={link.href}
-          className="flex h-8 items-center rounded-md px-2 text-sm hover:bg-sidebar-accent aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium"
+          className="flex min-h-10 items-center rounded-md px-2 text-sm hover:bg-sidebar-accent aria-[current=page]:bg-sidebar-accent aria-[current=page]:font-medium"
         >
           {link.label}
         </NavLink>

@@ -5,12 +5,13 @@ import { AUTH_PROVIDERS, type AuthProviderId } from "@gokulsaraswat/auth";
 import { ProviderMark } from "@/components/provider-mark";
 import { signInWithOAuth, type SignInState } from "./actions";
 
-export function ProviderButtons() {
+export function ProviderButtons({ next }: { next?: string }) {
   const [state, action, pending] = useActionState<SignInState, FormData>(signInWithOAuth, {});
   const [chosen, setChosen] = useState<AuthProviderId | null>(null);
 
   return (
     <form action={action} className="grid gap-2" aria-busy={pending}>
+      {next && <input type="hidden" name="next" value={next} />}
       {AUTH_PROVIDERS.map((p) => (
         <button
           key={p.id}

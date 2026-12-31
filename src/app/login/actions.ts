@@ -5,6 +5,13 @@ import { isAuthProviderId, signInWithProvider } from "@gokulsaraswat/auth";
 import { oauthCallbackUrl } from "@/lib/oauth";
 import { providerLabel } from "@/lib/provider-label";
 import { createClient } from "@/lib/supabase/server";
+import { safeNext } from "../auth/callback/safe-next";
+
+/** Deep link to return to after sign-in, same-origin paths only. */
+function nextFrom(formData: FormData): string {
+  const raw = formData.get("next");
+  return safeNext(typeof raw === "string" ? raw : null, "https://admin.invalid");
+}
 
 export type SignInState = { error?: string; email?: string };
 
@@ -21,7 +28,7 @@ export async function signIn(_prev: SignInState, formData: FormData): Promise<Si
     return { error: "Sign-in is unavailable right now. Try again in a minute.", email };
   }
 
-  redirect("/");
+  redirect(nextFrom(formData));
 }
 
 /** OAuth sign-in for the provider in the form's `provider` field (see `AUTH_PROVIDERS`). */
@@ -32,7 +39,7 @@ export async function signInWithOAuth(_prev: SignInState, formData: FormData): P
   let url: string;
   try {
     const supabase = await createClient();
-    ({ url } = await signInWithProvider(supabase, provider, { redirectTo: await oauthCallbackUrl("/") }));
+    ({ url } = await signInWithProvider(supabase, provider, { redirectTo: await oauthCallbackUrl(nextFrom(formData)) }));
   } catch (error) {
     console.error(`signInWithOAuth(${provider}) failed:`, (error as { code?: string }).code, (error as Error).message);
     return { error: `${providerLabel(provider)} sign-in is unavailable right now. Try again in a minute.` };

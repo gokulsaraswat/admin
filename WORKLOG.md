@@ -2,6 +2,14 @@
 
 Master status of all repos: platform/docs/WORKLOG.md. Update this file after every step.
 
+## 2026-12-31 five-app perfect-state slice (main)
+- QA x3 (routes/auth/hub publisher/portfolio sections/access requests/cross-links/embed headers/responsive): signed-out deep links now survive sign-in (`/login?next=`, same-origin validated in actions + OAuth callback); `/access-requests` shows an honest "not set up yet" note naming migration 20261125120000 instead of an error screen while it is unapplied (+tests, 10/10).
+- Cross-links: every managed app carries its live URL; Overview rows and app homes link "Open live app" (Portfolio, Hub/G Mobilize, GSpace, InkForge); mobile menu links live GSpace/InkForge and gains Sign out (top-bar user cluster hides <480px).
+- Embed/security headers (next.config): nosniff, Referrer-Policy, Permissions-Policy, CSP `frame-ancestors *` so the live admin embeds directly in a Muse Space. Styled 404 page.
+- Responsive: 40px+ touch targets (rail/sidebar/theme/sign-out/menu), mobile menu scrolls within dvh, hub tile editor 1/2/5-column at phone/tablet/laptop, overview rows truncate safely.
+- Hub publisher: empty editor offers "Use the four live apps" defaults (matches hub mock config) for the first publish; unsaved-changes beforeunload guard.
+- Still blocked (Ft-only): applying 6 migrations in gokul-platform (no Supabase connector/CLI access here); portfolio sections until data migration.
+
 ## 2026-12-31 perfect-state follow-up (main, local commit, parent pushes; nothing installed)
 - Prod verified by parent: main 257de97 READY, admin-eta-six-83.vercel.app/login 200 (ADM-B-004 done).
 - Portfolio placeholders now honest + useful: home and all 9 sections say "not editable here yet" and link to the current portfolio admin (`NEXT_PUBLIC_PORTFOLIO_ADMIN_URL` override, https-only, default bestportofolio.vercel.app/admin; `src/lib/portfolio-admin.ts` + tests).

@@ -15,6 +15,8 @@ export interface AppMeta {
   mark: string;
   /** False until the app has an admin area; its rail mark stays dimmed. */
   ready: boolean;
+  /** The app's live site, for cross-links from this admin. Absent until it is deployed. */
+  liveUrl?: string;
   sections: AppSection[];
 }
 
@@ -25,6 +27,7 @@ export const managedApps: readonly AppMeta[] = [
     name: "Portfolio",
     mark: "P",
     ready: true,
+    liveUrl: "https://bestportofolio.vercel.app/",
     sections: [
       { slug: "posts", label: "Posts", description: "Ideas, drafts and published blog posts in one pipeline." },
       { slug: "projects", label: "Projects", description: "Projects with stack, diagrams, links and team." },
@@ -42,10 +45,11 @@ export const managedApps: readonly AppMeta[] = [
     name: "Hub",
     mark: "H",
     ready: true,
+    liveUrl: "https://gokulmobilize.vercel.app/apps/",
     sections: [{ slug: "config", label: "Config", description: "The hub's app tiles, published as config.json." }],
   },
-  { id: "gspace", name: "GSpace", mark: "S", ready: false, sections: [] },
-  { id: "studio", name: "Studio", mark: "M", ready: false, sections: [] },
+  { id: "gspace", name: "GSpace", mark: "S", ready: false, liveUrl: "https://g-space-mauve.vercel.app/", sections: [] },
+  { id: "studio", name: "InkForge (Markdown Studio)", mark: "M", ready: false, liveUrl: "https://gokulsaraswat.github.io/Markdown-studio/", sections: [] },
   { id: "gym", name: "Gym", mark: "Y", ready: false, sections: [] },
   { id: "converter", name: "Converter", mark: "C", ready: false, sections: [] },
 ];
