@@ -246,3 +246,22 @@ html[data-hide-continue="true"] [data-continue] { display: none !important; }
 @media (forced-colors: active) {
   [data-live-dot] { forced-color-adjust: none; }
 }
+
+
+/* Design iteration: living surface — staggered rows, drifting ambient glow,
+   springy presses. All killed by reduce-motion rules above. */
+@keyframes overview-row-in { from { opacity: 0; transform: translateY(10px) scale(.99); } to { opacity: 1; transform: none; } }
+[data-overview-row] { animation: overview-row-in .45s cubic-bezier(.22,1,.36,1) both; }
+[data-overview-row]:nth-child(2) { animation-delay: .04s; }
+[data-overview-row]:nth-child(3) { animation-delay: .08s; }
+[data-overview-row]:nth-child(4) { animation-delay: .12s; }
+[data-overview-row]:nth-child(5) { animation-delay: .16s; }
+[data-overview-row]:nth-child(6) { animation-delay: .2s; }
+[data-overview-row]:nth-child(n+7) { animation-delay: .24s; }
+@keyframes ambient-drift { 0%,100% { background-position: 85% -12%, 0 0; } 50% { background-position: 70% -6%, 0 0; } }
+body { background-size: 120% 120%, auto; animation: ambient-drift 18s ease-in-out infinite; }
+html[data-contrast="high"] body { animation: none; }
+@media (hover: hover) and (pointer: fine) {
+  [data-overview-row]:hover { transform: translateX(2px); }
+  [data-overview-row] { transition: transform .25s cubic-bezier(.22,1,.36,1), background-color .15s; }
+}

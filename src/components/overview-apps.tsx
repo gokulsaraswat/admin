@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AppMark } from "@/components/app-mark";
 import type { AppMeta } from "@/lib/apps";
-import { copyLinksText, filterApps, orderApps, parsePins, quickOpenApp, PINNED_APPS_KEY, statusReportText, statusSummary, togglePin, type LiveState } from "@/lib/overview";
+import { copyLinksText, filterApps, applyOverviewFilter, orderApps, parsePins, quickOpenApp, type OverviewFilter, PINNED_APPS_KEY, statusReportText, statusSummary, togglePin, type LiveState } from "@/lib/overview";
 import { applyPrefs, DEFAULT_PREFS, readPrefs, subscribePrefs, type Prefs } from "@/lib/prefs";
 import { parseRecents, QUICK_JUMP_RECENTS_KEY, type JumpEntry } from "@/lib/quick-jump";
 
@@ -66,6 +66,8 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
   const [live, setLive] = useState<Record<string, LiveState>>({});
   const [copied, setCopied] = useState<string | null>(null);
   const [checkNonce, setCheckNonce] = useState(0);
+  const [chip, setChip] = useState<OverviewFilter>("all");
+  const [placeholder, setPlaceholder] = useState("Search apps…");
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -100,6 +102,23 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [prefs.slashSearch]);
+
+  // Typing placeholder: cycles real app names, calm under reduce-motion.
+  useEffect(() => {
+    if (query || prefs.reduceMotion) { setPlaceholder("Search apps…"); return; }
+    const words = ["Search apps…", ...apps.map((app) => `Try ${app.shortName}…`)];
+    let word = 0; let chars = words[0].length; let deleting = true; let timer: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      const current = words[word % words.length];
+      chars += deleting ? -1 : 1;
+      if (chars <= 0) { deleting = false; word += 1; chars = 0; }
+      else if (chars >= current.length) { deleting = true; chars = current.length; timer = setTimeout(tick, 1600); setPlaceholder(current); return; }
+      setPlaceholder(words[word % words.length].slice(0, chars) || " ");
+      timer = setTimeout(tick, deleting ? 28 : 62);
+    };
+    timer = setTimeout(tick, 1800);
+    return () => clearTimeout(timer);
+  }, [apps, query, prefs.reduceMotion]);
 
   // Number keys 1-9 open that visible app (parity with G Mobilize),
   // never while typing, with modifiers, on key-repeat, or behind a dialog.
@@ -149,7 +168,7 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
     };
   }, [apps, prefs.hideLiveStatus, checkNonce]);
 
-  const visible = useMemo(() => filterApps(orderApps(apps, pins, prefs.overviewSort), query), [apps, pins, query, prefs.overviewSort]);
+  const visible = useMemo(() => applyOverviewFilter(filterApps(orderApps(apps, pins, prefs.overviewSort), query), prefs.hideOverviewFilters ? "all" : chip, pins), [apps, pins, query, prefs.overviewSort, prefs.hideOverviewFilters, chip]);
   // Hide-not-ready is a CSS rule: number keys/kbd must count only shown apps.
   const quickList = prefs.hideNotReady ? visible.filter((app) => app.ready) : visible;
   visibleRef.current = quickList;
@@ -199,7 +218,7 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
   const summary = statusSummary(apps, live);
 
   return (
-    <div className="mt-4">
+    <div className="mt-2">
       {continueEntries.length > 0 && (
         <section data-continue aria-label="Continue where you left off" className="mb-4">
           <div className="flex items-center gap-2">
@@ -276,7 +295,7 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
               setQuery("");
             }
           }}
-          placeholder={prefs.slashSearch ? "Search apps…  ( / )" : "Search apps…"}
+          placeholder={placeholder}
           aria-label="Search apps"
           className="min-h-11 min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
         />
@@ -307,6 +326,16 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
           <Icon d={grid ? paths.list : paths.grid} />
         </button>
       </div>
+      {!prefs.hideOverviewFilters && (
+        <div className="flex gap-1.5 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Filter apps">
+          {([["all", "All"], ["ready", "Admin-ready"], ["live", "Live"], ["pinned", "★ Pinned"]] as const).map(([value, label]) => (
+            <button key={value} type="button" aria-pressed={chip === value} onClick={() => setChip(value)}
+              className={`min-h-11 shrink-0 rounded-full px-4 text-sm font-medium transition-all duration-200 active:scale-95 ${chip === value ? "bg-primary text-primary-foreground" : "bg-accent/70 text-muted-foreground hover:bg-accent hover:text-foreground"}`}>
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       <p role="status" className="sr-only">
         {copied === "report"
           ? "Status report copied"
@@ -323,16 +352,17 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
 
       {visible.length === 0 ? (
         <div className="border-y border-border py-6 text-center">
-          <p className="font-medium">No apps match “{query}”</p>
+          <p className="font-medium">{query ? `No apps match “${query}”` : chip === "pinned" ? "No pinned apps yet — tap ☆ on an app" : "No apps in this filter"}</p>
           <button
             type="button"
             className="mt-2 min-h-11 rounded-full bg-accent/70 px-5 text-sm font-medium hover:bg-accent"
             onClick={() => {
               setQuery("");
+              setChip("all");
               searchRef.current?.focus();
             }}
           >
-            Clear search
+            Show all apps
           </button>
         </div>
       ) : (
@@ -344,10 +374,11 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
               <li
                 key={app.id}
                 {...(app.ready ? {} : { "data-not-ready": true })}
+                data-overview-row
                 className={
                   grid
                     ? "relative flex flex-col gap-1 border-t border-border px-1 py-3 transition-colors duration-150 hover:bg-accent/60"
-                    : "relative flex items-center gap-3.5 px-1 py-2 transition-colors duration-150 hover:bg-accent/60 sm:px-2"
+                    : "relative flex items-center gap-3 px-1 py-1.5 transition-colors duration-150 hover:bg-accent/60 sm:px-2"
                 }
               >
                 {grid ? (
@@ -361,11 +392,11 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
                 <span className="min-w-0 flex-1">
                   {app.ready ? (
                     <Link href={`/${app.id}`} className="flex min-h-11 items-center font-medium after:absolute after:inset-0 hover:underline hover:underline-offset-4">
-                      <span className="truncate">{app.name}</span>{prefs.numberKeys && index < 9 && <kbd aria-hidden className="ml-2 hidden shrink-0 rounded-md bg-accent px-1.5 text-xs font-semibold text-muted-foreground [@media(hover:hover)_and_(pointer:fine)]:inline">{index + 1}</kbd>}
+                      <span className="truncate">{app.name}</span>
                     </Link>
                   ) : app.liveUrl ? (
                     <a href={app.liveUrl} target="_blank" rel="noreferrer" aria-label={`${app.name} (opens in new tab)`} className="flex min-h-11 items-center font-medium after:absolute after:inset-0 hover:underline hover:underline-offset-4">
-                      <span className="truncate">{app.name}</span>{prefs.numberKeys && index < 9 && <kbd aria-hidden className="ml-2 hidden shrink-0 rounded-md bg-accent px-1.5 text-xs font-semibold text-muted-foreground [@media(hover:hover)_and_(pointer:fine)]:inline">{index + 1}</kbd>}
+                      <span className="truncate">{app.name}</span>
                     </a>
                   ) : (
                     <span className="flex min-h-11 items-center truncate font-medium">{app.name}</span>

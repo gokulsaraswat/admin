@@ -7,7 +7,7 @@ globalThis.localStorage = {
   setItem: (k, v) => store.set(k, v),
 };
 
-const { copyLinksText, filterApps, matchesSearch, orderApps, parsePins, quickOpenApp, statusReportText, statusSummary, togglePin } =
+const { applyOverviewFilter, copyLinksText, filterApps, matchesSearch, orderApps, parsePins, quickOpenApp, statusReportText, statusSummary, togglePin } =
   await import("../src/lib/overview.ts");
 const { DEFAULT_PREFS, parsePrefs } = await import("../src/lib/prefs.ts");
 
@@ -98,4 +98,14 @@ test("number keys: 1-9 pick visible app, junk/out-of-range null, pref defaults o
   assert.equal(parsePrefs({}).numberKeys, true);
   assert.equal(parsePrefs({ numberKeys: false }).numberKeys, false);
   assert.equal(parsePrefs({ numberKeys: "no" }).numberKeys, true);
+});
+
+test("filter chips: all/ready/live/pinned narrow without dropping search order", () => {
+  assert.deepEqual(applyOverviewFilter(apps, "all", []).map((a) => a.id), apps.map((a) => a.id));
+  assert.deepEqual(applyOverviewFilter(apps, "ready", []).map((a) => a.id), ["portfolio", "hub"]);
+  assert.deepEqual(applyOverviewFilter(apps, "live", []).map((a) => a.id), ["portfolio", "hub", "gspace"]);
+  assert.deepEqual(applyOverviewFilter(apps, "pinned", ["gspace"]).map((a) => a.id), ["gspace"]);
+  assert.deepEqual(applyOverviewFilter(apps, "pinned", []), []);
+  assert.equal(parsePrefs({}).hideOverviewFilters, false);
+  assert.equal(parsePrefs({ hideOverviewFilters: true }).hideOverviewFilters, true);
 });

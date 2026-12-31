@@ -114,3 +114,18 @@ export function statusReportText(apps: readonly AppMeta[], live: Readonly<Record
   });
   return [`Super Admin status: ${s.ready}/${s.total} apps admin-ready, ${s.reachable}/${s.liveSites} live sites reachable${s.unreachable ? `, ${s.unreachable} unreachable` : ""}${s.checking ? `, ${s.checking} checking` : ""}.`, ...lines].join("\n");
 }
+
+
+export type OverviewFilter = "all" | "ready" | "live" | "pinned";
+
+/** One-line filter chips: narrow the visible apps, pins/search still apply. */
+export function applyOverviewFilter<T extends { id: string; ready?: boolean; liveUrl?: string }>(
+  apps: readonly T[],
+  filter: OverviewFilter,
+  pins: readonly string[],
+): T[] {
+  if (filter === "ready") return apps.filter((app) => app.ready);
+  if (filter === "live") return apps.filter((app) => app.liveUrl);
+  if (filter === "pinned") return apps.filter((app) => pins.includes(app.id));
+  return [...apps];
+}
