@@ -75,7 +75,7 @@ test("offline screen honours font/error/language settings, SW bumped", async () 
   assert.match(offline, /data-error-style="calm"/);
   assert.match(offline, /data-font-family="serif"/);
   assert.match(offline, /prefers-reduced-motion: reduce/);
-  assert.match(read("../public/sw.js"), /super-admin-v18/);
+  assert.match(read("../public/sw.js"), /super-admin-v20/);
   assert.match(read("../src/components/shell/quick-jump.tsx"), /PageDown/);
   assert.match(read("../src/lib/prefs.ts"), /dir = prefs\.language === "ar"/);
 });
@@ -87,7 +87,7 @@ test("hidden admin wording: visible UI says G Crew / Employee / Crew lead, value
   assert.match(read("../src/app/layout.tsx"), /title: "G Crew"/);
   assert.match(read("../public/manifest.webmanifest"), /"short_name": "G Crew"/);
   assert.match(read("../public/offline.html"), /Offline · G Crew/);
-  assert.match(read("../public/sw.js"), /super-admin-v18/);
+  assert.match(read("../public/sw.js"), /super-admin-v20/);
   const form = read("../src/features/settings/settings-form.tsx");
   assert.doesNotMatch(form, /Admin-ready|Install Admin|admin area/);
   assert.match(form, /sticky top-0 z-10/); // settings search pinned while scrolling
@@ -114,7 +114,7 @@ test("notifications/analytics/social are working switches, voice answers, hidden
   assert.match(form, /accent colour color green teal/); // accent names searchable
   const sw = read("../public/sw.js");
   assert.match(sw, /notificationclick/);
-  assert.match(sw, /super-admin-v18/);
+  assert.match(sw, /super-admin-v20/);
   const overview = read("../src/components/overview-apps.tsx");
   assert.match(overview, /Voice search is not supported/);
   assert.match(overview, /Listening… say an app name/);
@@ -163,10 +163,10 @@ test("boss-by-email sees every app + can decide; vault restore progress/honest/d
   assert.match(vault, /gcrew-progress", String\(v\)/);
   assert.match(vault, /if \(!hasVault && !hasPrefs && !hasProgress\)/);
   assert.match(vault, /seen\.has\(id\)/);
-  assert.match(read("../public/sw.js"), /super-admin-v18/);
+  assert.match(read("../public/sw.js"), /super-admin-v20/);
 });
 
-test("settings async/import/reset honesty; voice stops; vault trim/enter; SW v18", () => {
+test("settings async/import/reset honesty; voice stops; vault trim/enter; SW v19", () => {
   const form = read("../src/features/settings/settings-form.tsx");
   assert.match(form, /prefsRef\.current/);
   assert.match(form, /\.\.\.prefsRef\.current, \.\.\.\(parsed/);
@@ -178,5 +178,22 @@ test("settings async/import/reset honesty; voice stops; vault trim/enter; SW v18
   const vault = read("../src/features/vault.tsx");
   assert.match(vault, /url\.trim\(\)/);
   assert.match(vault, /setTimeout\(\(\) => URL\.revokeObjectURL/);
-  assert.match(read("../public/sw.js"), /super-admin-v18/);
+  assert.match(read("../public/sw.js"), /super-admin-v20/);
+});
+
+test("human-eye 03:20: no Admin word on offline/health; SW v19", () => {
+  assert.doesNotMatch(read("../public/offline.html").replace(/<script>[\s\S]*?<\/script>/g, ""), /\badmin\b/i); // visible text, storage key excluded
+  assert.match(read("../public/offline.html"), /G Crew needs a connection/);
+  const health = read("../src/app/api/health/route.ts");
+  assert.match(health, /service: 'g-crew'/);
+  assert.doesNotMatch(health, /super-admin|Super Admin/);
+  assert.match(read("../public/sw.js"), /super-admin-v20/);
+});
+
+test("access-requests show cute app/role labels, never raw admin ids (Ft)", () => {
+  const table = read("../src/features/access-requests/requests-table.tsx");
+  assert.match(table, /admin: "G Crew"/);
+  assert.match(table, /admin: "Crew lead"/);
+  assert.match(table, /member: "Employee"/);
+  assert.doesNotMatch(table, /\{r\.app\}|\{r\.requested_role\}|r\.app, r\.requested_role/);
 });
