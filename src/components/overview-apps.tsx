@@ -7,6 +7,7 @@ import type { AppMeta } from "@/lib/apps";
 import { copyLinksText, filterApps, applyOverviewFilter, orderApps, parsePins, quickOpenApp, type OverviewFilter, PINNED_APPS_KEY, statusReportText, statusSummary, togglePin, type LiveState } from "@/lib/overview";
 import { applyPrefs, DEFAULT_PREFS, readPrefs, subscribePrefs, type Prefs } from "@/lib/prefs";
 import { parseRecents, QUICK_JUMP_RECENTS_KEY, type JumpEntry } from "@/lib/quick-jump";
+import { embeddableUrl } from "@/lib/error-state";
 
 const iconBtn =
   "relative z-10 grid size-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground";
@@ -30,6 +31,7 @@ const paths = {
   external: "M14 4h6v6M20 4 11 13M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3",
   clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v5l3.5 2",
   refresh: "M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5",
+  eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z",
 };
 
 async function copyText(text: string): Promise<boolean> {
@@ -70,6 +72,20 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
   const [placeholder, setPlaceholder] = useState("Search apps…");
   const [voiceMsg, setVoiceMsg] = useState<string | null>(null);
   const [listening, setListening] = useState(false);
+  // Batch-4 eye embed preview: iframe only on tap (lazy), responsive
+  // widths, honest fallback — never a blank blocked frame as "preview".
+  const [preview, setPreview] = useState<{ name: string; url: string } | null>(null);
+  const [previewWidth, setPreviewWidth] = useState<"phone" | "tablet" | "full">("phone");
+  const [previewNote, setPreviewNote] = useState("");
+  const previewTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const openPreview = (name: string, raw: string) => {
+    const url = embeddableUrl(raw);
+    if (previewTimer.current) clearTimeout(previewTimer.current);
+    if (!url) { setPreview(null); setPreviewNote(`Preview unavailable for ${name} — open the live site instead.`); return; }
+    setPreview({ name, url });
+    setPreviewNote(navigator.onLine ? `Loading ${name} preview…` : "You are offline — preview needs a connection.");
+    previewTimer.current = setTimeout(() => setPreviewNote("Preview did not load (slow, offline, or embedding blocked) — use Open ↗ for the real app."), 8000);
+  };
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const voiceRec = useRef<{ stop?: () => void } | null>(null);
   const voiceGen = useRef(0);
@@ -467,6 +483,11 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
                 <span className={`flex shrink-0 items-center ${grid ? "-ml-2" : "ml-auto"}`}>
                   {!grid && pinButton(app)}
                   {app.liveUrl && (
+                    <button type="button" aria-label={`Preview ${app.name} (eye)`} title="Preview (eye)" className={iconBtn} onClick={() => openPreview(app.name, app.liveUrl as string)}>
+                      <Icon d={paths.eye} />
+                    </button>
+                  )}
+                  {app.liveUrl && (
                     <button type="button" aria-label={`Copy live ${app.name} link`} title="Copy live link" className={iconBtn} onClick={() => void onCopy(app.id, app.liveUrl as string)}>
                       <Icon d={copied === app.id ? paths.check : paths.copy} />
                     </button>
@@ -486,6 +507,28 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
             );
           })}
         </ul>
+      )}
+      {(preview || previewNote) && (
+        <section aria-label="App preview" className="mt-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <strong className="text-sm">{preview ? `${preview.name} preview` : "Preview"}</strong>
+            <span className="ml-auto inline-flex gap-1" role="group" aria-label="Preview width">
+              {(["phone", "tablet", "full"] as const).map((w) => (
+                <button key={w} type="button" aria-pressed={previewWidth === w} onClick={() => setPreviewWidth(w)} className={`min-h-11 rounded-full px-3 text-sm capitalize ${previewWidth === w ? "bg-primary text-primary-foreground" : "bg-accent/70"}`}>{w}</button>
+              ))}
+            </span>
+            {preview && <a href={preview.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full bg-accent/70 px-3 text-sm font-medium">Open ↗</a>}
+            <button type="button" aria-label="Close preview" onClick={() => { setPreview(null); setPreviewNote(""); if (previewTimer.current) clearTimeout(previewTimer.current); }} className={iconBtn}>✕</button>
+          </div>
+          <p role="status" className="mt-1 text-sm text-muted-foreground">{previewNote}</p>
+          {preview && (
+            <div style={{ maxWidth: previewWidth === "phone" ? "24rem" : previewWidth === "tablet" ? "48rem" : "100%" }} className="mx-auto mt-2 transition-[max-width] duration-300 motion-reduce:transition-none">
+              <iframe key={preview.url} src={preview.url} title={`${preview.name} live preview`} loading="lazy" referrerPolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+                onLoad={() => { if (previewTimer.current) clearTimeout(previewTimer.current); setPreviewNote("Live preview. Blank? That site blocks embedding — use Open ↗."); }}
+                className="h-[min(70dvh,42rem)] w-full rounded-3xl border-0 bg-accent" />
+            </div>
+          )}
+        </section>
       )}
       {pins.length > 0 && !query && (
         <p data-description className="mt-2 text-xs text-muted-foreground">

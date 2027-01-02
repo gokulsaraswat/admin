@@ -58,5 +58,5 @@ test("SEO/social auto card while crew home stays noindex; manifest shortcuts", (
   const manifest = JSON.parse(read("../public/manifest.webmanifest"));
   assert.ok(manifest.shortcuts.some((s) => s.name === "Ask AI"));
   assert.ok(manifest.shortcuts.some((s) => s.name === "Calendar"));
-  assert.match(read("../public/sw.js"), /super-admin-v24/);
+  assert.match(read("../public/sw.js"), /super-admin-v26/);
 });

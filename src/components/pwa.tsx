@@ -26,6 +26,9 @@ export function Pwa() {
   const [dismissed, setDismissed] = useState(true);
   const [iosHint, setIosHint] = useState(false);
   const [showHint, setShowHint] = useState(false);
+  // Batch-4 offline honesty: live pill the moment connection drops,
+  // brief "back" only on the real online event (never faked).
+  const [conn, setConn] = useState<"online" | "offline" | "back">("online");
 
   useEffect(() => {
     setDismissed(readPrefs().hideInstall);
@@ -56,6 +59,12 @@ export function Pwa() {
       if (onPill) requestAnimationFrame(() => document.querySelector<HTMLElement>("#main, main")?.focus({ preventScroll: true }));
     };
     window.addEventListener("appinstalled", onInstalled);
+    if (!navigator.onLine) setConn("offline");
+    let backTimer = 0;
+    const onOffline = () => { window.clearTimeout(backTimer); setConn("offline"); };
+    const onOnline = () => { setConn("back"); backTimer = window.setTimeout(() => setConn("online"), 4000); };
+    window.addEventListener("offline", onOffline);
+    window.addEventListener("online", onOnline);
     // iOS Safari never fires beforeinstallprompt; offer the manual route instead.
     // iPadOS Safari reports a Macintosh UA; touch points give it away.
     const ios = (/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) &&
@@ -66,16 +75,26 @@ export function Pwa() {
     return () => {
       window.removeEventListener("beforeinstallprompt", onPrompt);
       window.removeEventListener("appinstalled", onInstalled);
+      window.removeEventListener("offline", onOffline);
+      window.removeEventListener("online", onOnline);
+      window.clearTimeout(backTimer);
       unsubscribe();
     };
   }, []);
 
-  if ((!install && !iosHint) || dismissed) return null;
+  const banner = conn !== "online" ? (
+    <p data-conn-banner role="status" className="fixed left-1/2 top-[max(0.75rem,env(safe-area-inset-top))] z-50 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-lg">
+      {conn === "offline" ? "○ Offline — live data paused, device drafts safe" : "● Back online — live data resumed"}
+    </p>
+  ) : null;
+  if ((!install && !iosHint) || dismissed) return banner;
   const closeHint = (button: HTMLElement | null) => {
     setShowHint(false);
     button?.focus();
   };
   return (
+    <>
+    {banner}
     <div data-print-hide data-install-wrap className={`fixed ${dockLift} right-[max(1rem,env(safe-area-inset-right))] z-50 flex items-center gap-1 rounded-full bg-primary p-1 text-primary-foreground shadow-lg`}>
       <button
         type="button"
@@ -114,5 +133,6 @@ export function Pwa() {
         </p>
       )}
     </div>
+    </>
   );
 }
