@@ -11,6 +11,6 @@ export function platformLinks(session: Session | null): NavItem[] {
   if (session?.superAdmin || session?.roles.some((r) => r.role === "admin")) {
     links.push({ href: "/access-requests", label: "Access requests" });
   }
-  if (session) links.push({ href: "/vault", label: "My vault" }, { href: "/account", label: "Connected accounts" }, { href: "/settings", label: "Settings" });
+  if (session) links.push({ href: "/calendar", label: "Calendar" }, { href: "/vault", label: "My vault" }, { href: "/account", label: "Connected accounts" }, { href: "/settings", label: "Settings" });
   return links;
 }

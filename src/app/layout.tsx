@@ -13,6 +13,10 @@ export const metadata: Metadata = {
   title: "G Crew",
   description: "G Crew — one home for Gokul's apps",
   robots: { index: false, follow: false },
+  // Auto social card when the link is shared privately; still noindex —
+  // this is the crew home, never a public SEO page.
+  openGraph: { title: "G Crew", description: "One home for Gokul's apps — one login everywhere.", type: "website", siteName: "G Crew" },
+  twitter: { card: "summary", title: "G Crew", description: "One home for Gokul's apps — one login everywhere." },
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "G Crew", statusBarStyle: "black-translucent" },
   icons: { apple: "/icons/180" },

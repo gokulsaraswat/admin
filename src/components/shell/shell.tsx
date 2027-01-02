@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { CurrentUser } from "@/components/shell/current-user";
 import { BackToTop } from "@/components/back-to-top";
+import { AskMusic } from "@/components/ask-music";
 import { MobileDock } from "@/components/shell/mobile-dock";
 import { MobileMenu } from "@/components/shell/mobile-menu";
 import { QuickJump, QuickJumpTrigger } from "@/components/shell/quick-jump";
@@ -39,6 +40,7 @@ export async function Shell({ children }: { children: ReactNode }) {
         <div id="main" tabIndex={-1} className="dock-clearance flex min-h-0 flex-1 outline-none md:pb-0">{children}</div>
         <MobileDock apps={session.apps} />
         <BackToTop />
+        <AskMusic />
       </div>
       <QuickJump
         entries={buildJumpEntries(

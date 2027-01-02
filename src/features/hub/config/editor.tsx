@@ -75,6 +75,11 @@ export function HubConfigEditor({ initial, publicUrl, published }: { initial: Hu
   const dirty = JSON.stringify(tiles) !== saved;
   const [draft, setDraft] = useState<Draft | null>(null);
   const [draftNote, setDraftNote] = useState("");
+  const [previewWidth, setPreviewWidth] = useState<"phone" | "tablet" | "laptop">("phone");
+  const saveDraftNow = () => {
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: new Date().toISOString(), apps: tiles } satisfies Draft)); setDraftNote("Draft saved on this device — Publish when ready."); }
+    catch { setDraftNote("Draft could not be saved — storage is blocked or full."); }
+  };
   useEffect(() => {
     const found = readDraft();
     if (found && JSON.stringify(found.apps) !== JSON.stringify(initial.apps)) setDraft(found);
@@ -184,8 +189,19 @@ export function HubConfigEditor({ initial, publicUrl, published }: { initial: Hu
           you type/reorder — enabled tiles only, one-line scroll, GSpace
           stays wherever it sits in the order (first by default). */}
       <section aria-label="Live preview of G Mobilize tiles" className="grid gap-2">
+        <ol aria-label="Draft, preview, publish" className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+          <li className={`rounded-full px-3 py-1.5 ${dirty ? "bg-primary text-primary-foreground" : "bg-accent/70"}`}>1 · Draft{dirty ? " (unpublished)" : ""}</li>
+          <li aria-hidden className="text-muted-foreground">→</li>
+          <li className="rounded-full bg-accent/70 px-3 py-1.5">2 · Preview below</li>
+          <li aria-hidden className="text-muted-foreground">→</li>
+          <li className={`rounded-full px-3 py-1.5 ${!dirty && state.publishedAt ? "bg-primary text-primary-foreground" : "bg-accent/70"}`}>3 · Publish{!dirty && state.publishedAt ? "ed ✓" : ""}</li>
+          <li className="flex-1" />
+          {(["phone", "tablet", "laptop"] as const).map((w) => (
+            <li key={w}><button type="button" aria-pressed={previewWidth === w} onClick={() => setPreviewWidth(w)} className={`min-h-11 rounded-full px-3 capitalize ${previewWidth === w ? "bg-primary text-primary-foreground" : "bg-accent/70"}`}>{w}</button></li>
+          ))}
+        </ol>
         <p className="text-sm font-semibold">Live preview <span className="font-normal text-muted-foreground">· {tiles.filter((t) => t.enabled).length} shown on G Mobilize{dirty ? " · unpublished" : ""}</span></p>
-        <ul className="flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <ul style={{ maxWidth: previewWidth === "phone" ? "24rem" : previewWidth === "tablet" ? "48rem" : "100%" }} className="flex gap-3 overflow-x-auto pb-1 transition-[max-width] duration-300 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {tiles.filter((t) => t.enabled).map((tile, i) => (
             <li key={`${tile.id}-${i}`} className="grid w-20 shrink-0 justify-items-center gap-1 text-center">
               <span aria-hidden className="grid size-14 place-items-center rounded-2xl bg-accent text-lg font-bold">{(tile.name || tile.id || "?").trim().charAt(0).toUpperCase()}</span>
@@ -195,6 +211,7 @@ export function HubConfigEditor({ initial, publicUrl, published }: { initial: Hu
           {tiles.every((t) => !t.enabled) && <li className="text-sm text-muted-foreground">No enabled tiles — G Mobilize would show nothing.</li>}
         </ul>
         <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={saveDraftNow} disabled={!dirty} className="min-h-11 rounded-full bg-accent/70 px-4 text-sm font-medium disabled:opacity-50">Save draft</button>
           <button type="button" onClick={downloadDraft} className="min-h-11 rounded-full bg-accent/70 px-4 text-sm font-medium">Download dated backup</button>
           <label className="grid min-h-11 cursor-pointer place-items-center rounded-full bg-accent/70 px-4 text-sm font-medium focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--ring)]">Load backup
             <input type="file" accept="application/json" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void loadDraftFile(f); }} />

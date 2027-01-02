@@ -226,6 +226,7 @@ html { scroll-padding-top: calc(4.5rem + env(safe-area-inset-top)); }
   }
   .dock-clearance { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)) !important; }
   [data-settings-search] { top: calc(max(3.75rem, 3.25rem + env(safe-area-inset-top))) !important; }
+  [data-ask-music] { bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 5.25rem) !important; }
   [data-back-top] { left: max(1rem, env(safe-area-inset-left)) !important; right: auto !important; bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 5.25rem) !important; }
   [data-install-wrap] { bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 5.25rem) !important; }
   [data-publish-bar] { bottom: calc(4.625rem + env(safe-area-inset-bottom)) !important; }
@@ -354,3 +355,10 @@ html[data-transition-style="smooth"] * { transition-timing-function: cubic-bezie
 html[data-error-style="crazy"] [data-error-screen] { background: linear-gradient(120deg, color-mix(in srgb,var(--primary) 38%,var(--background)), var(--background), color-mix(in srgb,var(--primary) 30%,var(--background))); background-size:220% 220%; animation:error-party 6s ease infinite; }
 html[data-error-style="crazy"] [data-error-code] { animation:error-bounce 1.1s cubic-bezier(.22,1,.36,1) infinite; display:inline-block; }
 html[data-reduce-motion="true"] [data-error-screen], html[data-reduce-motion="true"] [data-error-code] { animation:none !important; }
+
+/* Batch2 a11y: Ask/Music pill never covers the dock; short landscape
+   phones keep it compact above the icon dock; print hides it. */
+@media (max-width: 767px) and (max-height: 30rem) and (orientation: landscape) {
+  [data-ask-music] { bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 4rem); }
+}
+@media print { [data-ask-music] { display: none !important; } }

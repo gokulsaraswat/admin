@@ -1,5 +1,8 @@
 # WORKLOG: admin
 
+## 2027-01-02: Ft batch2 YES (main, NO deploy)
+- Ask AI + Music glass entry on every shell screen + quick-jump + manifest shortcuts (Portfolio #ask-ai/#music entry hashes); NEW Calendar (personal content calendar on-device, Cal.com booking-link structure validated cal.com-only, device analytics summary); hub config explicit Draft→Preview→Publish steps, Save draft button, preview phone/tablet/laptop widths; auto social card metadata (crew home stays noindex); SW v24. Verified one login Google/GitHub/email magic + password, Boss-by-email, roles/permissions, Customer/Employee toggle, no Admin words in new UI. Tests 97/97.
+
 ## 2027-01-01: human-eye go-through x3 (main, NO deploy)
 - Settings: async Notifications grant no longer reverts settings changed during the permission prompt (prefsRef); partial settings import merges instead of resetting the rest; armed reset disarms after 5s; clear-search keeps focus. Overview: voice tap-again stops listening; Continue Clear lands focus on search; number key on a not-ready/no-live app no longer counts a phantom open. Vault: pasted link with leading space saves, Enter adds, title capped at add, backup download revoke delayed. SW v18. Tests 84/84.
 ## 2027-01-01: human-eye go-through x2 (main)

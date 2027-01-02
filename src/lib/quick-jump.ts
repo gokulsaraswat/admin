@@ -7,6 +7,10 @@
 
 import type { AppMeta } from "@/lib/apps";
 import type { NavItem } from "@/lib/platform-nav";
+// Entry URLs mirror lib/entries.ts (kept inline: this module unit-tests
+// under plain node, which cannot resolve the @/ alias or extensionless TS).
+const ASK_AI_URL = "https://bestportofolio.vercel.app/#ask-ai";
+const MUSIC_URL = "https://bestportofolio.vercel.app/#music";
 
 export interface JumpEntry {
   id: string;
@@ -80,6 +84,10 @@ export function buildJumpEntries(
     external: true,
     keywords: "portfolio content posts projects courses settings backup",
   });
+  entries.push(
+    { id: "live:ask-ai", label: "Ask AI", hint: "Portfolio", href: ASK_AI_URL, external: true, keywords: "ask ai chat assistant question" },
+    { id: "live:music", label: "Music", hint: "Portfolio", href: MUSIC_URL, external: true, keywords: "music songs play spotify" },
+  );
   // Same href can arrive twice (platform + app overview); keep first.
   const seen = new Set<string>();
   return entries.filter((entry) => {
