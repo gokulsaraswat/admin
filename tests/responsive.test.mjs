@@ -75,7 +75,7 @@ test("offline screen honours font/error/language settings, SW bumped", async () 
   assert.match(offline, /data-error-style="calm"/);
   assert.match(offline, /data-font-family="serif"/);
   assert.match(offline, /prefers-reduced-motion: reduce/);
-  assert.match(read("../public/sw.js"), /super-admin-v22/);
+  assert.match(read("../public/sw.js"), /super-admin-v23/);
   assert.match(read("../src/components/shell/quick-jump.tsx"), /PageDown/);
   assert.match(read("../src/lib/prefs.ts"), /dir = prefs\.language === "ar"/);
 });
@@ -87,7 +87,7 @@ test("hidden admin wording: visible UI says G Crew / Employee / Crew lead, value
   assert.match(read("../src/app/layout.tsx"), /title: "G Crew"/);
   assert.match(read("../public/manifest.webmanifest"), /"short_name": "G Crew"/);
   assert.match(read("../public/offline.html"), /Offline · G Crew/);
-  assert.match(read("../public/sw.js"), /super-admin-v22/);
+  assert.match(read("../public/sw.js"), /super-admin-v23/);
   const form = read("../src/features/settings/settings-form.tsx");
   assert.doesNotMatch(form, /Admin-ready|Install Admin|admin area/);
   assert.match(form, /sticky top-\[calc\(max\(3\.75rem/); // pinned below phone top bar, never over it
@@ -114,7 +114,7 @@ test("notifications/analytics/social are working switches, voice answers, hidden
   assert.match(form, /accent colour color green teal/); // accent names searchable
   const sw = read("../public/sw.js");
   assert.match(sw, /notificationclick/);
-  assert.match(sw, /super-admin-v22/);
+  assert.match(sw, /super-admin-v23/);
   const overview = read("../src/components/overview-apps.tsx");
   assert.match(overview, /Voice search is not supported/);
   assert.match(overview, /Listening… say an app name/);
@@ -163,7 +163,7 @@ test("boss-by-email sees every app + can decide; vault restore progress/honest/d
   assert.match(vault, /gcrew-progress", String\(v\)/);
   assert.match(vault, /if \(!hasVault && !hasPrefs && !hasProgress\)/);
   assert.match(vault, /seen\.has\(id\)/);
-  assert.match(read("../public/sw.js"), /super-admin-v22/);
+  assert.match(read("../public/sw.js"), /super-admin-v23/);
 });
 
 test("settings async/import/reset honesty; voice stops; vault trim/enter; SW v19", () => {
@@ -178,7 +178,7 @@ test("settings async/import/reset honesty; voice stops; vault trim/enter; SW v19
   const vault = read("../src/features/vault.tsx");
   assert.match(vault, /url\.trim\(\)/);
   assert.match(vault, /setTimeout\(\(\) => URL\.revokeObjectURL/);
-  assert.match(read("../public/sw.js"), /super-admin-v22/);
+  assert.match(read("../public/sw.js"), /super-admin-v23/);
 });
 
 test("human-eye 03:20: no Admin word on offline/health; SW v19", () => {
@@ -187,7 +187,7 @@ test("human-eye 03:20: no Admin word on offline/health; SW v19", () => {
   const health = read("../src/app/api/health/route.ts");
   assert.match(health, /service: 'g-crew'/);
   assert.doesNotMatch(health, /super-admin|Super Admin/);
-  assert.match(read("../public/sw.js"), /super-admin-v22/);
+  assert.match(read("../public/sw.js"), /super-admin-v23/);
 });
 
 test("access-requests show cute app/role labels, never raw admin ids (Ft)", () => {
@@ -217,10 +217,27 @@ test("voice generation guard, quick-jump trap/IME, install prompt kept while hid
 
 test("orientation: tablet portrait mobile-like dock, landscape laptop-like rail", () => {
   const css = read("../src/app/globals.css");
-  assert.match(css, /@media \(min-width: 768px\) and \(max-width: 1023px\) and \(orientation: portrait\)/);
+  assert.match(css, /@media \(min-width: 768px\) and \(max-width: 1024px\) and \(orientation: portrait\)/);
   assert.match(css, /\[data-shell-rail\], \[data-shell-sidebar\] \{ display: none !important; \}/);
   assert.match(css, /\[data-shell-dock\] \{[\s\S]*?translateX\(-50%\)/);
   assert.match(css, /@media \(min-width: 768px\) and \(max-height: 30rem\) and \(orientation: landscape\)/);
   assert.match(read("../src/components/shell/mobile-dock.tsx"), /data-shell-dock/);
-  assert.match(read("../public/sw.js"), /super-admin-v22/);
+  assert.match(read("../public/sw.js"), /super-admin-v23/);
+});
+
+test("picked YES: live preview, offline draft, dated backup preview, keyboard-safe, magic resend", () => {
+  const editor = read("../src/features/hub/config/editor.tsx");
+  assert.match(editor, /Live preview/);
+  assert.match(editor, /gcrew-hub-config-draft/);
+  assert.match(editor, /Restore draft/);
+  assert.match(editor, /g-mobilize-tiles-\$\{stamp\}\.json/);
+  const vault = read("../src/features/vault.tsx");
+  assert.match(vault, /gcrew-backup-\$\{new Date\(\)\.toISOString\(\)\.slice\(0, 10\)\}\.json/);
+  assert.match(vault, /pendingRestore/);
+  assert.match(vault, /nothing is overwritten until Restore/);
+  const css = read("../src/app/globals.css");
+  assert.match(css, /Keyboard-safe typing/);
+  assert.match(css, /scroll-margin-bottom/);
+  assert.match(read("../src/app/login/login-form.tsx"), /Send again/);
+  assert.match(read("../src/app/login/audience-toggle.tsx"), /addEventListener\("storage"/);
 });

@@ -31,6 +31,18 @@ function validate(config: HubConfig) {
 
 interface Row { uid: number; tile: HubTile }
 
+/** Offline queue: unpublished edits autosave on this device (dated), so a
+ *  closed tab / lost connection never loses tile work. Restoring is
+ *  offered, never forced over a newer published config. */
+const DRAFT_KEY = "gcrew-hub-config-draft";
+interface Draft { savedAt: string; apps: HubTile[] }
+function readDraft(): Draft | null {
+  try {
+    const raw = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null") as Draft | null;
+    return raw && typeof raw.savedAt === "string" && Array.isArray(raw.apps) ? raw : null;
+  } catch { return null; }
+}
+
 export function HubConfigEditor({ initial, publicUrl, published }: { initial: HubConfig; publicUrl: string; published: boolean }) {
   // Stable row ids: index keys made move/remove reuse the wrong row's DOM
   // (focus and field state followed the position, not the tile).
@@ -61,6 +73,41 @@ export function HubConfigEditor({ initial, publicUrl, published }: { initial: Hu
   const config: HubConfig = { version: 1, apps: tiles };
   const { valid, rows, general } = useMemo(() => validate({ version: 1, apps: rowsState.map((r) => r.tile) }), [rowsState]);
   const dirty = JSON.stringify(tiles) !== saved;
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [draftNote, setDraftNote] = useState("");
+  useEffect(() => {
+    const found = readDraft();
+    if (found && JSON.stringify(found.apps) !== JSON.stringify(initial.apps)) setDraft(found);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // Autosave every dirty edit locally (offline queue); clean = no draft.
+  useEffect(() => {
+    if (!dirty) return;
+    const t = setTimeout(() => {
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ savedAt: new Date().toISOString(), apps: tiles } satisfies Draft)); } catch {}
+    }, 400);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dirty, JSON.stringify(tiles)]);
+  useEffect(() => {
+    if (state.publishedAt) { try { localStorage.removeItem(DRAFT_KEY); } catch {} setDraft(null); }
+  }, [state.publishedAt]);
+  const downloadDraft = () => {
+    const stamp = new Date().toISOString().slice(0, 10);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), apps: tiles }, null, 2)], { type: "application/json" }));
+    a.download = `g-mobilize-tiles-${stamp}.json`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  };
+  const loadDraftFile = async (file: File) => {
+    try {
+      const data = JSON.parse(await file.text()) as { apps?: unknown };
+      const apps = Array.isArray(data?.apps) ? (data.apps as HubTile[]) : null;
+      if (!apps || !hubConfigSchema.safeParse({ version: 1, apps }).success) { setDraftNote("That file is not a valid tile backup — nothing changed."); return; }
+      replaceTiles(apps.map((t) => ({ ...t })));
+      setDraftNote(`Loaded ${apps.length} tiles from backup — check the live preview, then Publish.`);
+    } catch { setDraftNote("That file is not a valid tile backup — nothing changed."); }
+  };
 
   useEffect(() => {
     if (!dirty) return;
@@ -126,6 +173,35 @@ export function HubConfigEditor({ initial, publicUrl, published }: { initial: Hu
       }}
     >
       <input type="hidden" name="config" value={JSON.stringify(config)} />
+      {draft && (
+        <div role="status" className="flex flex-wrap items-center gap-2 rounded-2xl bg-accent/70 px-4 py-2 text-sm">
+          <span className="min-w-0 flex-1">Offline draft saved {new Date(draft.savedAt).toLocaleString()} ({draft.apps.length} tiles) — restore it?</span>
+          <button type="button" onClick={() => { replaceTiles(draft.apps.map((t) => ({ ...t }))); setDraft(null); setAnnouncement("Offline draft restored. Publish to make it live."); }} className="min-h-11 rounded-full bg-primary px-4 font-semibold text-primary-foreground">Restore draft</button>
+          <button type="button" onClick={() => { try { localStorage.removeItem(DRAFT_KEY); } catch {} setDraft(null); }} className="min-h-11 rounded-full px-3 font-medium">Discard</button>
+        </div>
+      )}
+      {/* Live preview (Ft): exactly what G Mobilize will show, updating as
+          you type/reorder — enabled tiles only, one-line scroll, GSpace
+          stays wherever it sits in the order (first by default). */}
+      <section aria-label="Live preview of G Mobilize tiles" className="grid gap-2">
+        <p className="text-sm font-semibold">Live preview <span className="font-normal text-muted-foreground">· {tiles.filter((t) => t.enabled).length} shown on G Mobilize{dirty ? " · unpublished" : ""}</span></p>
+        <ul className="flex gap-3 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {tiles.filter((t) => t.enabled).map((tile, i) => (
+            <li key={`${tile.id}-${i}`} className="grid w-20 shrink-0 justify-items-center gap-1 text-center">
+              <span aria-hidden className="grid size-14 place-items-center rounded-2xl bg-accent text-lg font-bold">{(tile.name || tile.id || "?").trim().charAt(0).toUpperCase()}</span>
+              <span className="w-full truncate text-xs font-medium">{tile.name || tile.id}</span>
+            </li>
+          ))}
+          {tiles.every((t) => !t.enabled) && <li className="text-sm text-muted-foreground">No enabled tiles — G Mobilize would show nothing.</li>}
+        </ul>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={downloadDraft} className="min-h-11 rounded-full bg-accent/70 px-4 text-sm font-medium">Download dated backup</button>
+          <label className="grid min-h-11 cursor-pointer place-items-center rounded-full bg-accent/70 px-4 text-sm font-medium focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--ring)]">Load backup
+            <input type="file" accept="application/json" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void loadDraftFile(f); }} />
+          </label>
+          {draftNote && <p role="status" className="text-sm text-muted-foreground">{draftNote}</p>}
+        </div>
+      </section>
       <fieldset disabled={pending} aria-busy={pending} className="grid gap-4 border-0 p-0 m-0 min-w-0">
       {tiles.length === 0 ? (
         <div className="border-y border-border py-5">

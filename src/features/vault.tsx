@@ -16,6 +16,7 @@ export function Vault() {
   const [progress, setProgress] = useState(0);
   const [title, setTitle] = useState(""); const [url, setUrl] = useState(""); const [msg, setMsg] = useState("");
   const [socialSync, setSocialSync] = useState(true);
+  const [pendingRestore, setPendingRestore] = useState<{ data: { vault?: unknown; prefs?: unknown; progress?: unknown; exportedAt?: unknown }; label: string } | null>(null);
   useEffect(() => { setSocialSync(readPrefs().socialSync); return subscribePrefs((p) => setSocialSync(p.socialSync)); }, []);
   useEffect(() => { setItems(load()); try { setProgress(Math.min(100, Math.max(0, Math.round(Number(localStorage.getItem("gcrew-progress") || 0) || 0)))); } catch {} }, []);
   // Another tab's vault/progress edits must not be silently overwritten by
@@ -40,20 +41,35 @@ export function Vault() {
     const data = { progress, exportedAt: new Date().toISOString(), vault: items, prefs: (() => { try { return JSON.parse(localStorage.getItem("admin-prefs") || "{}"); } catch { return {}; } })() };
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
-    a.download = "gcrew-backup.json"; a.click();
+    a.download = `gcrew-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click();
     // Revoking in the same tick can cancel the download before it starts.
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   };
-  const restore = async (file: File) => {
+  // Backup/rollback design: loading a file only PREVIEWS it (date +
+  // contents); nothing is overwritten until Restore is tapped.
+  const previewRestore = async (file: File) => {
     try {
       const data = JSON.parse(await file.text());
       const hasVault = Array.isArray(data?.vault);
       const hasPrefs = Boolean(data?.prefs && typeof data.prefs === "object" && !Array.isArray(data.prefs));
       const hasProgress = typeof data?.progress === "number" && Number.isFinite(data.progress);
       if (!hasVault && !hasPrefs && !hasProgress) { setMsg("That file is not a G Crew backup."); return; }
+      const when = typeof data?.exportedAt === "string" && !Number.isNaN(Date.parse(data.exportedAt)) ? new Date(data.exportedAt).toLocaleString() : "unknown date";
+      setPendingRestore({ data, label: `Backup from ${when}: ${hasVault ? `${cleanItems(data.vault).length} vault items` : "no vault"}${hasPrefs ? ", settings" : ""}${hasProgress ? `, progress ${Math.round(Number(data.progress))}%` : ""}. Restore replaces the copies on this device.` });
+      setMsg("");
+    } catch { setMsg("That file is not a G Crew backup."); }
+  };
+  const restore = () => {
+    if (!pendingRestore) return;
+    const data = pendingRestore.data;
+    setPendingRestore(null);
+    try {
+      const hasVault = Array.isArray(data?.vault);
+      const hasPrefs = Boolean(data?.prefs && typeof data.prefs === "object" && !Array.isArray(data.prefs));
+      const hasProgress = typeof data?.progress === "number" && Number.isFinite(data.progress);
       const vaultOk = hasVault ? save(cleanItems(data.vault)) : true;
       if (hasPrefs) { const restored = parsePrefs(data.prefs); if (restored.notifications && (!("Notification" in window) || Notification.permission !== "granted")) restored.notifications = false; applyPrefs(restored); }
-      if (hasProgress) { const v = Math.min(100, Math.max(0, Math.round(data.progress))); setProgress(v); try { localStorage.setItem("gcrew-progress", String(v)); } catch {} }
+      if (hasProgress) { const v = Math.min(100, Math.max(0, Math.round(Number(data.progress)))); setProgress(v); try { localStorage.setItem("gcrew-progress", String(v)); } catch {} }
       setMsg(vaultOk ? "Backup restored." : "Backup read, but this browser refused to save the vault (storage full/blocked).");
     } catch { setMsg("That file is not a G Crew backup."); }
   };
@@ -68,8 +84,8 @@ export function Vault() {
           ))}
         </div>
         <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-          <input aria-label="Title" placeholder="Title — e.g. Resume 2027" value={title} maxLength={200} onChange={(e)=>setTitle(e.target.value)} onKeyDown={(e)=>{if(e.key==="Enter" && !e.nativeEvent.isComposing)add();}} className="min-h-11 w-full min-w-0 rounded-full bg-accent/50 px-4" />
-          <input aria-label="Link" placeholder="https:// link (Drive, demo…)" value={url} inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} onChange={(e)=>setUrl(e.target.value)} onKeyDown={(e)=>{if(e.key==="Enter" && !e.nativeEvent.isComposing)add();}} className="min-h-11 w-full min-w-0 rounded-full bg-accent/50 px-4" />
+          <input aria-label="Title" placeholder="Title — e.g. Resume 2027" enterKeyHint="next" value={title} maxLength={200} onChange={(e)=>setTitle(e.target.value)} onKeyDown={(e)=>{if(e.key==="Enter" && !e.nativeEvent.isComposing)add();}} className="min-h-11 w-full min-w-0 rounded-full bg-accent/50 px-4" />
+          <input aria-label="Link" placeholder="https:// link (Drive, demo…)" value={url} inputMode="url" enterKeyHint="done" autoCapitalize="none" autoCorrect="off" spellCheck={false} onChange={(e)=>setUrl(e.target.value)} onKeyDown={(e)=>{if(e.key==="Enter" && !e.nativeEvent.isComposing)add();}} className="min-h-11 w-full min-w-0 rounded-full bg-accent/50 px-4" />
           <button type="button" onClick={add} className="min-h-11 rounded-full bg-primary px-5 font-semibold text-primary-foreground">Add</button>
         </div>
         {msg && <p role="status" className="mt-2 text-sm text-muted-foreground">{msg}</p>}
@@ -98,10 +114,17 @@ export function Vault() {
         <p className="mt-1 text-sm text-muted-foreground">One file with your vault + settings. Keep it anywhere safe.</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" onClick={backup} className="min-h-11 rounded-full bg-primary px-5 font-semibold text-primary-foreground">Export backup</button>
-          <label className="grid min-h-11 cursor-pointer place-items-center rounded-full bg-accent/70 px-5 font-medium">Import backup
-            <input type="file" accept="application/json" className="sr-only" onChange={(e)=>{const f=e.target.files?.[0]; e.target.value=""; if(f) void restore(f);}} />
+          <label className="grid min-h-11 cursor-pointer place-items-center rounded-full bg-accent/70 px-5 font-medium focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--ring)]">Import backup
+            <input type="file" accept="application/json" className="sr-only" onChange={(e)=>{const f=e.target.files?.[0]; e.target.value=""; if(f) void previewRestore(f);}} />
           </label>
         </div>
+        {pendingRestore && (
+          <div role="status" className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl bg-accent/70 px-4 py-2 text-sm">
+            <span className="min-w-0 flex-1">{pendingRestore.label}</span>
+            <button type="button" onClick={restore} className="min-h-11 rounded-full bg-primary px-4 font-semibold text-primary-foreground">Restore</button>
+            <button type="button" onClick={() => setPendingRestore(null)} className="min-h-11 rounded-full px-3 font-medium">Cancel</button>
+          </div>
+        )}
       </section>
       <section>
         <h2 className="font-semibold">Print & shortcuts</h2>

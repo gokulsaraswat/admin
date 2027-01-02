@@ -4,7 +4,13 @@ import { useEffect, useState } from "react";
  *  grants access. Boss/crew-lead rights come from email + grants. */
 export function AudienceToggle() {
   const [who, setWho] = useState<"customer" | "employee">("customer");
-  useEffect(() => { try { if (localStorage.getItem("gcrew-audience") === "employee") setWho("employee"); } catch {} }, []);
+  useEffect(() => {
+    const sync = () => { try { setWho(localStorage.getItem("gcrew-audience") === "employee" ? "employee" : "customer"); } catch {} };
+    sync();
+    const onStorage = (e: StorageEvent) => { if (e.key === "gcrew-audience" || e.key === null) sync(); };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
   const pick = (v: "customer" | "employee") => { setWho(v); try { localStorage.setItem("gcrew-audience", v); } catch {} };
   return (
     <div className="mb-4 flex flex-nowrap items-center gap-1.5" role="group" aria-label="I am a">

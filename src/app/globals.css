@@ -143,9 +143,14 @@ html[data-glass="off"] .glass-nav {
   button, [role="button"] { min-width: 2.75rem; }
   a, button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 }
-@media (max-width: 767px) {
+/* Keyboard-safe typing (phone + tablet): 16px inputs stop iOS focus-zoom
+   on coarse pointers at ANY width (tablet was zooming), and scroll
+   padding/margin keep the focused field clear of dock + keyboard. */
+@media (pointer: coarse) {
   input, textarea, select { font-size: 16px !important; }
 }
+html { scroll-padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+input, textarea, select { scroll-margin-bottom: calc(6.5rem + env(safe-area-inset-bottom)); scroll-margin-top: calc(4.5rem + env(safe-area-inset-top)); }
 
 /* Live-problems pass: safe areas, focus, touch, no horizontal page scroll. */
 html { overflow-x: clip; scrollbar-gutter: stable; }
@@ -205,11 +210,11 @@ html[data-contrast="high"] body { background: var(--background); }
 }
 html { scroll-padding-top: calc(4.5rem + env(safe-area-inset-top)); }
 /* Orientation device classes (Ft): vertical = mobile-like, horizontal =
-   laptop-like. Tablet portrait (768-1023) is vertical: glass top bar +
+   laptop-like. Tablet portrait (768-1024, incl. 12.9in iPad portrait) is vertical: glass top bar +
    centred floating dock like a phone, no rail/sidebar squeezing content
    to ~560px; content keeps its wider max-widths (3-col overview grid).
    Tablet landscape + laptop keep rail+sidebar. */
-@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
+@media (min-width: 768px) and (max-width: 1024px) and (orientation: portrait) {
   [data-shell-rail], [data-shell-sidebar] { display: none !important; }
   [data-shell-topbar] { display: flex !important; }
   [data-shell-root] { height: auto !important; }

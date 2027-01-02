@@ -74,3 +74,10 @@ test("quick jump prefs default shown + new tab, junk falls back", () => {
   assert.equal(readPrefs().quickJumpNewTab, true);
   store.clear();
 });
+
+test("smart search: subsequence + spaceless typing still finds entries", () => {
+  const entries = buildJumpEntries([{ href: "/settings", label: "Settings" }], apps, "https://x.example/admin");
+  assert.equal(filterJumpEntries(entries, "gspc")[0].href, "https://g-space-mauve.vercel.app/");
+  assert.equal(filterJumpEntries(entries, "sttngs")[0].href, "/settings");
+  assert.deepEqual(filterJumpEntries(entries, "zzzz"), []);
+});

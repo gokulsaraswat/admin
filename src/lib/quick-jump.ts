@@ -89,16 +89,25 @@ export function buildJumpEntries(
   });
 }
 
+/** Smart search: subsequence match ("qckjmp", "gspc") so fast typing and
+ *  skipped letters still find the entry; exact/prefix rank above fuzzy. */
+function isSubsequence(needle: string, haystack: string): boolean {
+  let i = 0;
+  for (const ch of haystack) if (ch === needle[i]) i += 1;
+  return i >= needle.length;
+}
 function score(entry: JumpEntry, tokens: readonly string[]): number {
   const label = entry.label.toLowerCase();
   const haystack = `${label} ${entry.hint.toLowerCase()} ${entry.keywords.toLowerCase()}`;
+  const squashed = `${label} ${entry.hint.toLowerCase()}`.replace(/[^a-z0-9]/g, ""); // label+hint only: keywords made fuzzy match everything
   let total = 0;
   for (const token of tokens) {
-    if (!haystack.includes(token)) return -1;
-    if (label.startsWith(token)) total += 4;
-    else if (label.split(/\s+/).some((word) => word.startsWith(token))) total += 3;
-    else if (label.includes(token)) total += 2;
-    else total += 1;
+    if (label.startsWith(token)) total += 5;
+    else if (label.split(/\s+/).some((word) => word.startsWith(token))) total += 4;
+    else if (label.includes(token)) total += 3;
+    else if (haystack.includes(token)) total += 2;
+    else if (token.length >= 3 && isSubsequence(token.replace(/[^a-z0-9]/g, ""), squashed)) total += 1;
+    else return -1;
   }
   return total;
 }
