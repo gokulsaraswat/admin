@@ -22,7 +22,7 @@ export function Rail({ apps }: { apps: readonly AppMeta[] }) {
   // alone left customers/no-role users with no GSpace/InkForge on tablet/laptop.
   const external = managedApps.filter((app) => !app.ready && app.liveUrl && !apps.some((a) => a.id === app.id));
   return (
-    <nav aria-label="Apps" className="hidden w-16 shrink-0 flex-col items-center gap-1 overflow-y-auto overscroll-contain border-r border-sidebar-border glass-nav px-1 py-3 safe-bottom pt-[max(0.75rem,env(safe-area-inset-top))] pl-[max(0.25rem,env(safe-area-inset-left))] md:flex">
+    <nav data-shell-rail aria-label="Apps" className="hidden w-16 shrink-0 flex-col items-center gap-1 overflow-y-auto overscroll-contain border-r border-sidebar-border glass-nav px-1 py-3 safe-bottom pt-[max(0.75rem,env(safe-area-inset-top))] pl-[max(0.25rem,env(safe-area-inset-left))] md:flex">
       <NavLink href="/" title="Overview" className={`${item} ${bar.platform}`}>
         <AppMark app="platform" letter="G" />
         <span>Home</span>

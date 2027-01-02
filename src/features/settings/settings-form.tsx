@@ -215,7 +215,7 @@ export function SettingsForm() {
 
   return (
     <div className="mt-4">
-      <div className="sticky top-[calc(max(3.75rem,3.25rem+env(safe-area-inset-top)))] z-[5] -mx-1 flex items-center gap-1 border-b border-border bg-background/85 px-1 pb-1 backdrop-blur-md md:top-0">
+      <div data-settings-search className="sticky top-[calc(max(3.75rem,3.25rem+env(safe-area-inset-top)))] z-[5] -mx-1 flex items-center gap-1 border-b border-border bg-background/85 px-1 pb-1 backdrop-blur-md md:top-0">
         <span className="grid size-11 shrink-0 place-items-center text-muted-foreground">
           <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
             <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm10 17-4.35-4.35" strokeLinecap="round" strokeLinejoin="round" />

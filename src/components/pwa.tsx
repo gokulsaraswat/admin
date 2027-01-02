@@ -76,7 +76,7 @@ export function Pwa() {
     button?.focus();
   };
   return (
-    <div data-print-hide className={`fixed ${dockLift} right-[max(1rem,env(safe-area-inset-right))] z-50 flex items-center gap-1 rounded-full bg-primary p-1 text-primary-foreground shadow-lg`}>
+    <div data-print-hide data-install-wrap className={`fixed ${dockLift} right-[max(1rem,env(safe-area-inset-right))] z-50 flex items-center gap-1 rounded-full bg-primary p-1 text-primary-foreground shadow-lg`}>
       <button
         type="button"
         data-install-pill

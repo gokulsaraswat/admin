@@ -14,7 +14,7 @@ interface SidebarProps {
 export async function Sidebar({ title, app, mark, links }: SidebarProps) {
   const session = await getSession();
   return (
-    <nav aria-label={title} className="hidden w-48 shrink-0 flex-col gap-0.5 overflow-y-auto overscroll-contain border-r border-sidebar-border glass-nav px-2.5 py-3.5 safe-bottom pt-[max(0.875rem,env(safe-area-inset-top))] text-sidebar-foreground md:flex lg:w-56">
+    <nav data-shell-sidebar aria-label={title} className="hidden w-48 shrink-0 flex-col gap-0.5 overflow-y-auto overscroll-contain border-r border-sidebar-border glass-nav px-2.5 py-3.5 safe-bottom pt-[max(0.875rem,env(safe-area-inset-top))] text-sidebar-foreground md:flex lg:w-56">
       <p className="mx-2 mb-3 flex min-w-0 items-center gap-2 font-semibold">
         <AppMark app={app} letter={mark} size="sm" /> <span className="min-w-0 truncate">{title}</span>
       </p>

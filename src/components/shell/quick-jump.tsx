@@ -176,6 +176,7 @@ export function QuickJump({ entries }: { entries: readonly JumpEntry[] }) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-background/60 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:items-start sm:pt-[12dvh]"
+      data-quick-jump
       role="dialog"
       aria-modal="true"
       aria-label="Quick jump"

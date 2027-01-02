@@ -148,7 +148,7 @@ export function HubConfigEditor({ initial, publicUrl, published }: { initial: Hu
       {general.map((g, i) => (
         <p key={`${i}-${g}`} role="alert" className="text-sm text-destructive">{g}</p>
       ))}
-      <div ref={publishBar} data-print-hide className="sticky bottom-[calc(4.625rem+env(safe-area-inset-bottom))] flex flex-wrap items-center gap-3 rounded-2xl border border-border glass-nav px-3 py-2.5 shadow-lg md:bottom-0 md:rounded-none md:border-x-0 md:border-b-0 md:px-0 md:pb-[max(0.625rem,env(safe-area-inset-bottom))] md:shadow-none">
+      <div ref={publishBar} data-publish-bar data-print-hide className="sticky bottom-[calc(4.625rem+env(safe-area-inset-bottom))] flex flex-wrap items-center gap-3 rounded-2xl border border-border glass-nav px-3 py-2.5 shadow-lg md:bottom-0 md:rounded-none md:border-x-0 md:border-b-0 md:px-0 md:pb-[max(0.625rem,env(safe-area-inset-bottom))] md:shadow-none">
         <button type="button" data-action="add" onClick={add} disabled={addable.length === 0 || pending} aria-label={addable[0] ? `Add ${addable[0].name} tile` : "Add tile"} title={addable.length === 0 ? "Every live app already has a tile" : undefined} className="min-h-11 rounded-full bg-accent/70 px-4 hover:bg-accent disabled:opacity-50">
           Add tile
         </button>

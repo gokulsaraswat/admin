@@ -23,13 +23,13 @@ export async function Shell({ children }: { children: ReactNode }) {
   // No app access yet still gets the shell: Settings and Connected accounts are
   // device/account level, and the overview explains the missing access.
   return (
-    <div className="flex min-h-full flex-1 md:h-dvh">
+    <div data-shell-root className="flex min-h-full flex-1 md:h-dvh">
       <a href="#main" data-print-hide className="sr-only z-50 rounded-full bg-primary px-4 py-2 font-medium text-primary-foreground focus:not-sr-only focus:absolute focus:left-3 focus:top-3">
         Skip to content
       </a>
       <Rail apps={session.apps} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <div data-print-hide className="sticky top-0 z-10 flex items-center gap-1 border-b border-border glass-nav py-1.5 safe-top safe-x md:hidden">
+        <div data-print-hide data-shell-topbar className="sticky top-0 z-10 flex items-center gap-1 border-b border-border glass-nav py-1.5 safe-top safe-x md:hidden">
           <MobileMenu apps={session.apps} platformLinks={platformLinks(session)} />
           <span className="flex-1" />
           <QuickJumpTrigger variant="topbar" />
@@ -54,9 +54,9 @@ export async function Shell({ children }: { children: ReactNode }) {
 
 export function ShellFallback() {
   return (
-    <div className="flex min-h-full flex-1 md:h-dvh" aria-busy="true">
-      <div className="hidden w-16 border-r border-sidebar-border glass-nav md:block" />
-      <div className="hidden w-48 border-r border-sidebar-border glass-nav md:block lg:w-56" />
+    <div data-shell-root className="flex min-h-full flex-1 md:h-dvh" aria-busy="true">
+      <div data-shell-rail className="hidden w-16 border-r border-sidebar-border glass-nav md:block" />
+      <div data-shell-sidebar className="hidden w-48 border-r border-sidebar-border glass-nav md:block lg:w-56" />
       <div className="min-w-0 flex-1 px-4 py-5 sm:px-6">
         <div className="h-6 w-40 animate-pulse rounded-md bg-muted" />
       </div>

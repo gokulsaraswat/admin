@@ -66,6 +66,7 @@ export function MobileDock({ apps }: { apps: readonly AppMeta[] }) {
   ];
   return (
     <nav
+      data-shell-dock
       aria-label="Quick navigation"
       className="fixed left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex items-stretch gap-1 overflow-x-auto rounded-full border border-border glass-nav p-1.5 shadow-lg [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden"
     >

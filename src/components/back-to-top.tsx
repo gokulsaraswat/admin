@@ -31,7 +31,7 @@ export function BackToTop() {
     document.querySelectorAll<HTMLElement>("[data-scroll-region]").forEach((region) => region.scrollTo({ top: 0, behavior }));
   };
   return (
-    <button type="button" aria-label="Back to top" onClick={toTop}
+    <button type="button" data-back-top aria-label="Back to top" onClick={toTop}
       className={`glass-nav fixed left-[max(1rem,env(safe-area-inset-left))] bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+5.25rem)] z-30 grid size-12 place-items-center rounded-full border border-border text-lg shadow-lg transition-transform duration-200 active:scale-90 md:left-auto md:right-[max(1.5rem,env(safe-area-inset-right))] ${installShown ? "md:bottom-[calc(max(1rem,env(safe-area-inset-bottom))+4.25rem)]" : "md:bottom-[max(1.5rem,env(safe-area-inset-bottom))]"}`}>
       ↑
     </button>
