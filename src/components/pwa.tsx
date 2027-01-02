@@ -39,7 +39,9 @@ export function Pwa() {
       // install UI with nothing shown in its place.
       if (window.self !== window.top) return; // embedded in a Space: install belongs to the top page
       if (window.matchMedia("(display-mode: standalone)").matches) return;
-      if (readPrefs().hideInstall) return;
+      // Hidden pill: keep the event (without suppressing the browser UI)
+      // so unhiding in Settings later this session shows a working pill.
+      if (readPrefs().hideInstall) { setInstall(event as InstallPromptEvent); return; }
       event.preventDefault();
       setShowHint(false); // native prompt replaces the iOS hint; no orphan popover
       setInstall(event as InstallPromptEvent);
@@ -51,7 +53,7 @@ export function Pwa() {
       const focused = document.activeElement as HTMLElement | null;
       const onPill = focused?.textContent?.trim() === "Install G Crew" || focused?.getAttribute("aria-label") === "Dismiss install prompt";
       setInstall(null);
-      if (onPill) requestAnimationFrame(() => document.querySelector<HTMLElement>("#main, main")?.focus());
+      if (onPill) requestAnimationFrame(() => document.querySelector<HTMLElement>("#main, main")?.focus({ preventScroll: true }));
     };
     window.addEventListener("appinstalled", onInstalled);
     // iOS Safari never fires beforeinstallprompt; offer the manual route instead.
@@ -98,12 +100,12 @@ export function Pwa() {
           } catch {
             // Prompt refused/unavailable: already hidden, no unhandled rejection.
           }
-          if (document.activeElement === document.body) document.querySelector<HTMLElement>("#main, main")?.focus();
+          if (document.activeElement === document.body) document.querySelector<HTMLElement>("#main, main")?.focus({ preventScroll: true });
         }}
       >
         Install G Crew
       </button>
-      <button type="button" aria-label="Dismiss install prompt" onKeyDown={(event) => { if (event.key === "Escape" && showHint) { setShowHint(false); document.querySelector<HTMLElement>("[data-install-pill]")?.focus(); } }} className="grid size-11 place-items-center rounded-full hover:opacity-90" onClick={() => { setShowHint(false); applyPrefs({ ...readPrefs(), hideInstall: true }); document.querySelector<HTMLElement>("#main, main")?.focus(); }}>
+      <button type="button" aria-label="Dismiss install prompt" onKeyDown={(event) => { if (event.key === "Escape" && showHint) { setShowHint(false); document.querySelector<HTMLElement>("[data-install-pill]")?.focus(); } }} className="grid size-11 place-items-center rounded-full hover:opacity-90" onClick={() => { setShowHint(false); applyPrefs({ ...readPrefs(), hideInstall: true }); document.querySelector<HTMLElement>("#main, main")?.focus({ preventScroll: true }); }}>
         ✕
       </button>
       {showHint && !install && (

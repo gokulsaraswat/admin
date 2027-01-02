@@ -72,6 +72,7 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
   const [listening, setListening] = useState(false);
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const voiceRec = useRef<{ stop?: () => void } | null>(null);
+  const voiceGen = useRef(0);
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -88,6 +89,8 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
 
   useEffect(() => () => {
     if (copyTimer.current) clearTimeout(copyTimer.current);
+    voiceGen.current += 1;
+    try { voiceRec.current?.stop?.(); } catch { /* already gone */ }
   }, []);
 
   // Analytics (Settings, on by default): anonymous per-app open counts on
@@ -107,7 +110,8 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
   useEffect(() => {
     if (!prefs.slashSearch) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey || event.repeat || event.isComposing) return;
+      if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
       const target = event.target as HTMLElement | null;
       if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
       event.preventDefault();
@@ -120,10 +124,11 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
 
   // Typing placeholder: cycles real app names, calm under reduce-motion.
   useEffect(() => {
-    if (query || prefs.reduceMotion) { setPlaceholder("Search apps…"); return; }
+    if (query || prefs.reduceMotion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setPlaceholder("Search apps…"); return; }
     const words = ["Search apps…", ...apps.map((app) => `Try ${app.shortName}…`)];
     let word = 0; let chars = words[0].length; let deleting = true; let timer: ReturnType<typeof setTimeout>;
     const tick = () => {
+      if (document.hidden) { timer = setTimeout(tick, 2000); return; }
       const current = words[word % words.length];
       chars += deleting ? -1 : 1;
       if (chars <= 0) { deleting = false; word += 1; chars = 0; }
@@ -316,6 +321,7 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
             }
           }}
           placeholder={placeholder}
+          maxLength={100}
           aria-label="Search apps"
           className="min-h-11 min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
         />
@@ -334,14 +340,17 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
         )}
         <button type="button" aria-label={listening ? "Listening… tap to stop" : "Voice search"} aria-pressed={listening} title="Voice search" className={`${iconBtn} ${listening ? "bg-primary text-primary-foreground" : ""}`} onClick={() => {
           // Tap again stops listening (the label always promised it).
-          if (listening) { try { voiceRec.current?.stop?.(); } catch {} setListening(false); setVoiceMsg(null); return; }
+          if (listening) { voiceGen.current += 1; try { voiceRec.current?.stop?.(); } catch {} voiceRec.current = null; setListening(false); setVoiceMsg(null); return; }
           const Rec = (window as unknown as { webkitSpeechRecognition?: new () => { lang: string; onresult: ((e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null; start: () => void }; SpeechRecognition?: new () => { lang: string; onresult: ((e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null; start: () => void } }).SpeechRecognition ?? (window as unknown as { webkitSpeechRecognition?: new () => { lang: string; onresult: ((e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null; start: () => void } }).webkitSpeechRecognition;
           if (!Rec) { setVoiceMsg("Voice search is not supported in this browser — type to search apps."); searchRef.current?.focus(); return; }
           const rec = new Rec(); voiceRec.current = rec as { stop?: () => void }; rec.lang = document.documentElement.lang || "en-IN";
-          rec.onresult = (e) => { setVoiceMsg(null); setQuery(e.results[0][0].transcript.slice(0, 100)); };
-          rec.onerror = () => { setListening(false); setVoiceMsg("Voice search unavailable — type to search apps."); searchRef.current?.focus(); };
-          rec.onend = () => { voiceRec.current = null; setListening(false); };
-          try { setListening(true); setVoiceMsg("Listening… say an app name."); rec.start(); } catch { setListening(false); setVoiceMsg("Voice search unavailable — type to search apps."); searchRef.current?.focus(); }
+          // Generation guard: a stopped session's late events must not
+          // clear/toast over a newer listening session.
+          const gen = ++voiceGen.current;
+          rec.onresult = (e) => { if (gen !== voiceGen.current) return; setVoiceMsg(null); setQuery(e.results[0][0].transcript.slice(0, 100)); };
+          rec.onerror = () => { if (gen !== voiceGen.current) return; setListening(false); setVoiceMsg("Voice search unavailable — type to search apps."); searchRef.current?.focus(); };
+          rec.onend = () => { if (gen !== voiceGen.current) return; voiceRec.current = null; setListening(false); };
+          try { setListening(true); setVoiceMsg("Listening… say an app name."); rec.start(); } catch { if (gen === voiceGen.current) { setListening(false); setVoiceMsg("Voice search unavailable — type to search apps."); searchRef.current?.focus(); } }
         }}>🎙</button>
         <button type="button" aria-label="Copy all live app links" title="Copy all live app links" className={iconBtn} onClick={() => void onCopy("all", copyLinksText(apps))}>
           <Icon d={copied === "all" ? paths.check : paths.copy} />
@@ -384,7 +393,7 @@ export function OverviewApps({ apps, jumpEntries = [] }: { apps: readonly AppMet
 
       {quickList.length === 0 ? (
         <div className="border-y border-border py-6 text-center">
-          <p className="font-medium">{query ? `No apps match “${query}”` : prefs.hideNotReady && visible.length > 0 ? "Matching apps are hidden by “Hide apps without a crew area” in Settings" : chip === "pinned" ? "No pinned apps yet — tap ☆ on an app" : "No apps in this filter"}</p>
+          <p className="font-medium [overflow-wrap:anywhere]">{query ? `No apps match “${query}”` : prefs.hideNotReady && visible.length > 0 ? "Matching apps are hidden by “Hide apps without a crew area” in Settings" : chip === "pinned" ? "No pinned apps yet — tap ☆ on an app" : "No apps in this filter"}</p>
           <button
             type="button"
             className="mt-2 min-h-11 rounded-full bg-accent/70 px-5 text-sm font-medium hover:bg-accent"

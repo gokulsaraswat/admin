@@ -5,7 +5,7 @@ import { applyPrefs, parsePrefs, readPrefs, subscribePrefs } from "@/lib/prefs";
 type Kind = "resume" | "certificate" | "demo";
 interface Item { id: string; kind: Kind; title: string; url: string; note: string }
 const KEY = "gcrew-vault";
-const cleanItems = (v: unknown): Item[] => { if (!Array.isArray(v)) return []; const seen = new Set<string>(); return v.filter((i): i is Item => Boolean(i) && typeof i.title === "string" && ["resume", "certificate", "demo"].includes(i.kind)).map((i, n) => { let id = String(i.id || i.title); if (seen.has(id)) id = `${id}-${n}`; seen.add(id); return { ...i, title: i.title.slice(0, 200), id, url: typeof i.url === "string" && /^https:\/\//.test(i.url) ? i.url : "", note: typeof i.note === "string" ? i.note : "" }; }); };
+const cleanItems = (v: unknown): Item[] => { if (!Array.isArray(v)) return []; const seen = new Set<string>(); return v.filter((i): i is Item => Boolean(i) && typeof i.title === "string" && i.title.trim() !== "" && ["resume", "certificate", "demo"].includes(i.kind)).map((i, n) => { let id = String(i.id || i.title); if (seen.has(id)) id = `${id}-${n}`; seen.add(id); const url = typeof i.url === "string" ? i.url.trim().slice(0, 2048) : ""; return { kind: i.kind, title: i.title.trim().slice(0, 200), id, url: /^https:\/\/\S+$/.test(url) ? url : "", note: typeof i.note === "string" ? i.note.slice(0, 1000) : "" }; }); };
 const load = (): Item[] => { try { return cleanItems(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch { return []; } };
 /** All data one place (device copy): resume/certificates/demos, manual
  *  backup export/import, blog + social + GSpace sync hand-offs, SSO apps.
@@ -17,14 +17,24 @@ export function Vault() {
   const [title, setTitle] = useState(""); const [url, setUrl] = useState(""); const [msg, setMsg] = useState("");
   const [socialSync, setSocialSync] = useState(true);
   useEffect(() => { setSocialSync(readPrefs().socialSync); return subscribePrefs((p) => setSocialSync(p.socialSync)); }, []);
-  useEffect(() => { setItems(load()); try { setProgress(Math.min(100, Math.max(0, Number(localStorage.getItem("gcrew-progress") || 0) || 0))); } catch {} }, []);
-  const save = (next: Item[]) => { setItems(next); try { localStorage.setItem(KEY, JSON.stringify(next)); } catch {} };
+  useEffect(() => { setItems(load()); try { setProgress(Math.min(100, Math.max(0, Math.round(Number(localStorage.getItem("gcrew-progress") || 0) || 0)))); } catch {} }, []);
+  // Another tab's vault/progress edits must not be silently overwritten by
+  // this tab's next add/remove (stale items state) — follow storage live.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === KEY || e.key === null) setItems(load());
+      if (e.key === "gcrew-progress" || e.key === null) { try { setProgress(Math.min(100, Math.max(0, Math.round(Number(localStorage.getItem("gcrew-progress") || 0) || 0)))); } catch {} }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+  const save = (next: Item[]): boolean => { setItems(next); try { localStorage.setItem(KEY, JSON.stringify(next)); return true; } catch { return false; } };
   const add = () => {
     if (!title.trim()) { setMsg("Give it a title first."); return; }
     // Pasted links often carry a leading space: judge the trimmed link.
-    if (url.trim() && !/^https:\/\//.test(url.trim())) { setMsg("Link must start with https://"); return; }
-    save([{ id: Date.now().toString(36), kind, title: title.trim().slice(0, 200), url: url.trim(), note: "" }, ...items]);
-    setTitle(""); setUrl(""); setMsg("Saved on this device. Export a backup below.");
+    if (url.trim() && !/^https:\/\/\S+$/.test(url.trim())) { setMsg("Link must start with https:// and contain no spaces."); return; }
+    const ok = save([{ id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`, kind, title: title.trim().slice(0, 200), url: url.trim().slice(0, 2048), note: "" }, ...items]);
+    setTitle(""); setUrl(""); setMsg(ok ? "Saved on this device. Export a backup below." : "Shown here, but this browser refused to save it (storage full/blocked) — export a backup now.");
   };
   const backup = () => {
     const data = { progress, exportedAt: new Date().toISOString(), vault: items, prefs: (() => { try { return JSON.parse(localStorage.getItem("admin-prefs") || "{}"); } catch { return {}; } })() };
@@ -41,10 +51,10 @@ export function Vault() {
       const hasPrefs = Boolean(data?.prefs && typeof data.prefs === "object" && !Array.isArray(data.prefs));
       const hasProgress = typeof data?.progress === "number" && Number.isFinite(data.progress);
       if (!hasVault && !hasPrefs && !hasProgress) { setMsg("That file is not a G Crew backup."); return; }
-      if (hasVault) save(cleanItems(data.vault));
-      if (hasPrefs) applyPrefs(parsePrefs(data.prefs));
+      const vaultOk = hasVault ? save(cleanItems(data.vault)) : true;
+      if (hasPrefs) { const restored = parsePrefs(data.prefs); if (restored.notifications && (!("Notification" in window) || Notification.permission !== "granted")) restored.notifications = false; applyPrefs(restored); }
       if (hasProgress) { const v = Math.min(100, Math.max(0, Math.round(data.progress))); setProgress(v); try { localStorage.setItem("gcrew-progress", String(v)); } catch {} }
-      setMsg("Backup restored — settings applied.");
+      setMsg(vaultOk ? "Backup restored." : "Backup read, but this browser refused to save the vault (storage full/blocked).");
     } catch { setMsg("That file is not a G Crew backup."); }
   };
   const visible = items.filter((i) => i.kind === kind);
@@ -58,8 +68,8 @@ export function Vault() {
           ))}
         </div>
         <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-          <input aria-label="Title" placeholder="Title — e.g. Resume 2027" value={title} maxLength={200} onChange={(e)=>setTitle(e.target.value)} onKeyDown={(e)=>{if(e.key==="Enter")add();}} className="min-h-11 w-full min-w-0 rounded-full bg-accent/50 px-4" />
-          <input aria-label="Link" placeholder="https:// link (Drive, demo…)" value={url} inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} onChange={(e)=>setUrl(e.target.value)} onKeyDown={(e)=>{if(e.key==="Enter")add();}} className="min-h-11 w-full min-w-0 rounded-full bg-accent/50 px-4" />
+          <input aria-label="Title" placeholder="Title — e.g. Resume 2027" value={title} maxLength={200} onChange={(e)=>setTitle(e.target.value)} onKeyDown={(e)=>{if(e.key==="Enter" && !e.nativeEvent.isComposing)add();}} className="min-h-11 w-full min-w-0 rounded-full bg-accent/50 px-4" />
+          <input aria-label="Link" placeholder="https:// link (Drive, demo…)" value={url} inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} onChange={(e)=>setUrl(e.target.value)} onKeyDown={(e)=>{if(e.key==="Enter" && !e.nativeEvent.isComposing)add();}} className="min-h-11 w-full min-w-0 rounded-full bg-accent/50 px-4" />
           <button type="button" onClick={add} className="min-h-11 rounded-full bg-primary px-5 font-semibold text-primary-foreground">Add</button>
         </div>
         {msg && <p role="status" className="mt-2 text-sm text-muted-foreground">{msg}</p>}
@@ -69,7 +79,7 @@ export function Vault() {
             <li key={i.id} className="flex min-h-12 items-center gap-3 py-2">
               <span className="shrink-0 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold capitalize">{i.kind}</span>
               {i.url ? <a href={i.url} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate font-medium hover:underline">{i.title} ↗</a> : <span className="min-w-0 flex-1 truncate font-medium">{i.title}</span>}
-              <button type="button" aria-label={`Remove ${i.title}`} onClick={() => save(items.filter((x)=>x.id!==i.id))} className="min-h-11 shrink-0 rounded-full px-3 text-muted-foreground hover:text-foreground">Remove</button>
+              <button type="button" aria-label={`Remove ${i.title}`} onClick={() => { if (!save(items.filter((x)=>x.id!==i.id))) setMsg("Removed here, but this browser refused to save the change (storage full/blocked)."); }} className="min-h-11 shrink-0 rounded-full px-3 text-muted-foreground hover:text-foreground">Remove</button>
             </li>
           ))}
         </ul>

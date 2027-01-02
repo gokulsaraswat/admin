@@ -86,7 +86,7 @@ export function QuickJump({ entries }: { entries: readonly JumpEntry[] }) {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      if ((event.metaKey || event.ctrlKey) && !event.repeat && event.key.toLowerCase() === "k") {
         event.preventDefault();
         if (open) close();
         else openPalette();
@@ -167,7 +167,7 @@ export function QuickJump({ entries }: { entries: readonly JumpEntry[] }) {
     } else if (event.key === "End") {
       event.preventDefault();
       setActive(Math.max(results.length - 1, 0));
-    } else if (event.key === "Enter" && results[active]) {
+    } else if (event.key === "Enter" && !event.nativeEvent.isComposing && results[active]) {
       event.preventDefault();
       go(results[active]);
     }
@@ -180,6 +180,15 @@ export function QuickJump({ entries }: { entries: readonly JumpEntry[] }) {
       aria-modal="true"
       aria-label="Quick jump"
       onClick={close}
+      onKeyDown={(event) => {
+        if (event.key !== "Tab") return;
+        const focusable = [...event.currentTarget.querySelectorAll<HTMLElement>("input, button:not([disabled])")];
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !event.currentTarget.contains(document.activeElement))) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && (document.activeElement === last || !event.currentTarget.contains(document.activeElement))) { event.preventDefault(); first.focus(); }
+      }}
     >
       <div
         className="glass-nav flex max-h-[min(34rem,calc(100dvh-1.5rem-env(safe-area-inset-bottom)))] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-border shadow-2xl sm:max-h-[min(34rem,calc(88dvh-0.75rem))]"
@@ -197,6 +206,7 @@ export function QuickJump({ entries }: { entries: readonly JumpEntry[] }) {
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={onInputKey}
             placeholder="Jump to a page, section or live site"
+            maxLength={100}
             aria-label="Jump to a page, section or live site"
             role="combobox"
             aria-expanded="true"
@@ -210,7 +220,7 @@ export function QuickJump({ entries }: { entries: readonly JumpEntry[] }) {
         </div>
         <ul ref={listRef} id="quick-jump-list" role="listbox" aria-label="Destinations" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-2">
           {results.length === 0 && (
-            <li role="status" className="px-3 py-6 text-center text-sm text-muted-foreground">
+            <li role="status" className="px-3 py-6 text-center text-sm text-muted-foreground [overflow-wrap:anywhere]">
               Nothing matches “{query}”.
             </li>
           )}

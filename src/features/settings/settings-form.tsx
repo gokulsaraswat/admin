@@ -215,7 +215,7 @@ export function SettingsForm() {
 
   return (
     <div className="mt-4">
-      <div className="sticky top-0 z-10 -mx-1 flex items-center gap-1 border-b border-border bg-background/85 px-1 pb-1 backdrop-blur-md">
+      <div className="sticky top-[calc(max(3.75rem,3.25rem+env(safe-area-inset-top)))] z-[5] -mx-1 flex items-center gap-1 border-b border-border bg-background/85 px-1 pb-1 backdrop-blur-md md:top-0">
         <span className="grid size-11 shrink-0 place-items-center text-muted-foreground">
           <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
             <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm10 17-4.35-4.35" strokeLinecap="round" strokeLinejoin="round" />
@@ -233,6 +233,7 @@ export function SettingsForm() {
             }
           }}
           placeholder="Search settings…"
+          maxLength={60}
           aria-label="Search settings"
           className="min-h-11 min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
         />
@@ -246,7 +247,7 @@ export function SettingsForm() {
       </div>
       {!anyVisible && (
         <div className="border-b border-border py-6 text-center">
-          <p className="font-medium">No settings match “{query}”</p>
+          <p className="font-medium [overflow-wrap:anywhere]">No settings match “{query}”</p>
           <button type="button" className="mt-2 min-h-11 rounded-full bg-accent/70 px-5 text-sm font-medium hover:bg-accent" onClick={() => { setQuery(""); searchRef.current?.focus(); }}>
             Clear search
           </button>
@@ -436,6 +437,7 @@ export function SettingsForm() {
             value={importText}
             onChange={(event) => setImportText(event.target.value)}
             placeholder="Paste settings JSON…"
+            maxLength={20000}
             rows={3}
             className="w-full min-w-0 rounded-none border-0 border-b border-input bg-transparent px-1 py-2 text-sm outline-none focus:border-primary focus:shadow-[inset_0_-2px_0_0_var(--primary)]"
           />
@@ -449,9 +451,14 @@ export function SettingsForm() {
                 if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("not an object");
                 // Merge over current: a partial paste ({"theme":"light"})
                 // must not silently reset every unspecified setting.
-                update(parsePrefs({ ...prefsRef.current, ...(parsed as Record<string, unknown>) }));
+                const merged = parsePrefs({ ...prefsRef.current, ...(parsed as Record<string, unknown>) });
+                // Imported notifications-on is not permission: never show
+                // the switch on while the browser blocks notifications.
+                const notifBlocked = merged.notifications && (!("Notification" in window) || Notification.permission !== "granted");
+                if (notifBlocked) merged.notifications = false;
+                update(merged);
                 setImportText("");
-                setTransferMsg("Settings applied on this device.");
+                setTransferMsg(notifBlocked ? "Settings applied — notifications stayed off (browser permission not granted)." : "Settings applied on this device.");
               } catch {
                 setTransferMsg("That does not look like settings JSON — nothing changed.");
               }

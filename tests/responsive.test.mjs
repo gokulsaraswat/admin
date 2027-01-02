@@ -75,7 +75,7 @@ test("offline screen honours font/error/language settings, SW bumped", async () 
   assert.match(offline, /data-error-style="calm"/);
   assert.match(offline, /data-font-family="serif"/);
   assert.match(offline, /prefers-reduced-motion: reduce/);
-  assert.match(read("../public/sw.js"), /super-admin-v20/);
+  assert.match(read("../public/sw.js"), /super-admin-v21/);
   assert.match(read("../src/components/shell/quick-jump.tsx"), /PageDown/);
   assert.match(read("../src/lib/prefs.ts"), /dir = prefs\.language === "ar"/);
 });
@@ -87,10 +87,10 @@ test("hidden admin wording: visible UI says G Crew / Employee / Crew lead, value
   assert.match(read("../src/app/layout.tsx"), /title: "G Crew"/);
   assert.match(read("../public/manifest.webmanifest"), /"short_name": "G Crew"/);
   assert.match(read("../public/offline.html"), /Offline · G Crew/);
-  assert.match(read("../public/sw.js"), /super-admin-v20/);
+  assert.match(read("../public/sw.js"), /super-admin-v21/);
   const form = read("../src/features/settings/settings-form.tsx");
   assert.doesNotMatch(form, /Admin-ready|Install Admin|admin area/);
-  assert.match(form, /sticky top-0 z-10/); // settings search pinned while scrolling
+  assert.match(form, /sticky top-\[calc\(max\(3\.75rem/); // pinned below phone top bar, never over it
 });
 
 test("phone dock: GSpace first cross-link, every live app reachable, login email-link + show password", () => {
@@ -114,7 +114,7 @@ test("notifications/analytics/social are working switches, voice answers, hidden
   assert.match(form, /accent colour color green teal/); // accent names searchable
   const sw = read("../public/sw.js");
   assert.match(sw, /notificationclick/);
-  assert.match(sw, /super-admin-v20/);
+  assert.match(sw, /super-admin-v21/);
   const overview = read("../src/components/overview-apps.tsx");
   assert.match(overview, /Voice search is not supported/);
   assert.match(overview, /Listening… say an app name/);
@@ -122,7 +122,7 @@ test("notifications/analytics/social are working switches, voice answers, hidden
   assert.match(overview, /countOpen\(app\.id\)/);
   const vault = read("../src/features/vault.tsx");
   assert.ok(vault.indexOf("GSpace — notes") < vault.indexOf("Blog — write"), "GSpace first in vault sync");
-  assert.match(vault, /applyPrefs\(parsePrefs\(data\.prefs\)\)/);
+  assert.match(vault, /const restored = parsePrefs\(data\.prefs\)/);
   const login = read("../src/app/login/login-form.tsx");
   assert.match(login, /Caps Lock is on/);
   assert.match(login, /EmailForms/); // one shared email across password + link forms
@@ -163,7 +163,7 @@ test("boss-by-email sees every app + can decide; vault restore progress/honest/d
   assert.match(vault, /gcrew-progress", String\(v\)/);
   assert.match(vault, /if \(!hasVault && !hasPrefs && !hasProgress\)/);
   assert.match(vault, /seen\.has\(id\)/);
-  assert.match(read("../public/sw.js"), /super-admin-v20/);
+  assert.match(read("../public/sw.js"), /super-admin-v21/);
 });
 
 test("settings async/import/reset honesty; voice stops; vault trim/enter; SW v19", () => {
@@ -178,7 +178,7 @@ test("settings async/import/reset honesty; voice stops; vault trim/enter; SW v19
   const vault = read("../src/features/vault.tsx");
   assert.match(vault, /url\.trim\(\)/);
   assert.match(vault, /setTimeout\(\(\) => URL\.revokeObjectURL/);
-  assert.match(read("../public/sw.js"), /super-admin-v20/);
+  assert.match(read("../public/sw.js"), /super-admin-v21/);
 });
 
 test("human-eye 03:20: no Admin word on offline/health; SW v19", () => {
@@ -187,7 +187,7 @@ test("human-eye 03:20: no Admin word on offline/health; SW v19", () => {
   const health = read("../src/app/api/health/route.ts");
   assert.match(health, /service: 'g-crew'/);
   assert.doesNotMatch(health, /super-admin|Super Admin/);
-  assert.match(read("../public/sw.js"), /super-admin-v20/);
+  assert.match(read("../public/sw.js"), /super-admin-v21/);
 });
 
 test("access-requests show cute app/role labels, never raw admin ids (Ft)", () => {
@@ -196,4 +196,21 @@ test("access-requests show cute app/role labels, never raw admin ids (Ft)", () =
   assert.match(table, /admin: "Crew lead"/);
   assert.match(table, /member: "Employee"/);
   assert.doesNotMatch(table, /\{r\.app\}|\{r\.requested_role\}|r\.app, r\.requested_role/);
+});
+
+test("vault save honesty, cross-tab sync, IME-safe Enter", () => {
+  const vault = read("../src/features/vault.tsx");
+  assert.match(vault, /const save = \(next: Item\[\]\): boolean/);
+  assert.match(vault, /refused to save/);
+  assert.match(vault, /addEventListener\("storage", onStorage\)/);
+  assert.match(vault, /!e\.nativeEvent\.isComposing/);
+});
+
+test("voice generation guard, quick-jump trap/IME, install prompt kept while hidden", () => {
+  assert.match(read("../src/components/overview-apps.tsx"), /voiceGen/);
+  const jump = read("../src/components/shell/quick-jump.tsx");
+  assert.match(jump, /event\.key !== "Tab"/);
+  assert.match(jump, /!event\.nativeEvent\.isComposing/);
+  assert.match(read("../src/components/pwa.tsx"), /unhiding in Settings later this session/);
+  assert.match(read("../src/features/settings/settings-form.tsx"), /notifBlocked/);
 });
